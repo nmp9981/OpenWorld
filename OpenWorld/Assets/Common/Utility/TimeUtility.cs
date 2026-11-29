@@ -1,8 +1,8 @@
-using System;
+ï»¿using System;
 
 public static class TimeUtility
 {
-    //À±ÃÊ ¹è¿­
+    //ìœ¤ì´ˆ ë°°ì—´
     private static readonly (int Year, int Month, int DeltaAT)[] LeapSecondTable =
 {
     (1972, 1, 10),
@@ -36,7 +36,7 @@ public static class TimeUtility
 };
 
     /// <summary>
-    /// ½Ã°£->½Ç¼ö
+    /// ì‹œê°„->ì‹¤ìˆ˜
     /// </summary>
     /// <param name="time"></param>
     /// <returns></returns>
@@ -56,7 +56,7 @@ public static class TimeUtility
     }
   
     /// <summary>
-    /// ÃÊ º¯È¯, J2000 ±âÁØ
+    /// ì´ˆ ë³€í™˜, J2000 ê¸°ì¤€
     /// </summary>
     /// <param name="Y"></param>
     /// <param name="M"></param>
@@ -67,24 +67,24 @@ public static class TimeUtility
     /// <returns></returns>
     public static double SecondsSinceJ2000(int Y, int M, int D, int H, int Min, double S)
     {
-        double jd0 = JulianDate(Y, M, D);   // Ç×»ó xxx.5, Á¤È®È÷ Ç¥ÇöµÊ
+        double jd0 = JulianDate(Y, M, D);   // í•­ìƒ xxx.5, ì •í™•íˆ í‘œí˜„ë¨
         return (jd0 - 2451545.0) * 86400.0 + H * 3600.0 + Min * 60.0 + S;
     }
 
     /// <summary>
-    /// Julian Date ¡æ ´Ş·Â ³¯Â¥/½Ã°¢ (Meeus, Astronomical Algorithms 7Àå).
-    /// 1582-10-15 ÀÌÀüÀº À²¸®¿ì½º·Â, ÀÌÈÄ´Â ±×·¹°í¸®·ÂÀ¸·Î ¹İÈ¯ÇÑ´Ù.
-    /// À¯È¿ ¹üÀ§: jd >= 0.
+    /// Julian Date â†’ ë‹¬ë ¥ ë‚ ì§œ/ì‹œê° (Meeus, Astronomical Algorithms 7ì¥).
+    /// 1582-10-15 ì´ì „ì€ ìœ¨ë¦¬ìš°ìŠ¤ë ¥, ì´í›„ëŠ” ê·¸ë ˆê³ ë¦¬ë ¥ìœ¼ë¡œ ë°˜í™˜í•œë‹¤.
+    /// ìœ íš¨ ë²”ìœ„: jd >= 0.
     /// </summary>
     /// <param name="jd">Julian Date</param>
-    /// <param name="secondDecimals">ÃÊ¸¦ ¹İ¿Ã¸²ÇÒ ¼Ò¼ö ÀÚ¸´¼ö (±âº» 3 = ms)</param>
+    /// <param name="secondDecimals">ì´ˆë¥¼ ë°˜ì˜¬ë¦¼í•  ì†Œìˆ˜ ìë¦¿ìˆ˜ (ê¸°ë³¸ 3 = ms)</param>
     public static (int Y, int M, int D, int H, int Min, double S) JulianDateToCalendar(double jd, int secondDecimals = 3)
     {
-        // 1´Ü°è: Á¤¿À ±âÁØ ¡æ ÀÚÁ¤ ±âÁØ, Á¤¼öºÎ/¼Ò¼öºÎ ºĞ¸®
+        // 1ë‹¨ê³„: ì •ì˜¤ ê¸°ì¤€ â†’ ìì • ê¸°ì¤€, ì •ìˆ˜ë¶€/ì†Œìˆ˜ë¶€ ë¶„ë¦¬
         double jd5 = jd + 0.5;
         double Z = MathUtility.Floor(jd5);
 
-        // ÃÊ¸¦ ¸ÕÀú ¹İ¿Ã¸²ÇÏ°í, ÇÏ·ç¸¦ ³ÑÀ¸¸é ³¯Â¥·Î ¿Ã¸² (24:00:00 ¹æÁö)
+        // ì´ˆë¥¼ ë¨¼ì € ë°˜ì˜¬ë¦¼í•˜ê³ , í•˜ë£¨ë¥¼ ë„˜ìœ¼ë©´ ë‚ ì§œë¡œ ì˜¬ë¦¼ (24:00:00 ë°©ì§€)
         double secOfDay = MathUtility.Round((jd5 - Z) * 86400.0, secondDecimals);
         if (secOfDay >= 86400.0)
         {
@@ -92,7 +92,7 @@ public static class TimeUtility
             secOfDay -= 86400.0;
         }
 
-        // 2´Ü°è: ±×·¹°í¸®·Â ÀÏ¼ö ¡æ À²¸®¿ì½º·Â ÀÏ¼ö (»ı·«µÈ À±ÀÏ º¹¿ø)
+        // 2ë‹¨ê³„: ê·¸ë ˆê³ ë¦¬ë ¥ ì¼ìˆ˜ â†’ ìœ¨ë¦¬ìš°ìŠ¤ë ¥ ì¼ìˆ˜ (ìƒëµëœ ìœ¤ì¼ ë³µì›)
         double A;
         if (Z < 2299161.0)
         {
@@ -104,18 +104,18 @@ public static class TimeUtility
             A = Z + 1.0 + alpha - MathUtility.Floor(alpha / 4.0);
         }
 
-        // 3´Ü°è: 3¿ù ½ÃÀÛ ¿¬µµ ±âÁØÀ¸·Î ¿¬¡¤¿ù Ã£±â
+        // 3ë‹¨ê³„: 3ì›” ì‹œì‘ ì—°ë„ ê¸°ì¤€ìœ¼ë¡œ ì—°Â·ì›” ì°¾ê¸°
         double B = A + 1524.0;
         double C = MathUtility.Floor((B - 122.1) / 365.25);
         double Dp = MathUtility.Floor(365.25 * C);
         double E = MathUtility.Floor((B - Dp) / 30.6001);
 
-        // 4´Ü°è: 3¿ù ½ÃÀÛ ´Ş·Â ¡æ ÀÏ¹İ ´Ş·Â
+        // 4ë‹¨ê³„: 3ì›” ì‹œì‘ ë‹¬ë ¥ â†’ ì¼ë°˜ ë‹¬ë ¥
         int day = (int)(B - Dp - MathUtility.Floor(30.6001 * E));
         int month = E < 14.0 ? (int)E - 1 : (int)E - 13;
         int year = month > 2 ? (int)C - 4716 : (int)C - 4715;
 
-        // ½Ã°¢ (secOfDay >= 0 ÀÌ¹Ç·Î int Ä³½ºÆÃ = ³»¸²)
+        // ì‹œê° (secOfDay >= 0 ì´ë¯€ë¡œ int ìºìŠ¤íŒ… = ë‚´ë¦¼)
         int hour = (int)(secOfDay / 3600.0);
         int minute = (int)((secOfDay - hour * 3600.0) / 60.0);
         double second = secOfDay - hour * 3600.0 - minute * 60.0;
@@ -124,7 +124,7 @@ public static class TimeUtility
     }
 
     /// <summary>
-    /// delta AT Á¶È¸
+    /// delta AT ì¡°íšŒ
     /// </summary>
     /// <param name="Y"></param>
     /// <param name="M"></param>
@@ -144,10 +144,10 @@ public static class TimeUtility
                 return deltaAT;
             }
         }
-        throw new ArgumentOutOfRangeException(nameof(Y), "UTC´Â 1972-01-01 ÀÌÈÄ¸¸ Áö¿øÇÕ´Ï´Ù.");
+        throw new ArgumentOutOfRangeException(nameof(Y), "UTCëŠ” 1972-01-01 ì´í›„ë§Œ ì§€ì›í•©ë‹ˆë‹¤.");
     }
     /// <summary>
-    /// UTC -> TT ÃÊ
+    /// UTC -> TT ì´ˆ
     /// </summary>
     /// <param name="Y"></param>
     /// <param name="M"></param>
@@ -158,21 +158,21 @@ public static class TimeUtility
     /// <returns></returns>
     public static double UtcToTTSeconds(int Y, int M, int D, int H, int Min, double S)
     {
-        //À±ÃÊ ÀÔ·Â °ËÁõ: 60ÃÊ ÀÌ»óÀº À±ÃÊ°¡ ½ÇÁ¦·Î µé¾î°¡´Â ³¯ 23:59¿¡¸¸ Çã¿ë
+        //ìœ¤ì´ˆ ì…ë ¥ ê²€ì¦: 60ì´ˆ ì´ìƒì€ ìœ¤ì´ˆê°€ ì‹¤ì œë¡œ ë“¤ì–´ê°€ëŠ” ë‚  23:59ì—ë§Œ í—ˆìš©
         if (S >= 60.0)
         {
             var n = AddDays(Y, M, D, 1);
             bool leap = H == 23 && Min == 59 && S < 61.0
                      && DeltaAT(n.Y, n.M, n.D) - DeltaAT(Y, M, D) == 1;
             if (!leap)
-                throw new ArgumentOutOfRangeException(nameof(S), "ÇØ´ç ½Ã°¢¿¡´Â À±ÃÊ°¡ ¾ø½À´Ï´Ù.");
+                throw new ArgumentOutOfRangeException(nameof(S), "í•´ë‹¹ ì‹œê°ì—ëŠ” ìœ¤ì´ˆê°€ ì—†ìŠµë‹ˆë‹¤.");
         }
 
         double tt = SecondsSinceJ2000(Y, M, D, H, Min, S) + DeltaAT(Y, M, D) + ConstUtility.TT_TAI;
         return tt;
     }
     /// <summary>
-    /// TT ÃÊ -> UTC
+    /// TT ì´ˆ -> UTC
     /// </summary>
     /// <param name="tt"></param>
     /// <returns></returns>
@@ -181,12 +181,12 @@ public static class TimeUtility
         //TT -> TAI
         double tai = tt - ConstUtility.TT_TAI;
 
-        //¿¹¿Ü Ã³¸®
+        //ì˜ˆì™¸ ì²˜ë¦¬
         double taiMin = SecondsSinceJ2000(1972, 1, 1, 0, 0, 0) + DeltaAT(1972, 1, 1);
         if (tai < taiMin)
-            throw new ArgumentOutOfRangeException(nameof(tt), "UTC´Â 1972-01-01 ÀÌÈÄ¸¸ Áö¿øÇÕ´Ï´Ù.");
+            throw new ArgumentOutOfRangeException(nameof(tt), "UTCëŠ” 1972-01-01 ì´í›„ë§Œ ì§€ì›í•©ë‹ˆë‹¤.");
 
-        //³¯Â¥ °è»ê
+        //ë‚ ì§œ ê³„ì‚°
         var date = JulianDateToCalendar((tai-10)/86400.0+ 2451545.0);
 
         var d = (date.Y, date.M, date.D);
@@ -194,9 +194,9 @@ public static class TimeUtility
         double len = 0;
         while (true)
         {
-            var next = AddDays(d.Y, d.M, d.D, 1);//´ÙÀ½ ³¯
+            var next = AddDays(d.Y, d.M, d.D, 1);//ë‹¤ìŒ ë‚ 
 
-            //ÈÄº¸ ³¯Â¥ÀÇ TAI ±¸°£ °è»ê
+            //í›„ë³´ ë‚ ì§œì˜ TAI êµ¬ê°„ ê³„ì‚°
             double start = SecondsSinceJ2000(d.Y, d.M, d.D, 0, 0, 0) + DeltaAT(d.Y, d.M, d.D);
             len = 86400.0 + DeltaAT(next.Y, next.M, next.D) - DeltaAT(d.Y, d.M, d.D);
             sod = tai - start;
@@ -205,7 +205,7 @@ public static class TimeUtility
             else break;
         }
 
-        //½Ã°¢ ºĞÇØ
+        //ì‹œê° ë¶„í•´
         double secOfDay = MathUtility.Round(sod,3);
         if(secOfDay >= len)
         {
@@ -213,19 +213,19 @@ public static class TimeUtility
             return (n.Y, n.M, n.D, 0, 0, 0.0);
         }
 
-        if (secOfDay >= 86400.0)//À±ÃÊ
+        if (secOfDay >= 86400.0)//ìœ¤ì´ˆ
         {
             return (d.Y, d.M, d.D, 23, 59, 60.0+ (secOfDay - 86400.0));
         }
 
-        //½ÃºĞÃÊ ºĞÇØ
+        //ì‹œë¶„ì´ˆ ë¶„í•´
         int h = (int)(secOfDay / 3600.0);
         int m = (int)((secOfDay - h * 3600.0) / 60.0);
         double s = secOfDay - h * 3600.0 - m * 60.0;
         return (d.Y, d.M, d.D, h, m, s);
     }
     /// <summary>
-    /// ³¯Â¥ °¡°¨
+    /// ë‚ ì§œ ê°€ê°
     /// </summary>
     /// <param name="Y"></param>
     /// <param name="M"></param>
@@ -239,7 +239,7 @@ public static class TimeUtility
     }
 
     /// <summary>
-    /// UTC -> TU (UT1) ÀÏ¼ö
+    /// UTC -> TU (UT1) ì¼ìˆ˜
     /// </summary>
     /// <param name="Y"></param>
     /// <param name="M"></param>

@@ -1,20 +1,20 @@
-using static IntegratorUtility;
+ï»¿using static IntegratorUtility;
 
 public sealed class ForceModel
 {
     public double Mu = 398600.4418;   // km^3/s^2 (EGM2008)
-    public double Re = 6378.1363;     // km      (EGM2008, J2¿Í Â¦)
+    public double Re = 6378.1363;     // km      (EGM2008, J2ì™€ ì§)
     public double J2 = 1.08262668e-3;
-    public Vector3D PoleAxis = new Vector3D(0, 0, 1); // ´ÜÀ§º¤ÅÍ, °ËÁõ ´Ü°è¿¡¼± °íÁ¤
+    public Vector3D PoleAxis = new Vector3D(0, 0, 1); // ë‹¨ìœ„ë²¡í„°, ê²€ì¦ ë‹¨ê³„ì—ì„  ê³ ì •
 
     public bool useJ2 = true;
-    public bool useMoon = false;//´Ş »ç¿ë ¿©ºÎ
-    public bool useSun = false;//ÅÂ¾ç »ç¿ë ¿©ºÎ
+    public bool useMoon = false;//ë‹¬ ì‚¬ìš© ì—¬ë¶€
+    public bool useSun = false;//íƒœì–‘ ì‚¬ìš© ì—¬ë¶€
 
     public double MuMoon = 4902.800;                       // km^3/s^2
-    public Vector3D MoonPosition = new Vector3D(384400, 0, 0); // Áö½É [km], ±¸Çö J Àü±îÁö °íÁ¤
+    public Vector3D MoonPosition = new Vector3D(384400, 0, 0); // ì§€ì‹¬ [km], êµ¬í˜„ J ì „ê¹Œì§€ ê³ ì •
 
-    public double EpochJD;   // ÀûºĞ t = 0¿¡ ÇØ´çÇÏ´Â À²¸®¿ì½ºÀÏ
+    public double EpochJD;   // ì ë¶„ t = 0ì— í•´ë‹¹í•˜ëŠ” ìœ¨ë¦¬ìš°ìŠ¤ì¼
     public double B = 0.022;
     Vector3D K = new Vector3D(0, 0, 1);
 
@@ -27,7 +27,7 @@ public sealed class ForceModel
 
         if (useMoon)
         {
-            Vector3D s = MoonPosition;   // ±¸Çö J¿¡¼­ GetMoonPosition(t)·Î ±³Ã¼
+            Vector3D s = MoonPosition;   // êµ¬í˜„ Jì—ì„œ GetMoonPosition(t)ë¡œ êµì²´
             a += Perturbation.ThirdBodyAccel(r, s, MuMoon);
         }
 
@@ -35,7 +35,7 @@ public sealed class ForceModel
     }
 
     /// <summary>
-    /// 2Ã¼(Á¡Áú·®) Áß·Â °¡¼Óµµ a = -¥ì r / r©ø
+    /// 2ì²´(ì ì§ˆëŸ‰) ì¤‘ë ¥ ê°€ì†ë„ a = -Î¼ r / rÂ³
     /// </summary>
     public static Vector3D TwoBody(Vector3D r, double mu)
     {
@@ -46,21 +46,21 @@ public sealed class ForceModel
 
     public Vector3D Accel(double t, Vector3D r,Vector3D v)
     {
-        // 1. Áö±İ ½Ã°¢ÀÇ JD
+        // 1. ì§€ê¸ˆ ì‹œê°ì˜ JD
         double jd = EpochJD + t / 86400.0;
 
-        // 2. ±× ½Ã°¢ÀÇ ÅÂ¾ç¡¤´Ş À§Ä¡
+        // 2. ê·¸ ì‹œê°ì˜ íƒœì–‘Â·ë‹¬ ìœ„ì¹˜
         Vector3D sunPos = CoorninateObjectUtility.Sun_In_JD(jd);
         Vector3D moonPos = CoorninateObjectUtility.Moon_In_JD(jd);
 
-        // 3. °¢ °¡¼Óµµ (Vector3D)
+        // 3. ê° ê°€ì†ë„ (Vector3D)
         Vector3D twoBody = Gravity.TwoBody(r, Mu);
         Vector3D drag = Perturbation.DragAccel(r, v, B);
         Vector3D j2 = Perturbation.J2Accel(r, K, Mu, ConstUtility.EarthRadius, ConstUtility.EarthJ2);
         Vector3D moonA = Perturbation.ThirdBodyAccel(r, moonPos, ConstUtility.muMoon);
         Vector3D sunA = Perturbation.ThirdBodyAccel(r, sunPos, ConstUtility.muSun);
 
-        // 4. º¤ÅÍ·Î ´õÇØ¼­ ¹İÈ¯
+        // 4. ë²¡í„°ë¡œ ë”í•´ì„œ ë°˜í™˜
         return twoBody + drag + j2 + moonA + sunA;
     }
 }

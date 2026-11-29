@@ -1,30 +1,30 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using System.Globalization;
 using System;
 
 /// <summary>
-/// IERS finals2000A EOP Å×ÀÌºí (UT1-UTC, ±Ø¿îµ¿ xp, yp)
-/// - ÇÏ·ç ´ÜÀ§ °ªÀ» ¼±Çü º¸°£
-/// - UT1-UTC´Â À±ÃÊ¿¡ 1ÃÊ Á¡ÇÁÇÏ¹Ç·Î UT1-TAI(¿¬¼Ó)·Î ¹Ù²ã º¸°£ÇÑ µÚ µÇµ¹¸²
-/// - ÆÄÀÏ ¹üÀ§ ¹ÛÀÌ¸é ArgumentOutOfRangeException
+/// IERS finals2000A EOP í…Œì´ë¸” (UT1-UTC, ê·¹ìš´ë™ xp, yp)
+/// - í•˜ë£¨ ë‹¨ìœ„ ê°’ì„ ì„ í˜• ë³´ê°„
+/// - UT1-UTCëŠ” ìœ¤ì´ˆì— 1ì´ˆ ì í”„í•˜ë¯€ë¡œ UT1-TAI(ì—°ì†)ë¡œ ë°”ê¿” ë³´ê°„í•œ ë’¤ ë˜ëŒë¦¼
+/// - íŒŒì¼ ë²”ìœ„ ë°–ì´ë©´ ArgumentOutOfRangeException
 /// </summary>
 public sealed class EopTable
 {
-    // J2000(JD 2451545.0)ÀÇ MJD
+    // J2000(JD 2451545.0)ì˜ MJD
     const double MjdJ2000 = 51544.5;
 
-    readonly double[] mjd;      // °¢ ÁÙÀÇ MJD (UTC ÀÚÁ¤)
-    readonly double[] ut1Tai;   // UT1 - TAI [s] (¿¬¼Ó°ª)
-    readonly double[] xpAs;     // xp [°¢ÃÊ]
-    readonly double[] ypAs;     // yp [°¢ÃÊ]
-    readonly bool[] predicted;  // ¿¹Ãø°ª(P) ¿©ºÎ
+    readonly double[] mjd;      // ê° ì¤„ì˜ MJD (UTC ìì •)
+    readonly double[] ut1Tai;   // UT1 - TAI [s] (ì—°ì†ê°’)
+    readonly double[] xpAs;     // xp [ê°ì´ˆ]
+    readonly double[] ypAs;     // yp [ê°ì´ˆ]
+    readonly bool[] predicted;  // ì˜ˆì¸¡ê°’(P) ì—¬ë¶€
 
     EopTable(List<double> m, List<double> u, List<double> x, List<double> y, List<bool> p)
     {
         mjd = m.ToArray(); ut1Tai = u.ToArray(); xpAs = x.ToArray(); ypAs = y.ToArray(); predicted = p.ToArray();
     }
 
-    /// <summary>finals2000A ÆÄÀÏÀÇ ÁÙ ¸ñ·ÏÀ» ÆÄ½Ì</summary>
+    /// <summary>finals2000A íŒŒì¼ì˜ ì¤„ ëª©ë¡ì„ íŒŒì‹±</summary>
     public static EopTable Parse(IEnumerable<string> lines)
     {
         var m = new List<double>(); var u = new List<double>();
@@ -33,18 +33,18 @@ public sealed class EopTable
 
         foreach (var line in lines)
         {
-            // UT1-UTC °ª(59~68¿­)±îÁö ÀÖ¾î¾ß À¯È¿ÇÑ ÁÙ
+            // UT1-UTC ê°’(59~68ì—´)ê¹Œì§€ ìˆì–´ì•¼ ìœ íš¨í•œ ì¤„
             if (line == null || line.Length < 68) continue;
             char pmFlag = line[16];
             char utFlag = line[57];
-            if (pmFlag == ' ' || utFlag == ' ') continue;   // °ªÀÌ ¾ø´Â ÁÙ(¿¹Ãø ±¸°£ ÀÌÈÄ)
+            if (pmFlag == ' ' || utFlag == ' ') continue;   // ê°’ì´ ì—†ëŠ” ì¤„(ì˜ˆì¸¡ êµ¬ê°„ ì´í›„)
 
             double mjdRow = double.Parse(line.Substring(7, 8), inv);
             double xp = double.Parse(line.Substring(18, 9), inv);
             double yp = double.Parse(line.Substring(37, 9), inv);
             double dut1 = double.Parse(line.Substring(58, 10), inv);
 
-            // ±× ÁÙ ³¯Â¥ÀÇ ¥ÄAT·Î UT1-TAI °è»ê
+            // ê·¸ ì¤„ ë‚ ì§œì˜ Î”ATë¡œ UT1-TAI ê³„ì‚°
             var c = TimeUtility.JulianDateToCalendar(mjdRow + 2400000.5);
             double ut1MinusTai = dut1 - TimeUtility.DeltaAT(c.Y, c.M, c.D);
 
@@ -52,23 +52,23 @@ public sealed class EopTable
             p.Add(pmFlag == 'P' || utFlag == 'P');
         }
 
-        if (m.Count < 2) throw new FormatException("EOP µ¥ÀÌÅÍ°¡ 2ÁÙ ¹Ì¸¸ÀÔ´Ï´Ù.");
+        if (m.Count < 2) throw new FormatException("EOP ë°ì´í„°ê°€ 2ì¤„ ë¯¸ë§Œì…ë‹ˆë‹¤.");
         return new EopTable(m, u, x, y, p);
     }
 
     /// <summary>
-    /// UTC ´Ş·Â ½Ã°¢ÀÇ EOP °ª.
-    /// ¹İÈ¯: UT1-UTC [s], xp [rad], yp [rad], ¿¹Ãø°ª »ç¿ë ¿©ºÎ
+    /// UTC ë‹¬ë ¥ ì‹œê°ì˜ EOP ê°’.
+    /// ë°˜í™˜: UT1-UTC [s], xp [rad], yp [rad], ì˜ˆì¸¡ê°’ ì‚¬ìš© ì—¬ë¶€
     /// </summary>
     public (double ut1MinusUtc, double xp, double yp, bool predicted) At(int Y, int M, int D, int H, int Min, double S)
     {
-        // UTC MJD (ÇÏ·ç 86400ÃÊ ´«±İ, 23:59:60.x´Â ´ÙÀ½ ³¯ ÀÚÁ¤ Á÷ÈÄ À§Ä¡)
+        // UTC MJD (í•˜ë£¨ 86400ì´ˆ ëˆˆê¸ˆ, 23:59:60.xëŠ” ë‹¤ìŒ ë‚  ìì • ì§í›„ ìœ„ì¹˜)
         double t = TimeUtility.SecondsSinceJ2000(Y, M, D, H, Min, S) / 86400.0 + MjdJ2000;
 
         if (t < mjd[0] || t > mjd[mjd.Length - 1])
-            throw new ArgumentOutOfRangeException(nameof(Y), "EOP Å×ÀÌºí ¹üÀ§ ¹ÛÀÇ ½Ã°¢ÀÔ´Ï´Ù.");
+            throw new ArgumentOutOfRangeException(nameof(Y), "EOP í…Œì´ë¸” ë²”ìœ„ ë°–ì˜ ì‹œê°ì…ë‹ˆë‹¤.");
 
-        // ÇÏ·ç °£°İÀÌ¹Ç·Î ÀÎµ¦½º¸¦ ¹Ù·Î °è»ê (¸¶Áö¸· ÁÙ°ú Á¤È®È÷ °°À¸¸é Á÷Àü ±¸°£ »ç¿ë)
+        // í•˜ë£¨ ê°„ê²©ì´ë¯€ë¡œ ì¸ë±ìŠ¤ë¥¼ ë°”ë¡œ ê³„ì‚° (ë§ˆì§€ë§‰ ì¤„ê³¼ ì •í™•íˆ ê°™ìœ¼ë©´ ì§ì „ êµ¬ê°„ ì‚¬ìš©)
         int i = (int)Math.Floor(t - mjd[0]);
         if (i >= mjd.Length - 1) i = mjd.Length - 2;
         double w = (t - mjd[i]) / (mjd[i + 1] - mjd[i]);
@@ -77,7 +77,7 @@ public sealed class EopTable
         double xp = xpAs[i] + w * (xpAs[i + 1] - xpAs[i]);
         double yp = ypAs[i] + w * (ypAs[i + 1] - ypAs[i]);
 
-        // ÀÔ·Â ³¯Â¥ÀÇ ¥ÄAT·Î UT1-UTC º¹¿ø (À±ÃÊ ¼ø°£ 23:59:60µµ ±×³¯ °ª »ç¿ë)
+        // ì…ë ¥ ë‚ ì§œì˜ Î”ATë¡œ UT1-UTC ë³µì› (ìœ¤ì´ˆ ìˆœê°„ 23:59:60ë„ ê·¸ë‚  ê°’ ì‚¬ìš©)
         double ut1Utc = ut1Tai_ + TimeUtility.DeltaAT(Y, M, D);
 
         double as2r = ConstUtility.AngleSecondToRad;

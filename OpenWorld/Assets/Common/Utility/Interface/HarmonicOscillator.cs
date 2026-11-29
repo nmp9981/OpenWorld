@@ -1,16 +1,16 @@
-using MathD.Integration;
+ï»¿using MathD.Integration;
 using UnityEngine;
 
-/// <summary>Á¶È­Áøµ¿ÀÚ. ÇØ¼®ÇØ°¡ ÀÖ¾î Â÷¼ö ÃøÁ¤ ±âÁØÀ¸·Î ¾´´Ù.</summary>
+/// <summary>ì¡°í™”ì§„ë™ì. í•´ì„í•´ê°€ ìˆì–´ ì°¨ìˆ˜ ì¸¡ì • ê¸°ì¤€ìœ¼ë¡œ ì“´ë‹¤.</summary>
 public sealed class HarmonicOscillator : ISeparableSystem
 {
     public int BodyCount => 1;
 
-    // a = -x  (¥ø=1, m=1)
+    // a = -x  (Ï‰=1, m=1)
     public void Acceleration(double t, Vector3D[] pos, Vector3D[] accelOut)
         => accelOut[0] = new Vector3D(-pos[0].x, 0, 0);
 
-    // x0=1, v0=0 ¿¡¼­ Ãâ¹ßÇÏ¸é x(t) = cos t
+    // x0=1, v0=0 ì—ì„œ ì¶œë°œí•˜ë©´ x(t) = cos t
     public static double ExactX(double t) => MathUtility.Cos(t);
 
     public static double Energy(Vector3D[] pos, Vector3D[] vel)

@@ -1,4 +1,4 @@
-[System.Serializable]
+ï»¿[System.Serializable]
 public struct Vector3D
 {
     public double x, y, z;
@@ -11,7 +11,7 @@ public struct Vector3D
     }
 
     /// <summary>
-    /// º¤ÅÍÀÇ »çÄ¢¿¬»ê
+    /// ë²¡í„°ì˜ ì‚¬ì¹™ì—°ì‚°
     /// </summary>
     /// <param name="a"></param>
     /// <param name="b"></param>
@@ -29,17 +29,17 @@ public struct Vector3D
     public static Vector3D operator /(Vector3D a, double b)
         => new Vector3D(a.x / b, a.y / b, a.z / b);
 
-    //ÀÏÄ¡ ¿©ºÎ
+    //ì¼ì¹˜ ì—¬ë¶€
     public static bool operator ==(Vector3D a, Vector3D b)
         => a.x==b.x && a.y==b.y && a.z==b.z;
     public static bool operator !=(Vector3D a, Vector3D b)
         => !(a==b);
 
 
-    //Á¦·Îº¤ÅÍ, ¿øº¤ÅÍ
+    //ì œë¡œë²¡í„°, ì›ë²¡í„°
     public static readonly Vector3D Zero = new Vector3D(0, 0, 0);
     public static readonly Vector3D One = new Vector3D(1,1,1);
-    //´ÜÀ§ ¹æÇâ º¤ÅÍ
+    //ë‹¨ìœ„ ë°©í–¥ ë²¡í„°
     public static readonly Vector3D Right = new Vector3D(1, 0, 0);
     public static readonly Vector3D Left = new Vector3D(-1, 0, 0);
     public static readonly Vector3D Up = new Vector3D(0, 1, 0);
@@ -47,20 +47,20 @@ public struct Vector3D
     public static readonly Vector3D Forward = new Vector3D(0, 0, 1);
     public static readonly Vector3D Back = new Vector3D(0, 0, -1);
 
-    public double SqrMagnitude() => x * x + y * y + z * z;// Å©±â Á¦°ö
-    public double Distance(Vector3D a, Vector3D b) => (a - b).Magnitude();// µÎ º¤ÅÍ »çÀÌ °Å¸®
-    public double SqrDistznce(Vector3D a, Vector3D b) => (a - b).SqrMagnitude();// µÎ º¤ÅÍ »çÀÌ °Å¸® Á¦°ö
+    public double SqrMagnitude() => x * x + y * y + z * z;// í¬ê¸° ì œê³±
+    public double Distance(Vector3D a, Vector3D b) => (a - b).Magnitude();// ë‘ ë²¡í„° ì‚¬ì´ ê±°ë¦¬
+    public double SqrDistznce(Vector3D a, Vector3D b) => (a - b).SqrMagnitude();// ë‘ ë²¡í„° ì‚¬ì´ ê±°ë¦¬ ì œê³±
 
-    //º¸°£
+    //ë³´ê°„
     public static Vector3D Lerp(Vector3D a, Vector3D b, double t)=> a + (b - a) * t;
 
-    //¹ß»ê °¨Áö
+    //ë°œì‚° ê°ì§€
     public bool IsFinite()
     => !double.IsNaN(x) && !double.IsNaN(y) && !double.IsNaN(z)
     && !double.IsInfinity(x) && !double.IsInfinity(y) && !double.IsInfinity(z);
 
     /// <summary>
-    /// Å©±â
+    /// í¬ê¸°
     /// </summary>
     /// <returns></returns>
     public double Magnitude()
@@ -69,9 +69,9 @@ public struct Vector3D
         return MathUtility.Sqrt(square);
     }
    
-    #region Á¤±ÔÈ­
+    #region ì •ê·œí™”
     /// <summary>
-    /// Á¤±ÔÈ­
+    /// ì •ê·œí™”
     /// </summary>
     /// <returns></returns>
     public Vector3D Normalized()
@@ -85,21 +85,21 @@ public struct Vector3D
     }
 
     /// <summary>
-    /// Á¤±ÔÈ­ ½Ãµµ
+    /// ì •ê·œí™” ì‹œë„
     /// </summary>
     /// <param name="result"></param>
     /// <returns></returns>
-    public bool TryNormalize(out Vector3D result)  // ½ÇÆĞ¸¦ °¨ÁöÇØ¾ß ÇÒ ¶§
+    public bool TryNormalize(out Vector3D result)  // ì‹¤íŒ¨ë¥¼ ê°ì§€í•´ì•¼ í•  ë•Œ
     {
         double mag = Magnitude();
         if (mag < ConstUtility.Epcilon12) { result = Zero; return false; }
         result = new Vector3D(x / mag, y / mag, z / mag);
         return true;
     }
-    #endregion Á¤±ÔÈ­
+    #endregion ì •ê·œí™”
 
     /// <summary>
-    /// ³»Àû
+    /// ë‚´ì 
     /// </summary>
     /// <param name="a"></param>
     /// <param name="b"></param>
@@ -110,7 +110,7 @@ public struct Vector3D
     }
 
     /// <summary>
-    /// ¿ÜÀû
+    /// ì™¸ì 
     /// </summary>
     /// <param name="a"></param>
     /// <param name="b"></param>
@@ -124,7 +124,7 @@ public struct Vector3D
         return new Vector3D(xi, yj, zk);
     }
     /// <summary>
-    /// ½ºÄ®¶ó »ïÁß°ö
+    /// ìŠ¤ì¹¼ë¼ ì‚¼ì¤‘ê³±
     /// </summary>
     /// <param name="a"></param>
     /// <param name="b"></param>
@@ -135,7 +135,7 @@ public struct Vector3D
         return Dot(a, Cross(b, c));
     }
     /// <summary>
-    /// º¤ÅÍ »ïÁß°ö
+    /// ë²¡í„° ì‚¼ì¤‘ê³±
     /// </summary>
     /// <param name="a"></param>
     /// <param name="b"></param>
@@ -146,7 +146,7 @@ public struct Vector3D
         return b * Dot(a, c) - c * Dot(a,b);
     }
     /// <summary>
-    /// Á÷±³ ±âÀú »ı¼º
+    /// ì§êµ ê¸°ì € ìƒì„±
     /// </summary>
     /// <param name="n"></param>
     /// <param name="u"></param>
@@ -157,9 +157,9 @@ public struct Vector3D
         t1 = Cross(n, a).Normalized();
         t2 = Cross(n, t1);
     }
-    #region ¹°¸®¿ë ¿¬»ê
+    #region ë¬¼ë¦¬ìš© ì—°ì‚°
     /// <summary>
-    /// ¹İ»ç º¤ÅÍ ±¸ÇÏ±â
+    /// ë°˜ì‚¬ ë²¡í„° êµ¬í•˜ê¸°
     /// </summary>
     /// <param name="v"></param>
     /// <param name="n"></param>
@@ -169,7 +169,7 @@ public struct Vector3D
         return v - n *2.0* Dot(v, n);
     }
     /// <summary>
-    /// Åõ¿µ º¤ÅÍ ±¸ÇÏ±â
+    /// íˆ¬ì˜ ë²¡í„° êµ¬í•˜ê¸°
     /// </summary>
     /// <param name="v"></param>
     /// <param name="onto"></param>
@@ -180,7 +180,7 @@ public struct Vector3D
         return (dot*onto)/(onto.SqrMagnitude());
     }
     /// <summary>
-    /// Æò¸é¿¡ Åõ¿µÇÑ º¤ÅÍ ±¸ÇÏ±â
+    /// í‰ë©´ì— íˆ¬ì˜í•œ ë²¡í„° êµ¬í•˜ê¸°
     /// </summary>
     /// <param name="v"></param>
     /// <param name="planNormal"></param>
@@ -190,7 +190,7 @@ public struct Vector3D
         return v-Project(v,planNormal);
     }
     /// <summary>
-    /// ¼Óµµ ÆøÁÖ ¹æÁö, ¼öÄ¡ ¹ß»ê ¾ïÁ¦
+    /// ì†ë„ í­ì£¼ ë°©ì§€, ìˆ˜ì¹˜ ë°œì‚° ì–µì œ
     /// </summary>
     /// <param name="v"></param>
     /// <param name="max"></param>

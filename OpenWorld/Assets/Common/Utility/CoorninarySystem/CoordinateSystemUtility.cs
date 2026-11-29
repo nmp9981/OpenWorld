@@ -1,4 +1,4 @@
-public struct eraNut00b
+ï»¿public struct eraNut00b
 {
     public int nl, nlp, nf, nd, nom; /* coefficients of l,l',F,D,Om */
     public double ps, pst, pc;     /* longitude sin, t*sin, cos coefficients */
@@ -23,7 +23,7 @@ public struct eraNut00b
 public class CoordinateSystemUtility
 {
     /// <summary>
-    /// 77Ç×Ç¥
+    /// 77í•­í‘œ
     /// </summary>
     private static readonly eraNut00b[] nutationCoefficients = new eraNut00b[]
     {
@@ -124,33 +124,33 @@ public class CoordinateSystemUtility
    };
 
     /// <summary>
-    /// ERA °è»ê, Áö±¸ÀÇ ½ÇÁ¦ È¸Àü °¢µµ
+    /// ERA ê³„ì‚°, ì§€êµ¬ì˜ ì‹¤ì œ íšŒì „ ê°ë„
     /// </summary>
     /// <param name="ut1"></param>
     /// <returns></returns>
     public static double ERA(double tuDays)
     {
-        double f = tuDays - MathUtility.Floor(tuDays);                 // Tu ¼Ò¼öºÎ
+        double f = tuDays - MathUtility.Floor(tuDays);                 // Tu ì†Œìˆ˜ë¶€
         double rev = f + ConstUtility.ERA_UT1 + (ConstUtility.ERA_UT1_RATE - 1) * tuDays;
         rev -= MathUtility.Floor(rev);
         return ConstUtility.TWO_PI * rev;
     }
     /// <summary>
-    /// ¼¼Â÷ °¢µµ ±¸ÇÏ±â
+    /// ì„¸ì°¨ ê°ë„ êµ¬í•˜ê¸°
     /// </summary>
     /// <returns></returns>
     public static (double gamb, double phib, double psib, double epsa) Fukushima_Williams_4Angle(double ttSeconds)
     {
-        //À²¸®¿ì½º ½Ã°£
+        //ìœ¨ë¦¬ìš°ìŠ¤ ì‹œê°„
         double T = ttSeconds / (86400.0 * 36525.0);
 
-        //¼¼Â÷ °¢µµ °è»ê
+        //ì„¸ì°¨ ê°ë„ ê³„ì‚°
         double gamb = -0.052928 + (10.556378 + (0.4932044 + (-0.00031238 + (-0.000002788 + 0.0000000260*T)*T)*T)*T)*T;
         double phib = 84381.412819 + (-46.811016 + (0.0511268 + (0.00053289 + (-0.000000440 + -0.0000000176 * T) * T) * T) * T) * T;
         double psib = -0.041775 + (5038.481484 + (1.5584175 + (-0.00018522 + (-0.000026452 + -0.0000000148 * T) * T) * T) * T) * T;
         double epsa = 84381.406 + (-46.836769 + (-0.0001831 + (0.00200340 + (-0.000000576 + -0.0000000434 * T) * T) * T) * T) * T;
 
-        //¶óµğ¾È º¯È¯
+        //ë¼ë””ì•ˆ ë³€í™˜
         gamb *= ConstUtility.AngleSecondToRad;
         phib *= ConstUtility.AngleSecondToRad;
         psib *= ConstUtility.AngleSecondToRad;
@@ -159,7 +159,7 @@ public class CoordinateSystemUtility
         return (gamb, phib, psib, epsa);
     }
     /// <summary>
-    /// ¼¼Â÷ °¢µµ ±¸ÇÏ±â (¼¼Â÷°¢µµ¸¸), IAU 2000BÀåµ¿
+    /// ì„¸ì°¨ ê°ë„ êµ¬í•˜ê¸° (ì„¸ì°¨ê°ë„ë§Œ), IAU 2000Bì¥ë™
     /// </summary>
     /// <param name="ttSeconds"></param>
     /// <returns></returns>
@@ -168,7 +168,7 @@ public class CoordinateSystemUtility
         double dpsi = 0;
         double deps = 0;
 
-        //°è¼ö
+        //ê³„ìˆ˜
         double T = ttSeconds / (86400.0 * 36525.0);
         double l = (485868.249036 + 1717915923.2178 * T) % 1296000.0 * ConstUtility.AngleSecondToRad; 
         double lp = (1287104.79305 + 129596581.0481 * T) % 1296000.0 * ConstUtility.AngleSecondToRad; 
@@ -176,7 +176,7 @@ public class CoordinateSystemUtility
         double D = (1072260.70369 + 1602961601.2090 * T) % 1296000.0 * ConstUtility.AngleSecondToRad; 
         double Om = (450160.398036 - 6962890.5431 * T) % 1296000.0 * ConstUtility.AngleSecondToRad; 
 
-        for (int i = nutationCoefficients.Length - 1; i >= 0; i--)   // ÀÛÀº Ç×ºÎÅÍ
+        for (int i = nutationCoefficients.Length - 1; i >= 0; i--)   // ì‘ì€ í•­ë¶€í„°
         {
             var n = nutationCoefficients[i];
             double arg = n.nl * l + n.nlp * lp + n.nf * F + n.nd * D + n.nom * Om;
@@ -194,7 +194,7 @@ public class CoordinateSystemUtility
         return (dpsi,deps);
     }
     /// <summary>
-    /// Çà·Ä  º¯È¯, Fukushima-Williams 4°¢µµ
+    /// í–‰ë ¬  ë³€í™˜, Fukushima-Williams 4ê°ë„
     /// </summary>
     /// <param name="gamb"></param>
     /// <param name="phib"></param>
@@ -203,11 +203,11 @@ public class CoordinateSystemUtility
     /// <returns></returns>
     public static Matrix3x3D Fw2m(double gamb, double phib, double psi, double eps)
     {
-        // R1(-eps) ¡¤ R3(-psi) ¡¤ R1(phib) ¡¤ R3(gamb)
+        // R1(-eps) Â· R3(-psi) Â· R1(phib) Â· R3(gamb)
         return Matrix3x3D.R1Frame(-eps)*Matrix3x3D.R3Frame(-psi)*Matrix3x3D.R1Frame(phib)*Matrix3x3D.R3Frame(gamb);
     }
     /// <summary>
-    ///  NPB Çà·Ä (ÇÁ·¹ÀÓ ¹ÙÀÌ¾î½º¡¤¼¼Â÷¡¤Àåµ¿): GCRS ¡æ ±× ³¯Â¥ÀÇ ½ÇÁ¦ Àûµµ¡¤ÃáºĞÁ¡
+    ///  NPB í–‰ë ¬ (í”„ë ˆì„ ë°”ì´ì–´ìŠ¤Â·ì„¸ì°¨Â·ì¥ë™): GCRS â†’ ê·¸ ë‚ ì§œì˜ ì‹¤ì œ ì ë„Â·ì¶˜ë¶„ì 
     /// </summary>
     /// <param name="ttSeconds"></param>
     /// <returns></returns>
@@ -218,21 +218,21 @@ public class CoordinateSystemUtility
         return Fw2m(gamb, phib, psib + dpsi, epsa + deps);
     }
     /// <summary>
-    /// GCRS ¡æ CIRS Çà·Ä
+    /// GCRS â†’ CIRS í–‰ë ¬
     /// </summary>
     /// <param name="tuDays"></param>
     /// <param name="ttSeconds"></param>
     /// <returns></returns>
     public static Matrix3x3D GCRS_To_CIRSMatrix(double X, double Y, double s)
     {
-        double E = MathUtility.ArkTan2(Y, X);//CIP°¡ ±â¿ï¾îÁø ¹æÇâ
+        double E = MathUtility.ArkTan2(Y, X);//CIPê°€ ê¸°ìš¸ì–´ì§„ ë°©í–¥
         double rootXY = MathUtility.Sqrt((X* X + Y * Y)/(1-X*X-Y*Y));
-        double d = MathUtility.ArkTan(rootXY);//CIP°¡ ±â¿ï¾îÁø Å©±â
+        double d = MathUtility.ArkTan(rootXY);//CIPê°€ ê¸°ìš¸ì–´ì§„ í¬ê¸°
         Matrix3x3D C = Matrix3x3D.R3Frame(-(E+s)) * Matrix3x3D.R2Frame(d) * Matrix3x3D.R3Frame(E);
         return C;
     }
     /// <summary>
-    /// GCRS ¡æ TIRS Çà·Ä
+    /// GCRS â†’ TIRS í–‰ë ¬
     /// </summary>
     /// <param name="X"></param>
     /// <param name="Y"></param>
@@ -240,10 +240,10 @@ public class CoordinateSystemUtility
     /// <returns></returns>
     public static Matrix3x3D GCRS_To_TIRSMatrix(double ttSecond, double ut1MinusUtc=0.0)
     {
-        //C Çà·Ä
+        //C í–‰ë ¬
         Matrix3x3D C = CMatrix(ttSecond);
 
-        // TT ÃÊ ¡æ UTC ´Ş·Â ¡æ UT1 ÀÏ¼ö ¡æ ERA
+        // TT ì´ˆ â†’ UTC ë‹¬ë ¥ â†’ UT1 ì¼ìˆ˜ â†’ ERA
         var u = TimeUtility.TTSecondsToUtc(ttSecond);
         double tu = TimeUtility.UtcToTuDays(u.Y, u.M, u.D, u.H, u.Min, u.S, ut1MinusUtc);
         double Era = ERA(tu);
@@ -251,29 +251,29 @@ public class CoordinateSystemUtility
         return gcrsToTirs;
     }
     /// <summary>
-    /// C Çà·Ä ,GCRS ¡æ CIRS Çà·Ä C (ÀÔ·Â: TT ±âÁØ J2000 °æ°ú ÃÊ)
+    /// C í–‰ë ¬ ,GCRS â†’ CIRS í–‰ë ¬ C (ì…ë ¥: TT ê¸°ì¤€ J2000 ê²½ê³¼ ì´ˆ)
     /// </summary>
     /// <param name="ttSecond"></param>
     /// <returns></returns>
     public static Matrix3x3D CMatrix(double ttSecond)
     {
-        // 1. NPB Çà·Ä¿¡¼­ CIP ÁÂÇ¥ X, Y
+        // 1. NPB í–‰ë ¬ì—ì„œ CIP ì¢Œí‘œ X, Y
         var npb = PrecessionNutationMatrix(ttSecond);
         double X = npb.m20;
         double Y = npb.m21;
 
-        // 2. CIO locator s (±Ù»ç½Ä)
+        // 2. CIO locator s (ê·¼ì‚¬ì‹)
         double T = ttSecond / (86400.0 * 36525.0);
         double Om = (450160.398036 - 6962890.5431 * T) % 1296000.0 * ConstUtility.AngleSecondToRad;
         double poly = 94.00 + (3808.65 + (-122.68 + (-72574.11 + (27.98 + 15.62 * T) * T) * T) * T) * T;
         double periodic = -2640.73 * MathUtility.Sin(Om) - 63.53 * MathUtility.Sin(2.0 * Om);
         double s = -X * Y / 2.0 + (poly + periodic) * ConstUtility.AngleSecondToRad * 1e-6;
 
-        // 3. X, Y, s ¡æ C
+        // 3. X, Y, s â†’ C
         return GCRS_To_CIRSMatrix(X, Y, s);
     }
     /// <summary>
-    /// W Çà·Ä (Áö±¸ ÀÚÀü ÁÂÇ¥°è ¡æ Áö±¸ °íÁ¤ ÁÂÇ¥°è)
+    /// W í–‰ë ¬ (ì§€êµ¬ ìì „ ì¢Œí‘œê³„ â†’ ì§€êµ¬ ê³ ì • ì¢Œí‘œê³„)
     /// </summary>
     /// <param name="xp"></param>
     /// <param name="yp"></param>
@@ -286,8 +286,8 @@ public class CoordinateSystemUtility
         return Matrix3x3D.R1Frame(-yp) * Matrix3x3D.R2Frame(-xp) * Matrix3x3D.R3Frame(sFrime);
     }
     /// <summary>
-    /// GCRS ¡æ ITRS Çà·Ä
-    /// xp, yp´Â ¶óµğ¾È
+    /// GCRS â†’ ITRS í–‰ë ¬
+    /// xp, ypëŠ” ë¼ë””ì•ˆ
     /// </summary>
     /// <param name="ttSecond"></param>
     /// <param name="ut1MinusUtc"></param>
@@ -299,7 +299,7 @@ public class CoordinateSystemUtility
         return WMatrix(xp, yp, ttSecond) * GCRS_To_TIRSMatrix(ttSecond, ut1MinusUtc);
     }
     /// <summary>
-    /// ITRS ¡æ GCRS Çà·Ä
+    /// ITRS â†’ GCRS í–‰ë ¬
     /// </summary>
     /// <param name="ttSecond"></param>
     /// <param name="xp"></param>
@@ -319,7 +319,7 @@ public class CoordinateSystemUtility
         return (r_GTRS, v_GTRS);
     }
     /// <summary>
-    /// ITRS ¡æ GCRS Çà·Ä, EOP Å×ÀÌºí »ç¿ë
+    /// ITRS â†’ GCRS í–‰ë ¬, EOP í…Œì´ë¸” ì‚¬ìš©
     /// </summary>
     /// <param name="ttSecond"></param>
     /// <param name="rI"></param>
@@ -334,7 +334,7 @@ public class CoordinateSystemUtility
     }
 
     /// <summary>
-    /// GCRS ¡æ ITRS Çà·Ä
+    /// GCRS â†’ ITRS í–‰ë ¬
     /// </summary>
     /// <param name="ttSecond"></param>
     /// <param name="rG"></param>
@@ -356,7 +356,7 @@ public class CoordinateSystemUtility
         return (r_ITRS, v_ITRS);
     }
     /// <summary>
-    /// GCRS ¡æ ITRS Çà·Ä, EOP Å×ÀÌºí »ç¿ë
+    /// GCRS â†’ ITRS í–‰ë ¬, EOP í…Œì´ë¸” ì‚¬ìš©
     /// </summary>
     /// <param name="ttSecond"></param>
     /// <param name="rG"></param>
@@ -370,7 +370,7 @@ public class CoordinateSystemUtility
         return GCRS_To_ITRS(ttSecond, rG, vG, e.xp, e.yp, e.ut1MinusUtc);
     }
     /// <summary>
-    /// ºÎÇ°: ½Ã°¢ ÇÏ³ª·Î ¼¼ ¼ººĞÀ» ÇÑ ¹ø¿¡ °è»ê
+    /// ë¶€í’ˆ: ì‹œê° í•˜ë‚˜ë¡œ ì„¸ ì„±ë¶„ì„ í•œ ë²ˆì— ê³„ì‚°
     /// </summary>
     /// <param name="ttSecond"></param>
     /// <param name="xp"></param>

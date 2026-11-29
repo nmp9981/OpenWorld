@@ -1,9 +1,9 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public static class MathDGizmos
 {
     /// <summary>
-    /// ÁÂÇ¥Ãà Ç¥½Ã
+    /// ì¢Œí‘œì¶• í‘œì‹œ
     /// </summary>
     /// <param name="transform"></param>
     /// <param name="scale"></param>
@@ -20,7 +20,7 @@ public static class MathDGizmos
     }
 
     /// <summary>
-    /// °ü¼ºÅÙ¼­ ÁÖÃà (°íÀ¯º¤ÅÍ ¡¿ ¡î°íÀ¯°ª)
+    /// ê´€ì„±í…ì„œ ì£¼ì¶• (ê³ ìœ ë²¡í„° Ã— âˆšê³ ìœ ê°’)
     /// </summary>
     /// <param name="t"></param>
     /// <param name="inertiaBody"></param>

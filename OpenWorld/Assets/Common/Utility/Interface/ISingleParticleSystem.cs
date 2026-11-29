@@ -1,6 +1,6 @@
-namespace MathD.Integration
+ï»¿namespace MathD.Integration
 {
-    /// <summary>´ÜÀÏ ÀÔÀÚ »óÅÂ.</summary>
+    /// <summary>ë‹¨ì¼ ì…ì ìƒíƒœ.</summary>
     public struct ParticleState
     {
         public Vector3D position;
@@ -9,15 +9,15 @@ namespace MathD.Integration
         public ParticleState(Vector3D p, Vector3D v) { position = p; velocity = v; }
     }
 
-    /// <summary>´ÜÀÏ ÀÔÀÚ ½Ã½ºÅÛ. ¹è¿­ ÀÎÅÍÆäÀÌ½ºº¸´Ù ±¸ÇöÀÌ °£´ÜÇÏ´Ù.</summary>
+    /// <summary>ë‹¨ì¼ ì…ì ì‹œìŠ¤í…œ. ë°°ì—´ ì¸í„°í˜ì´ìŠ¤ë³´ë‹¤ êµ¬í˜„ì´ ê°„ë‹¨í•˜ë‹¤.</summary>
     public interface ISingleParticleSystem
     {
         Vector3D Acceleration(double t, Vector3D position);
     }
 
     /// <summary>
-    /// ISingleParticleSystemÀ» ISeparableSystemÀ¸·Î º¯È¯.
-    /// ±æÀÌ 1 ¹è¿­·Î °¨½Î¹Ç·Î ¿À¹öÇìµå´Â ¹«½ÃÇÒ ¼öÁØ.
+    /// ISingleParticleSystemì„ ISeparableSystemìœ¼ë¡œ ë³€í™˜.
+    /// ê¸¸ì´ 1 ë°°ì—´ë¡œ ê°ì‹¸ë¯€ë¡œ ì˜¤ë²„í—¤ë“œëŠ” ë¬´ì‹œí•  ìˆ˜ì¤€.
     /// </summary>
     public sealed class SingleParticleAdapter : ISeparableSystem
     {
@@ -30,7 +30,7 @@ namespace MathD.Integration
             => accelOut[0] = inner.Acceleration(t, positions[0]);
     }
 
-    /// <summary>±¸Á¶Ã¼ »óÅÂ¸¦ ¹è¿­ ÀûºĞ±â·Î ÀüÁø½ÃÅ°´Â ÇïÆÛ.</summary>
+    /// <summary>êµ¬ì¡°ì²´ ìƒíƒœë¥¼ ë°°ì—´ ì ë¶„ê¸°ë¡œ ì „ì§„ì‹œí‚¤ëŠ” í—¬í¼.</summary>
     public sealed class ParticleIntegrator
     {
         private readonly ISymplecticIntegrator integrator;

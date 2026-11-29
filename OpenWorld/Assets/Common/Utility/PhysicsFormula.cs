@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Diagnostics;
 using System.Resources;
 using System.Transactions;
@@ -8,14 +8,14 @@ using Unity.VisualScripting;
 public static class PhysicsFormula
 {
     /// <summary>
-    /// ¸¸À¯ÀÎ·Â Èû
+    /// ë§Œìœ ì¸ë ¥ í˜
     /// </summary>
     /// <returns></returns>
     public static Vector3D Force_UniversalGravitation(Vector3D r, double M, double m)
     {
         if (r.Magnitude() <= ConstUtility.Epcilon12) return Vector3D.Zero;
 
-        double up = M * m * ConstUtility.G;//10^-11À» ÃßÈÄ °öÇØ¾ßÇÔ
+        double up = M * m * ConstUtility.G;//10^-11ì„ ì¶”í›„ ê³±í•´ì•¼í•¨
         double rSize = r.Magnitude();
         double down = rSize*rSize+ConstUtility.Epcilon12;
         double forceSize = up / down;
@@ -24,7 +24,7 @@ public static class PhysicsFormula
     }
 
     /// <summary>
-    /// ÈûÀ¸·ÎºÎÅÍ °¡¼Óµµ ±¸ÇÏ±â
+    /// í˜ìœ¼ë¡œë¶€í„° ê°€ì†ë„ êµ¬í•˜ê¸°
     /// F=ma
     /// </summary>
     /// <param name="force"></param>
@@ -36,7 +36,7 @@ public static class PhysicsFormula
     }
 
     /// <summary>
-    /// ¿îµ¿·® °è»ê
+    /// ìš´ë™ëŸ‰ ê³„ì‚°
     /// </summary>
     /// <param name="m"></param>
     /// <param name="v"></param>
@@ -47,7 +47,7 @@ public static class PhysicsFormula
     }
 
     /// <summary>
-    /// °¢ °¡¼Óµµ °è»ê
+    /// ê° ê°€ì†ë„ ê³„ì‚°
     /// </summary>
     /// <param name="l1"></param>
     /// <param name="l2"></param>
@@ -62,19 +62,19 @@ public static class PhysicsFormula
     {
         double deltaTheta = state.angle1 - state.angle2;
         
-        //°¢ °¡¼Óµµ1
-        //ºĞ¸ğ
+        //ê° ê°€ì†ë„1
+        //ë¶„ëª¨
         double down = l1 * (2 * m1 + m2 - m2 * MathUtility.Cos(2 * deltaTheta));
-        //ºĞÀÚ
+        //ë¶„ì
         double upper1 = -ConstUtility.gravity * (2 * m1 + m2) * MathUtility.Sin(state.angle1);
         double upper2 = -m2 * ConstUtility.gravity * MathUtility.Sin(state.angle1 - 2* state.angle2);
         double upper3 = -2 * MathUtility.Sin(deltaTheta) * m2 * (state.angleVelocity2* state.angleVelocity2 * l2
             + state.angleVelocity1 * state.angleVelocity1 * l1*MathUtility.Cos(deltaTheta));
        
-        //°¢ °¡¼Óµµ2
-        //ºĞ¸ğ
+        //ê° ê°€ì†ë„2
+        //ë¶„ëª¨
         double down2 = l2 * (2 * m1 + m2 - m2 * MathUtility.Cos(2 * deltaTheta));
-        //ºĞÀÚ
+        //ë¶„ì
         double upper21 = (m1 + m2) * state.angleVelocity1 * state.angleVelocity1 * l1;
         double upper22 = ConstUtility.gravity * (m1 + m2) * MathUtility.Cos(state.angle1);
         double upper23 = state.angleVelocity2 * state.angleVelocity2 * l2 * m2 * MathUtility.Cos(deltaTheta);
@@ -89,7 +89,7 @@ public static class PhysicsFormula
     }
 
     /// <summary>
-    /// ¹Ğµµ ±¸ÇÏ±â
+    /// ë°€ë„ êµ¬í•˜ê¸°
     /// </summary>
     /// <param name="H"></param>
     /// <returns></returns>
@@ -99,9 +99,9 @@ public static class PhysicsFormula
         double h0=1.0;
         double H = 1.0;
 
-        if (height < 250)//¿¹¿Ü
+        if (height < 250)//ì˜ˆì™¸
         {
-            throw new ArgumentOutOfRangeException("¹üÀ§ ÃÊ°ú");
+            throw new ArgumentOutOfRangeException("ë²”ìœ„ ì´ˆê³¼");
         }
         else if (height >= 250 && height < 300)
         {

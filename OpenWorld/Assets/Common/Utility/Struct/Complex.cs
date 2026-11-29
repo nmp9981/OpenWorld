@@ -1,4 +1,4 @@
-[System.Serializable]
+ï»¿[System.Serializable]
 public struct Complex
 {
     public double x, y;
@@ -10,7 +10,7 @@ public struct Complex
     }
 
     /// <summary>
-    /// º¹¼Ò¼öÀÇ »çÄ¢¿¬»ê
+    /// ë³µì†Œìˆ˜ì˜ ì‚¬ì¹™ì—°ì‚°
     /// </summary>
     /// <param name="a"></param>
     /// <param name="b"></param>
@@ -30,7 +30,7 @@ public struct Complex
 
 
     /// <summary>
-    /// ÄÓ·¹ º¹¼Ò¼ö
+    /// ì¼¤ë ˆ ë³µì†Œìˆ˜
     /// </summary>
     /// <param name="a"></param>
     /// <returns></returns>
@@ -40,7 +40,7 @@ public struct Complex
     }
 
     /// <summary>
-    /// º¹¼Ò¼ö ¿µ
+    /// ë³µì†Œìˆ˜ ì˜
     /// </summary>
     /// <returns></returns>
     public static Complex ZeroComplex()
@@ -49,7 +49,7 @@ public struct Complex
     }
 
     /// <summary>
-    /// Å©±â
+    /// í¬ê¸°
     /// </summary>
     /// <returns></returns>
     public double Magnitude()
@@ -59,7 +59,7 @@ public struct Complex
     }
 
     /// <summary>
-    /// Á¤±ÔÈ­
+    /// ì •ê·œí™”
     /// </summary>
     /// <returns></returns>
     public Complex Normalized()

@@ -1,51 +1,51 @@
-using System.Runtime.CompilerServices;
+ï»¿using System.Runtime.CompilerServices;
 
 /// <summary>
-/// »ó¼ö ¸ğÀ½
+/// ìƒìˆ˜ ëª¨ìŒ
 /// </summary>
 public static class ConstUtility
 {
-    //Ãµ¹® °Å¸®
+    //ì²œë¬¸ ê±°ë¦¬
     public const double AU = 150000000000;
-    //Áß·Â »ó¼ö
+    //ì¤‘ë ¥ ìƒìˆ˜
     public const double G = 6.67387;
-    //Áß·Â °¡¼Óµµ
+    //ì¤‘ë ¥ ê°€ì†ë„
     public const double gravity = 9.81;
-    //Áö±¸ ¹İÁö¸§
+    //ì§€êµ¬ ë°˜ì§€ë¦„
     public const double EarthRadius = 6378.1363;
-    //Áö±¸ ÀÚÀü °¢¼Óµµ
+    //ì§€êµ¬ ìì „ ê°ì†ë„
     public const double EarthW_E = 7.2921159e-5;
-    //Áö±¸ J2
+    //ì§€êµ¬ J2
     public const double EarthJ2 = 0.0010826267;
 
-    //Å¸ ÀüÃ¼
-    public const double muMoon = 4902.800066;   // ´Ş Áß·Â»ó¼ö (km^3/s^2)
-    public const double muSun = 1.32712440018e11;   // ÅÂ¾ç Áß·Â»ó¼ö (km^3/s^2)
+    //íƒ€ ì „ì²´
+    public const double muMoon = 4902.800066;   // ë‹¬ ì¤‘ë ¥ìƒìˆ˜ (km^3/s^2)
+    public const double muSun = 1.32712440018e11;   // íƒœì–‘ ì¤‘ë ¥ìƒìˆ˜ (km^3/s^2)
 
-    //¿øÁÖÀ²
+    //ì›ì£¼ìœ¨
     public const double PI = 3.14159265358979323846;
     public const double TWO_OVER_PI = 0.63661977236758134308;
     public const double PIO2_HI = 1.57079632673412561417e+00;
     public const double PIO2_MID = 6.07710050650619224932e-11;
     public const double PIO2_LO = 2.02226624879595063154e-21;
-    public const double PI_2 = 1.57079632679489661923;   // ¥ğ/2
-    public const double PI_3 = 1.04719755119659774615;   // ¥ğ/3
-    public const double PI_4 = 0.78539816339744830962;   // ¥ğ/4
-    public const double PI_6 = 0.52359877559829887308;   // ¥ğ/6
-    public const double TWO_PI = 6.28318530717958647693;   // 2¥ğ
+    public const double PI_2 = 1.57079632679489661923;   // Ï€/2
+    public const double PI_3 = 1.04719755119659774615;   // Ï€/3
+    public const double PI_4 = 0.78539816339744830962;   // Ï€/4
+    public const double PI_6 = 0.52359877559829887308;   // Ï€/6
+    public const double TWO_PI = 6.28318530717958647693;   // 2Ï€
 
-    //»ï°¢ÇÔ¼ö º¯È¯
+    //ì‚¼ê°í•¨ìˆ˜ ë³€í™˜
     public const double Rad2Deg = 57.29578f;
     public const double Deg2Rad = 0.0174533f;
 
-    //°ÅµìÁ¦°ö »ó¼ö
+    //ê±°ë“­ì œê³± ìƒìˆ˜
     public const double Epcilon12 = 1e-12;
     public const double Epcilon16 = 1e-16;
     public const double DBL_EPSILON = 2.220446049250313e-16;
     public const double PowM11 = 1e-11;
     public const double e = 2.71828183;
 
-    //·Î±× »ó¼ö
+    //ë¡œê·¸ ìƒìˆ˜
     public const double ln2 = 0.69314718055994530942;
     public const double root2 = 1.4142135623730951;
     public const double INV_LN2 = 1.44269504088896340736;   // 1/ln2
@@ -54,12 +54,12 @@ public static class ConstUtility
     public const double LN2_HI = 6.93147180369123816490e-01;
     public const double LN2_LO = 1.90821492927058770002e-10;
 
-    //ÅºÀüÆ® »ó¼ö
+    //íƒ„ì „íŠ¸ ìƒìˆ˜
     public const double TanPi12 = 0.2679491924311227;
-    //·çÆ® »ó¼ö
+    //ë£¨íŠ¸ ìƒìˆ˜
     public const double InvSqrt3 = 0.57735026918962576451;
 
-    // È¦¼ö ÆÑÅä¸®¾ó ¿ª¼ö (sin)
+    // í™€ìˆ˜ íŒ©í† ë¦¬ì–¼ ì—­ìˆ˜ (sin)
     public const double INV_FACT3 = 1.0 / 6.0;
     public const double INV_FACT5 = 1.0 / 120.0;
     public const double INV_FACT7 = 1.0 / 5040.0;
@@ -68,7 +68,7 @@ public static class ConstUtility
     public const double INV_FACT13 = 1.0 / 6227020800.0;
     public const double INV_FACT15 = 1.0 / 1307674368000.0;
 
-    // Â¦¼ö ÆÑÅä¸®¾ó ¿ª¼ö (cos)
+    // ì§ìˆ˜ íŒ©í† ë¦¬ì–¼ ì—­ìˆ˜ (cos)
     public const double INV_FACT2 = 1.0 / 2.0;
     public const double INV_FACT4 = 1.0 / 24.0;
     public const double INV_FACT6 = 1.0 / 720.0;
@@ -78,13 +78,13 @@ public static class ConstUtility
     public const double INV_FACT14 = 1.0 / 87178291200.0;
     public const double INV_FACT16 = 1.0 / 20922789888000.0;
 
-    //½Ã°£ º¯È¯ °ü·Ã
-    public const double TT_TAI = 32.184;   // TT - TAI (ÃÊ)
+    //ì‹œê°„ ë³€í™˜ ê´€ë ¨
+    public const double TT_TAI = 32.184;   // TT - TAI (ì´ˆ)
     public const double ERA_UT1 = 0.7790572732640;
     public const double ERA_UT1_RATE = 1.00273781191135448;
 
-    //ÁÂÇ¥°è º¯È¯ °ü·Ã
-    public const double AngleSecondToRad = 4.848136811095359935899141e-6;   // 1ÃÊ°¢ ¡æ ¶óµğ¾È
-    public const double ERFA_DMAS2R = 4.848136811095359935899141e-9;   // 1ÃÊ°¢ ¡æ ¶óµğ¾È
-    public const double OMEGA_EARTH = 7.292115146706979e-5;   // Áö±¸ ÀÚÀü°¢¼Óµµ (rad/s)
+    //ì¢Œí‘œê³„ ë³€í™˜ ê´€ë ¨
+    public const double AngleSecondToRad = 4.848136811095359935899141e-6;   // 1ì´ˆê° â†’ ë¼ë””ì•ˆ
+    public const double ERFA_DMAS2R = 4.848136811095359935899141e-9;   // 1ì´ˆê° â†’ ë¼ë””ì•ˆ
+    public const double OMEGA_EARTH = 7.292115146706979e-5;   // ì§€êµ¬ ìì „ê°ì†ë„ (rad/s)
 }

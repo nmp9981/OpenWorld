@@ -1,19 +1,19 @@
-namespace MathD.Integration
+ï»¿namespace MathD.Integration
 {
     /// <summary>
     /// Velocity Verlet (kick-drift-kick).
-    /// 2Â÷ Á¤È®µµ, symplectic, ½Ã°£ °¡¿ª. ºĞ¸® °¡´É ½Ã½ºÅÛÀÇ ½Ç¿ë Ç¥ÁØ.
-    /// °¡¼Óµµ¸¦ Àç»ç¿ëÇÏ¿© ½ºÅÜ´ç Èû °è»ê 1È¸.
+    /// 2ì°¨ ì •í™•ë„, symplectic, ì‹œê°„ ê°€ì—­. ë¶„ë¦¬ ê°€ëŠ¥ ì‹œìŠ¤í…œì˜ ì‹¤ìš© í‘œì¤€.
+    /// ê°€ì†ë„ë¥¼ ì¬ì‚¬ìš©í•˜ì—¬ ìŠ¤í…ë‹¹ í˜ ê³„ì‚° 1íšŒ.
     /// </summary>
     public class VelocityVerlet : ISymplecticIntegrator
     {
         private Vector3D[] accel;
-        private bool primed;        // Ã¹ ½ºÅÜ¿¡¼­¸¸ °¡¼Óµµ °è»ê
+        private bool primed;        // ì²« ìŠ¤í…ì—ì„œë§Œ ê°€ì†ë„ ê³„ì‚°
 
         public int Order => 2;
         public bool IsSymplectic => true;
         public bool IsTimeReversible => true;
-        public int ForceEvaluationsPerStep => 1;   // Àç»ç¿ë ´öºĞ
+        public int ForceEvaluationsPerStep => 1;   // ì¬ì‚¬ìš© ë•ë¶„
 
         public void Prepare(int bodyCount)
         {
@@ -28,7 +28,7 @@ namespace MathD.Integration
             int n = pos.Length;
             if (accel == null || accel.Length != n) Prepare(n);
 
-            // Ã¹ È£Ãâ¿¡¸¸ a(x_n) °è»ê. ÀÌÈÄ´Â Á÷Àü ½ºÅÜ ¸¶Áö¸· °ªÀ» Àç»ç¿ë.
+            // ì²« í˜¸ì¶œì—ë§Œ a(x_n) ê³„ì‚°. ì´í›„ëŠ” ì§ì „ ìŠ¤í… ë§ˆì§€ë§‰ ê°’ì„ ì¬ì‚¬ìš©.
             if (!primed)
             {
                 sys.Acceleration(t, pos, accel);

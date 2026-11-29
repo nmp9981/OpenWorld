@@ -1,10 +1,10 @@
-public static class Gravity
+ï»¿public static class Gravity
 {
     /// <summary>
-    /// 2Ã¼(Á¡Áú·®) Áß·Â °¡¼Óµµ a = -¥ì r / |r|©ø
+    /// 2ì²´(ì ì§ˆëŸ‰) ì¤‘ë ¥ ê°€ì†ë„ a = -Î¼ r / |r|Â³
     /// </summary>
-    /// <param name="r">Áß½ÉÃµÃ¼ ±âÁØ À§Ä¡</param>
-    /// <param name="mu">Áß·Â »ó¼ö GM. À§Ä¡¿Í °°Àº ´ÜÀ§°è·Î ³ÖÀ» °Í (Á¤ÁØ: 1, km: 398600.4418)</param>
+    /// <param name="r">ì¤‘ì‹¬ì²œì²´ ê¸°ì¤€ ìœ„ì¹˜</param>
+    /// <param name="mu">ì¤‘ë ¥ ìƒìˆ˜ GM. ìœ„ì¹˜ì™€ ê°™ì€ ë‹¨ìœ„ê³„ë¡œ ë„£ì„ ê²ƒ (ì •ì¤€: 1, km: 398600.4418)</param>
     public static Vector3D TwoBody(in Vector3D r, double mu)
     {
         double d = r.Magnitude();
