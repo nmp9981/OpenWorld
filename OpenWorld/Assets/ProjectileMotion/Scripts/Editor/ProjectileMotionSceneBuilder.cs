@@ -125,7 +125,7 @@ public static class ProjectileMotionSceneBuilder
     }
 
     /// <summary>
-    /// 바위(지름 2 m)와 나무(전체 높이 4 m) prefab 을 기본 도형으로 만든다. 피벗은 바닥 중심.
+    /// 바위(지름 3 m)와 나무(전체 높이 4 m, 배치 때 15~20 m 로 확대) prefab 을 기본 도형으로 만든다. 피벗은 바닥 중심.
     /// 물리 충돌은 쓰지 않으므로 Collider 는 지운다. 매번 새로 만들어 덮어쓴다.
     /// </summary>
     private static void CreateFeaturePrefabs()
@@ -133,9 +133,9 @@ public static class ProjectileMotionSceneBuilder
         if (!AssetDatabase.IsValidFolder(FeatureDir))
             AssetDatabase.CreateFolder(ResourceDir, "TerrainFeatures");
 
-        // 바위: 지름 2 m 구. 바닥에 닿도록 중심을 1 m 올린다.
+        // 바위: 지름 3 m 구. 바닥에 닿도록 중심을 1.5 m 올린다.
         var rock = new GameObject("Rock");
-        AddPart(rock.transform, PrimitiveType.Sphere, new Vector3(0, 1f, 0), new Vector3(2f, 2f, 2f),
+        AddPart(rock.transform, PrimitiveType.Sphere, new Vector3(0, 1.5f, 0), new Vector3(3f, 3f, 3f),
                 GetOrCreateMaterial(RockMatPath, new Color(0.5f, 0.5f, 0.52f)));
         PrefabUtility.SaveAsPrefabAsset(rock, RockPrefabPath);
         Object.DestroyImmediate(rock);
