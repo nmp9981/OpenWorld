@@ -7,6 +7,7 @@ using UnityEngine.UI;
 /// 포물선 운동 제어.
 /// Space 를 누르면 입력한 속도·각도가 숫자인지 확인한 뒤 발사하고,
 /// +x 방향 이동 거리를 소수점 첫째 자리까지 실시간 표시한다.
+/// 운동은 IntegratorUtility.RK4 로 매 FixedUpdate 마다 수치 적분한다.
 /// 계산은 Common/Utility 의 MathUtility · IntegratorUtility · ConstUtility 를 쓴다.
 /// </summary>
 public class ProjectileMotionController : MonoBehaviour
@@ -79,7 +80,8 @@ public class ProjectileMotionController : MonoBehaviour
         if (!isFlying) return;
 
         Vector3D prev = r;
-        IntegratorUtility.VelocityVerlet(ref r, ref v, Time.fixedDeltaTime, _ => GravityAccel);
+        // 고전 RK4(4단계 Runge-Kutta)로 위치·속도를 한 스텝 전진한다.
+        IntegratorUtility.RK4(ref r, ref v, Time.fixedDeltaTime, _ => GravityAccel);
 
         // 발사 높이 아래로 내려가면 착지. 직전 위치와 선형 보간해 착지점을 맞춘다.
         if (r.y <= launchPos.y)
