@@ -16,7 +16,7 @@ public static class EarthConstants
     /// <summary>J2 (무차원)</summary>
     public const double J2 = 1.08262668e-3;
 
-    /// <summary>지구 자전 각속도 ωₑ [rad/s]. 기존 ConstUtility.OMEGA_EARTH 와 같은 값 (제안, 미확정)</summary>
+    /// <summary>지구 자전 각속도 ωₑ [rad/s]. 기존 ConstUtility.OMEGA_EARTH 와 같은 값 (12-08 확정)</summary>
     public const double RotationRate = 7.292115146706979e-5;
 
     /// <summary>WGS84 장반경 a [km]</summary>

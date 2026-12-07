@@ -25,3 +25,29 @@ public sealed class TwoBodyForce : IForceModel
         return Gravity.TwoBody(r, mu);
     }
 }
+
+/// <summary>
+/// 2체 + J2 중력. a = −μ r / |r|³ + a_J2
+/// a_J2 는 기존 Perturbation.J2Accel 을 그대로 쓴다 (docs/m2-answer-key.md 2.1절).
+/// 극축 k 는 GCRS z 축으로 고정한다 (세차·장동 무시, 정답지 1.1절).
+/// </summary>
+public sealed class J2Force : IForceModel
+{
+    static readonly Vector3D PolarAxis = new Vector3D(0, 0, 1);
+
+    readonly double mu;
+    readonly double radius;
+    readonly double j2;
+
+    public J2Force(double mu, double radius, double j2)
+    {
+        this.mu = mu;
+        this.radius = radius;
+        this.j2 = j2;
+    }
+
+    public Vector3D Acceleration(double t, Vector3D r)
+    {
+        return Gravity.TwoBody(r, mu) + Perturbation.J2Accel(r, PolarAxis, mu, radius, j2);
+    }
+}
