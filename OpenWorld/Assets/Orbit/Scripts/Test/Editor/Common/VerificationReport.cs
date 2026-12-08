@@ -30,6 +30,8 @@ public sealed class VerificationReport
     readonly List<VerificationRow> rows = new List<VerificationRow>();
     readonly List<KeyValuePair<string, string>> runInfo = new List<KeyValuePair<string, string>>();
     readonly List<string> observations = new List<string>();
+    readonly StringBuilder series = new StringBuilder();   // 그림용 시계열 (판정과 무관)
+    int seriesCount;
 
     public VerificationReport(string moduleId, string title)
     {
@@ -48,6 +50,18 @@ public sealed class VerificationReport
     public void AddObservation(string text)
     {
         observations.Add(text);
+    }
+
+    /// <summary>
+    /// 그림용 시계열 한 점. 판정에 쓰지 않는다.
+    /// &lt;모듈&gt;_&lt;시각&gt;_series.csv 에 series, case, x, y 열로 쌓는다 (긴 형식).
+    /// </summary>
+    public void AddSeriesPoint(string seriesName, string caseName, double x, double y)
+    {
+        series.Append(Csv(seriesName)).Append(',').Append(Csv(caseName)).Append(',')
+              .Append(x.ToString("R", CultureInfo.InvariantCulture)).Append(',')
+              .Append(y.ToString("R", CultureInfo.InvariantCulture)).Append('\n');
+        seriesCount++;
     }
 
     public VerificationRow Add(string id, string item, string kind, string reference,
@@ -133,6 +147,12 @@ public sealed class VerificationReport
                 + Csv(r.Measured) + "," + Csv(r.Tolerance) + "," + (r.Pass ? "PASS" : "FAIL") + "," + Csv(r.Analysis));
         }
         File.WriteAllText(csvPath, csv.ToString(), new UTF8Encoding(true));   // 엑셀이 한글을 읽도록 BOM
+
+        if (seriesCount > 0)
+        {
+            string seriesPath = Path.Combine(outDir, moduleId + "_" + stamp + "_series.csv");
+            File.WriteAllText(seriesPath, "series,case,x,y\n" + series.ToString(), new UTF8Encoding(true));
+        }
 
         return mdPath;
     }

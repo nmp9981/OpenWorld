@@ -178,11 +178,20 @@ public class M1TwoBodyTests
             {
                 StateVector s = samples[i].State;
                 StateVector analytic = orbit.StateAt(samples[i].Time);
-                maxPos = System.Math.Max(maxPos, (s.Position - analytic.Position).Magnitude());
-                maxEnergy = System.Math.Max(maxEnergy,
-                    System.Math.Abs(OrbitalInvariants.SpecificMechanicalEnergy(body, s) - e0) / System.Math.Abs(e0));
-                maxH = System.Math.Max(maxH, (OrbitalInvariants.SpecificAngularMomentum(s) - h0).Magnitude() / h0.Magnitude());
-                maxEcc = System.Math.Max(maxEcc, (OrbitalInvariants.EccentricityVector(body, s) - ecc0).Magnitude());
+                double pos = (s.Position - analytic.Position).Magnitude();
+                double energy = System.Math.Abs(OrbitalInvariants.SpecificMechanicalEnergy(body, s) - e0) / System.Math.Abs(e0);
+                double hRel = (OrbitalInvariants.SpecificAngularMomentum(s) - h0).Magnitude() / h0.Magnitude();
+                double ecc = (OrbitalInvariants.EccentricityVector(body, s) - ecc0).Magnitude();
+                maxPos = System.Math.Max(maxPos, pos);
+                maxEnergy = System.Math.Max(maxEnergy, energy);
+                maxH = System.Math.Max(maxH, hRel);
+                maxEcc = System.Math.Max(maxEcc, ecc);
+
+                // 그림용 시계열 (계획서 5.4절: M1-05, M1-06). 판정에는 쓰지 않는다.
+                report.AddSeriesPoint("M1-05 position_error_km", tag, samples[i].Time, pos);
+                report.AddSeriesPoint("M1-06 energy_rel", tag, samples[i].Time, energy);
+                report.AddSeriesPoint("M1-07 angmom_rel", tag, samples[i].Time, hRel);
+                report.AddSeriesPoint("M1-08 ecc_abs", tag, samples[i].Time, ecc);
             }
             report.Add("M1-05", tag + " 전 구간 최대 위치 오차 (" + samples.Count + "점)", "기준", "Orbit.StateAt (M1-02)",
                        Meter(maxPos), "1 m", maxPos <= TolPositionKm);
@@ -235,7 +244,11 @@ public class M1TwoBodyTests
             slopes += (i > 1 ? ", " : "") + p.ToString("F3", CultureInfo.InvariantCulture);
         }
         string errText = "";
-        for (int i = 0; i < errors.Length; i++) errText += (i > 0 ? ", " : "") + Sci(errors[i]);
+        for (int i = 0; i < errors.Length; i++)
+        {
+            errText += (i > 0 ? ", " : "") + Sci(errors[i]);
+            report.AddSeriesPoint("M1-09 error_km_vs_dt", kind.ToString(), OrderSteps[i], errors[i]);   // 그림용 (계획서 5.4절)
+        }
         report.Add("M1-09", c.Name + " " + kind + " 수렴 차수 (dt " + JoinSteps() + " s, t = T)", "성질",
                    "이론 " + theory.ToString("F0", CultureInfo.InvariantCulture),
                    "기울기 " + slopes + " / 오차 " + errText + " km", "±" + TolOrder.ToString("F2", CultureInfo.InvariantCulture), pass);
