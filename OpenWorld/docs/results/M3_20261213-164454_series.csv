@@ -1,0 +1,298 @@
+﻿series,case,x,y
+"M3-02 lat_err_rad","max over λ, h",-90,0
+"M3-02 lat_err_rad","max over λ, h",-85,0
+"M3-02 lat_err_rad","max over λ, h",-80,0
+"M3-02 lat_err_rad","max over λ, h",-75,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",-70,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",-65,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",-60,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",-55,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",-50,3.3306690738754696E-16
+"M3-02 lat_err_rad","max over λ, h",-45,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",-40,3.3306690738754696E-16
+"M3-02 lat_err_rad","max over λ, h",-35,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",-30,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",-25,1.6653345369377348E-16
+"M3-02 lat_err_rad","max over λ, h",-20,1.6653345369377348E-16
+"M3-02 lat_err_rad","max over λ, h",-15,5.5511151231257827E-17
+"M3-02 lat_err_rad","max over λ, h",-10,8.3266726846886741E-17
+"M3-02 lat_err_rad","max over λ, h",-5,2.7755575615628914E-17
+"M3-02 lat_err_rad","max over λ, h",0,0
+"M3-02 lat_err_rad","max over λ, h",5,2.7755575615628914E-17
+"M3-02 lat_err_rad","max over λ, h",10,8.3266726846886741E-17
+"M3-02 lat_err_rad","max over λ, h",15,5.5511151231257827E-17
+"M3-02 lat_err_rad","max over λ, h",20,1.6653345369377348E-16
+"M3-02 lat_err_rad","max over λ, h",25,1.6653345369377348E-16
+"M3-02 lat_err_rad","max over λ, h",30,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",35,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",40,3.3306690738754696E-16
+"M3-02 lat_err_rad","max over λ, h",45,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",50,3.3306690738754696E-16
+"M3-02 lat_err_rad","max over λ, h",55,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",60,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",65,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",70,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",75,2.2204460492503131E-16
+"M3-02 lat_err_rad","max over λ, h",80,0
+"M3-02 lat_err_rad","max over λ, h",85,0
+"M3-02 lat_err_rad","max over λ, h",90,0
+"M3-02 lat_err_rad","max over λ, h",-89.9999,0
+"M3-02 lat_err_rad","max over λ, h",89.9999,0
+"M3-02 lat_err_rad","max over λ, h",-0.0001,8.4703294725430034E-22
+"M3-02 lat_err_rad","max over λ, h",0.0001,8.4703294725430034E-22
+"M3 pass range_km","pass3",12890,2301.0696804116578
+"M3 pass range_rate_kms","pass3",12890,-6.8060247976183561
+"M3 pass azimuth_deg","pass3",12890,304.65426844158372
+"M3 pass elevation_deg","pass3",12890,0.223655702237853
+"M3 pass range_km","pass3",12900,2233.0533169224118
+"M3 pass range_rate_kms","pass3",12900,-6.796977315389598
+"M3 pass azimuth_deg","pass3",12900,304.30881248428921
+"M3 pass elevation_deg","pass3",12900,0.847438143648967
+"M3 pass range_km","pass3",12910,2165.135839185386
+"M3 pass range_rate_kms","pass3",12910,-6.7862174171728231
+"M3 pass azimuth_deg","pass3",12910,303.93959069177544
+"M3 pass elevation_deg","pass3",12910,1.4903269798234202
+"M3 pass range_km","pass3",12920,2097.3353252932493
+"M3 pass range_rate_kms","pass3",12920,-6.773549442093751
+"M3 pass azimuth_deg","pass3",12920,303.54423655076943
+"M3 pass elevation_deg","pass3",12920,2.154078268835439
+"M3 pass range_km","pass3",12930,2029.6719652749593
+"M3 pass range_rate_kms","pass3",12930,-6.7587457157320419
+"M3 pass azimuth_deg","pass3",12930,303.12006211276167
+"M3 pass elevation_deg","pass3",12930,2.8406585745562452
+"M3 pass range_km","pass3",12940,1962.1684117215214
+"M3 pass range_rate_kms","pass3",12940,-6.74154023747785
+"M3 pass azimuth_deg","pass3",12940,302.6640026389212
+"M3 pass elevation_deg","pass3",12940,3.5522751523885114
+"M3 pass range_km","pass3",12950,1894.85020049677
+"M3 pass range_rate_kms","pass3",12950,-6.7216209213716978
+"M3 pass azimuth_deg","pass3",12950,302.1725496803308
+"M3 pass elevation_deg","pass3",12950,4.2914108713746657
+"M3 pass range_km","pass3",12960,1827.7462577882402
+"M3 pass range_rate_kms","pass3",12960,-6.6986200170897785
+"M3 pass azimuth_deg","pass3",12960,301.64166975883109
+"M3 pass elevation_deg","pass3",12960,5.0608645566951953
+"M3 pass range_km","pass3",12970,1760.8895139886179
+"M3 pass range_rate_kms","pass3",12970,-6.6721022329334447
+"M3 pass azimuth_deg","pass3",12970,301.06670502201843
+"M3 pass elevation_deg","pass3",12970,5.8637974593792066
+"M3 pass range_km","pass3",12980,1694.3176503270763
+"M3 pass range_rate_kms","pass3",12980,-6.641549947483794
+"M3 pass azimuth_deg","pass3",12980,300.44225120990308
+"M3 pass elevation_deg","pass3",12980,6.7037865211590884
+"M3 pass range_km","pass3",12990,1628.0740111358948
+"M3 pass range_rate_kms","pass3",12990,-6.6063447228514951
+"M3 pass azimuth_deg","pass3",12990,299.76200691063781
+"M3 pass elevation_deg","pass3",12990,7.5848849488181029
+"M3 pass range_km","pass3",13000,1562.2087235725025
+"M3 pass range_rate_kms","pass3",13000,-6.5657441108689429
+"M3 pass azimuth_deg","pass3",13000,299.01858629341177
+"M3 pass elevation_deg","pass3",13000,8.5116902551468367
+"M3 pass range_km","pass3",13010,1496.7800780471225
+"M3 pass range_rate_kms","pass3",13010,-6.5188524646015482
+"M3 pass azimuth_deg","pass3",13010,298.20328515177619
+"M3 pass elevation_deg","pass3",13010,9.4894192148365
+"M3 pass range_km","pass3",13020,1431.8562371446953
+"M3 pass range_rate_kms","pass3",13020,-6.4645841239465378
+"M3 pass azimuth_deg","pass3",13020,297.3057869987158
+"M3 pass elevation_deg","pass3",13020,10.523987878851903
+"M3 pass range_km","pass3",13030,1367.5173591312823
+"M3 pass range_rate_kms","pass3",13030,-6.4016169364503863
+"M3 pass azimuth_deg","pass3",13030,296.31379192143129
+"M3 pass elevation_deg","pass3",13030,11.622092488468523
+"M3 pass range_km","pass3",13040,1303.8582447623389
+"M3 pass range_rate_kms","pass3",13040,-6.3283336228503977
+"M3 pass azimuth_deg","pass3",13040,295.21254571277694
+"M3 pass elevation_deg","pass3",13040,12.79128317470458
+"M3 pass range_km","pass3",13050,1240.991643240515
+"M3 pass range_rate_kms","pass3",13050,-6.2427480636030248
+"M3 pass azimuth_deg","pass3",13050,293.98424028366969
+"M3 pass elevation_deg","pass3",13050,14.040015659629267
+"M3 pass range_km","pass3",13060,1179.0523839769835
+"M3 pass range_rate_kms","pass3",13060,-6.1424133161911145
+"M3 pass azimuth_deg","pass3",13060,292.60724857818747
+"M3 pass elevation_deg","pass3",13060,15.377655099290044
+"M3 pass range_km","pass3",13070,1118.2025322359702
+"M3 pass range_rate_kms","pass3",13070,-6.0243083880999437
+"M3 pass azimuth_deg","pass3",13070,291.05514880715504
+"M3 pass elevation_deg","pass3",13070,16.814388077371305
+"M3 pass range_km","pass3",13080,1058.6377911958293
+"M3 pass range_rate_kms","pass3",13080,-5.8847021098259678
+"M3 pass azimuth_deg","pass3",13080,289.29548586935465
+"M3 pass elevation_deg","pass3",13080,18.360969588079566
+"M3 pass range_km","pass3",13090,1000.5953741529245
+"M3 pass range_rate_kms","pass3",13090,-5.7189960409467542
+"M3 pass azimuth_deg","pass3",13090,287.28821766060207
+"M3 pass elevation_deg","pass3",13090,20.028186018997204
+"M3 pass range_km","pass3",13100,944.36351647867423
+"M3 pass range_rate_kms","pass3",13100,-5.5215562532615881
+"M3 pass azimuth_deg","pass3",13100,284.98381286373177
+"M3 pass elevation_deg","pass3",13100,21.825845759543238
+"M3 pass range_km","pass3",13110,890.29262879767236
+"M3 pass range_rate_kms","pass3",13110,-5.2855594112135469
+"M3 pass azimuth_deg","pass3",13110,282.32103141419827
+"M3 pass elevation_deg","pass3",13110,23.761010406546461
+"M3 pass range_km","pass3",13120,838.80771121371652
+"M3 pass range_rate_kms","pass3",13120,-5.0029065835151512
+"M3 pass azimuth_deg","pass3",13120,279.22458379248866
+"M3 pass elevation_deg","pass3",13120,25.835055226765913
+"M3 pass range_km","pass3",13130,790.42090255002609
+"M3 pass range_rate_kms","pass3",13130,-4.6643037651442176
+"M3 pass azimuth_deg","pass3",13130,275.60323483465959
+"M3 pass elevation_deg","pass3",13130,28.039031592380898
+"M3 pass range_km","pass3",13140,745.741742226701
+"M3 pass range_rate_kms","pass3",13140,-4.2596719183687979
+"M3 pass azimuth_deg","pass3",13140,271.34966726060804
+"M3 pass elevation_deg","pass3",13140,30.346806719640114
+"M3 pass range_km","pass3",13150,705.48074966056561
+"M3 pass range_rate_kms","pass3",13150,-3.7791157833405351
+"M3 pass azimuth_deg","pass3",13150,266.34476952999961
+"M3 pass elevation_deg","pass3",13150,32.705841671024558
+"M3 pass range_km","pass3",13160,670.43947786885064
+"M3 pass range_rate_kms","pass3",13160,-3.2146958277328577
+"M3 pass azimuth_deg","pass3",13160,260.47098789794393
+"M3 pass elevation_deg","pass3",13160,35.026727981182063
+"M3 pass range_km","pass3",13170,641.478297806646
+"M3 pass range_rate_kms","pass3",13170,-2.5630997019889485
+"M3 pass azimuth_deg","pass3",13170,253.64100541052434
+"M3 pass elevation_deg","pass3",13170,37.175317014348039
+"M3 pass range_km","pass3",13180,619.454155923902
+"M3 pass range_rate_kms","pass3",13180,-1.8288617342940632
+"M3 pass azimuth_deg","pass3",13180,245.84571506972432
+"M3 pass elevation_deg","pass3",13180,38.975256737543063
+"M3 pass range_km","pass3",13190,605.12761507467292
+"M3 pass range_rate_kms","pass3",13190,-1.0270388397162975
+"M3 pass azimuth_deg","pass3",13190,237.21275551269639
+"M3 pass elevation_deg","pass3",13190,40.231044050127082
+"M3 pass range_km","pass3",13200,599.05285705399569
+"M3 pass range_rate_kms","pass3",13200,-0.18364757723666997
+"M3 pass azimuth_deg","pass3",13200,228.04251679559707
+"M3 pass elevation_deg","pass3",13200,40.775463497877993
+"M3 pass range_km","pass3",13210,601.48058635969142
+"M3 pass range_rate_kms","pass3",13210,0.66746588702269494
+"M3 pass azimuth_deg","pass3",13210,218.77513032484231
+"M3 pass elevation_deg","pass3",13210,40.526385110796561
+"M3 pass range_km","pass3",13220,612.30929977339338
+"M3 pass range_rate_kms","pass3",13220,1.4909074066429804
+"M3 pass azimuth_deg","pass3",13220,209.87848172924524
+"M3 pass elevation_deg","pass3",13220,39.519802937167555
+"M3 pass range_km","pass3",13230,631.10537104352829
+"M3 pass range_rate_kms","pass3",13230,2.2566919102409844
+"M3 pass azimuth_deg","pass3",13230,201.71849692073391
+"M3 pass elevation_deg","pass3",13230,37.895104156085729
+"M3 pass range_km","pass3",13240,657.1833241342847
+"M3 pass range_rate_kms","pass3",13240,2.9449140865730024
+"M3 pass azimuth_deg","pass3",13240,194.49133198647661
+"M3 pass elevation_deg","pass3",13240,35.843604926064955
+"M3 pass range_km","pass3",13250,689.71468512375441
+"M3 pass range_rate_kms","pass3",13250,3.5467557538488466
+"M3 pass azimuth_deg","pass3",13250,188.23640671404138
+"M3 pass elevation_deg","pass3",13250,33.554080212728174
+"M3 pass range_km","pass3",13260,727.830966655265
+"M3 pass range_rate_kms","pass3",13260,4.06255404242385
+"M3 pass azimuth_deg","pass3",13260,182.89125905494114
+"M3 pass elevation_deg","pass3",13260,31.179367015098713
+"M3 pass range_km","pass3",13270,770.69972033266993
+"M3 pass range_rate_kms","pass3",13270,4.4986350008350326
+"M3 pass azimuth_deg","pass3",13270,178.34604599809623
+"M3 pass elevation_deg","pass3",13270,28.826600767404251
+"M3 pass range_km","pass3",13280,817.56894853723315
+"M3 pass range_rate_kms","pass3",13280,4.8643247316273106
+"M3 pass azimuth_deg","pass3",13280,174.47996048916372
+"M3 pass elevation_deg","pass3",13280,26.562041379680242
+"M3 pass range_km","pass3",13290,867.78550753345917
+"M3 pass range_rate_kms","pass3",13290,5.1697844983086121
+"M3 pass azimuth_deg","pass3",13290,171.18001211992342
+"M3 pass elevation_deg","pass3",13290,24.421198825936326
+"M3 pass range_km","pass3",13300,920.79635983605226
+"M3 pass range_rate_kms","pass3",13300,5.42472332232778
+"M3 pass azimuth_deg","pass3",13300,168.3483027370273
+"M3 pass elevation_deg","pass3",13300,22.418856835001343
+"M3 pass range_km","pass3",13310,976.14050693807724
+"M3 pass range_rate_kms","pass3",13310,5.6377788599520269
+"M3 pass azimuth_deg","pass3",13310,165.90325925177223
+"M3 pass elevation_deg","pass3",13310,20.556957354254322
+"M3 pass range_km","pass3",13320,1033.4370259330553
+"M3 pass range_rate_kms","pass3",13320,5.8163193772462387
+"M3 pass azimuth_deg","pass3",13320,163.7782307895599
+"M3 pass elevation_deg","pass3",13320,18.830110785574838
+"M3 pass range_km","pass3",13330,1092.3723973560855
+"M3 pass range_rate_kms","pass3",13330,5.9664737875408935
+"M3 pass azimuth_deg","pass3",13330,161.91922837806626
+"M3 pass elevation_deg","pass3",13330,17.229170575251938
+"M3 pass range_km","pass3",13340,1152.6887294207058
+"M3 pass range_rate_kms","pass3",13340,6.0932652320177914
+"M3 pass azimuth_deg","pass3",13340,160.28261803573105
+"M3 pass elevation_deg","pass3",13340,15.743426441098245
+"M3 pass range_km","pass3",13350,1214.173524217721
+"M3 pass range_rate_kms","pass3",13350,6.2007775706221286
+"M3 pass azimuth_deg","pass3",13350,158.83308017076186
+"M3 pass elevation_deg","pass3",13350,14.361882411912802
+"M3 pass range_km","pass3",13360,1276.6511146764749
+"M3 pass range_rate_kms","pass3",13360,6.2923191624345005
+"M3 pass azimuth_deg","pass3",13360,157.54191666948114
+"M3 pass elevation_deg","pass3",13360,13.073957076511878
+"M3 pass range_km","pass3",13370,1339.975656242776
+"M3 pass range_rate_kms","pass3",13370,6.3705685841971116
+"M3 pass azimuth_deg","pass3",13370,156.38569065008963
+"M3 pass elevation_deg","pass3",13370,11.8698321240747
+"M3 pass range_km","pass3",13380,1404.0254633379575
+"M3 pass range_rate_kms","pass3",13380,6.4376976450234515
+"M3 pass azimuth_deg","pass3",13380,155.34515086386256
+"M3 pass elevation_deg","pass3",13380,10.740593869543616
+"M3 pass range_km","pass3",13390,1468.6984632744079
+"M3 pass range_rate_kms","pass3",13390,6.4954721838469522
+"M3 pass azimuth_deg","pass3",13390,154.40438724966734
+"M3 pass elevation_deg","pass3",13390,9.6782575622383753
+"M3 pass range_km","pass3",13400,1533.9085574768833
+"M3 pass range_rate_kms","pass3",13400,6.5453332455475479
+"M3 pass azimuth_deg","pass3",13400,153.55016927156913
+"M3 pass elevation_deg","pass3",13400,8.6757288960441059
+"M3 pass range_km","pass3",13410,1599.58270960781
+"M3 pass range_rate_kms","pass3",13410,6.5884618200603056
+"M3 pass azimuth_deg","pass3",13410,152.77142686261487
+"M3 pass elevation_deg","pass3",13410,7.726734974037095
+"M3 pass range_km","pass3",13420,1665.6586118396713
+"M3 pass range_rate_kms","pass3",13420,6.6258302167887644
+"M3 pass azimuth_deg","pass3",13420,152.05884196548041
+"M3 pass elevation_deg","pass3",13420,6.8257433616060581
+"M3 pass range_km","pass3",13430,1732.0828094252688
+"M3 pass range_rate_kms","pass3",13430,6.6582427595141471
+"M3 pass azimuth_deg","pass3",13430,151.40452571505608
+"M3 pass elevation_deg","pass3",13430,5.9678796226693143
+"M3 pass range_km","pass3",13440,1798.8091882985645
+"M3 pass range_rate_kms","pass3",13440,6.6863680318686747
+"M3 pass azimuth_deg","pass3",13440,150.80176202109064
+"M3 pass elevation_deg","pass3",13440,5.1488488217370874
+"M3 pass range_km","pass3",13450,1865.797750544963
+"M3 pass range_rate_kms","pass3",13450,6.7107644726296067
+"M3 pass azimuth_deg","pass3",13450,150.24480278561714
+"M3 pass elevation_deg","pass3",13450,4.3648635963130289
+"M3 pass range_km","pass3",13460,1933.013618658058
+"M3 pass range_rate_kms","pass3",13460,6.73190074808045
+"M3 pass azimuth_deg","pass3",13460,149.72870343676809
+"M3 pass elevation_deg","pass3",13460,3.6125797565073059
+"M3 pass range_km","pass3",13470,2000.4262221873373
+"M3 pass range_rate_kms","pass3",13470,6.7501720225159527
+"M3 pass azimuth_deg","pass3",13470,149.24919009104664
+"M3 pass elevation_deg","pass3",13470,2.8890394586450543
+"M3 pass range_km","pass3",13480,2068.0086303189028
+"M3 pass range_rate_kms","pass3",13480,6.7659130028180776
+"M3 pass azimuth_deg","pass3",13480,148.80255165594323
+"M3 pass elevation_deg","pass3",13480,2.1916215264378236
+"M3 pass range_km","pass3",13490,2135.7370016860059
+"M3 pass range_rate_kms","pass3",13490,6.7794084399075016
+"M3 pass azimuth_deg","pass3",13490,148.38555170429518
+"M3 pass elevation_deg","pass3",13490,1.51799827475539
+"M3 pass range_km","pass3",13500,2203.5901287488791
+"M3 pass range_rate_kms","pass3",13500,6.7909016191831446
+"M3 pass azimuth_deg","pass3",13500,147.9953561080647
+"M3 pass elevation_deg","pass3",13500,0.8660981174514597
+"M3 pass range_km","pass3",13510,2271.549058794862
+"M3 pass range_rate_kms","pass3",13510,6.8006012550937944
+"M3 pass azimuth_deg","pass3",13510,147.62947330159972
+"M3 pass elevation_deg","pass3",13510,0.23407324649802766
+"M3 pass range_km","pass3",13520,2339.5967772893082
+"M3 pass range_rate_kms","pass3",13520,6.8086871144125292
+"M3 pass azimuth_deg","pass3",13520,147.28570472031504
+"M3 pass elevation_deg","pass3",13520,-0.37972828390394076
