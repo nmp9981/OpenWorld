@@ -14,6 +14,12 @@ public struct SecularRateResult
     public int NodeCount;
     /// <summary>반복 풀이로 찾은 승교점들의 |z| 최댓값 [km]</summary>
     public double MaxNodeResidual;
+    /// <summary>승교점 시각 [s]. 그림·보고서용 기록이며 영년율 계산에는 아래 기울기만 쓴다</summary>
+    public List<double> NodeTimes;
+    /// <summary>승교점마다 기록한 Ω [rad], 연속화(±2π 보정)한 값</summary>
+    public List<double> NodeRaans;
+    /// <summary>승교점마다 기록한 ω [rad], 연속화(±2π 보정)한 값</summary>
+    public List<double> NodeArgps;
 }
 
 /// <summary>
@@ -83,9 +89,14 @@ public sealed class SecularRateExtractor
             s = next;
         }
 
+        List<double> raanSeries = Unwrap(raans);
+        List<double> argpSeries = Unwrap(argps);
         SecularRateResult result = new SecularRateResult();
-        result.RaanRate = FitSlope(nodeTimes, Unwrap(raans));
-        result.ArgpRate = FitSlope(nodeTimes, Unwrap(argps));
+        result.RaanRate = FitSlope(nodeTimes, raanSeries);
+        result.ArgpRate = FitSlope(nodeTimes, argpSeries);
+        result.NodeTimes = nodeTimes;
+        result.NodeRaans = raanSeries;
+        result.NodeArgps = argpSeries;
         result.MeanA = sumA / stepCount;
         result.MeanE = sumE / stepCount;
         result.MeanI = sumI / stepCount;

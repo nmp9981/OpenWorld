@@ -189,12 +189,16 @@ public class M2J2Tests
             double raanTheory = J2SecularTheory.RaanRate(EarthConstants.Mu, EarthConstants.Radius, EarthConstants.J2,
                                                          coarse.MeanA, coarse.MeanE, coarse.MeanI);
             AddRateRows(c.Name + " Ω̇", coarse.RaanRate, fine.RaanRate, raanTheory, TolRaanRateRel, days);
+            AddNodeSeries("M2-05 raan_node", c.Name, coarse.NodeTimes, coarse.NodeRaans);
+            report.AddSeriesPoint("M2-05 raan_theory_rate", c.Name, 0.0, raanTheory);
 
             if (c.E > 0.0)
             {
                 double argpTheory = J2SecularTheory.ArgpRate(EarthConstants.Mu, EarthConstants.Radius, EarthConstants.J2,
                                                              coarse.MeanA, coarse.MeanE, coarse.MeanI);
                 AddRateRows(c.Name + " ω̇", coarse.ArgpRate, fine.ArgpRate, argpTheory, TolArgpRateRel, days);
+                AddNodeSeries("M2-05 argp_node", c.Name, coarse.NodeTimes, coarse.NodeArgps);
+                report.AddSeriesPoint("M2-05 argp_theory_rate", c.Name, 0.0, argpTheory);
             }
 
             // 판정 밖 기록: 시간평균 요소와 초기 접촉요소를 넣은 해석값의 차이
@@ -216,6 +220,13 @@ public class M2J2Tests
         double relConv = Math.Abs(coarse - fine) / Math.Abs(fine);
         report.Add("M2-06", label + " dt 수렴 (5 s vs 2.5 s)", "성질", Num(fine * PerDay, 12) + " °/일 (dt = 2.5 s)",
                    Num(coarse * PerDay, 12) + " °/일 (상대 " + Sci(relConv) + ")", "상대 " + Sci(TolStepConvRel), relConv <= TolStepConvRel);
+    }
+
+    /// <summary>그림용 시계열: 승교점 시각 [s] 과 그때의 각 [rad]. 판정에는 쓰지 않는다.</summary>
+    void AddNodeSeries(string seriesName, string caseName, List<double> times, List<double> angles)
+    {
+        for (int k = 0; k < times.Count; k++)
+            report.AddSeriesPoint(seriesName, caseName, times[k], angles[k]);
     }
 
     // ───────────────────────── M2-07 ─────────────────────────
@@ -240,6 +251,8 @@ public class M2J2Tests
         SecularRateExtractor extractor = new SecularRateExtractor(Force, EarthConstants.TwoBodyEarth);
         SecularRateResult res = extractor.Measure(s0, 10.0 * Day, RateStep);
         double rel = Math.Abs(res.RaanRate - M2ReferenceData.SunRate) / M2ReferenceData.SunRate;
+        AddNodeSeries("M2-08 raan_node", "SSO-700", res.NodeTimes, res.NodeRaans);
+        report.AddSeriesPoint("M2-08 sun_rate", "SSO-700", 0.0, M2ReferenceData.SunRate);
         report.Add("M2-08", "SSO-700 수치 Ω̇ vs 목표 세차율 (10일, dt = 5 s)", "성질", Num(M2ReferenceData.SunRate * PerDay, 12) + " °/일",
                    Num(res.RaanRate * PerDay, 12) + " °/일 (상대 " + Sci(rel) + ")", "상대 " + Sci(TolSsoRateRel), rel <= TolSsoRateRel);
         report.AddObservation("SSO-700: 1년으로 환산한 궤도면 드리프트 " + Fix((res.RaanRate - M2ReferenceData.SunRate) * M2ReferenceData.TropicalYearDays * Day / Deg, 3)
@@ -274,9 +287,15 @@ public class M2J2Tests
         double aB = M1ReferenceData.Cases[1].A;
         SecularRateExtractor extractor = new SecularRateExtractor(Force, EarthConstants.TwoBodyEarth);
 
-        double low = extractor.Measure(FromElements(aB, 0.1, ic - Deg, 30.0 * Deg, 45.0 * Deg), 10.0 * Day, RateStep).ArgpRate;
-        double mid = extractor.Measure(FromElements(aB, 0.1, ic, 30.0 * Deg, 45.0 * Deg), 10.0 * Day, RateStep).ArgpRate;
-        double high = extractor.Measure(FromElements(aB, 0.1, ic + Deg, 30.0 * Deg, 45.0 * Deg), 10.0 * Day, RateStep).ArgpRate;
+        SecularRateResult lowRes = extractor.Measure(FromElements(aB, 0.1, ic - Deg, 30.0 * Deg, 45.0 * Deg), 10.0 * Day, RateStep);
+        SecularRateResult midRes = extractor.Measure(FromElements(aB, 0.1, ic, 30.0 * Deg, 45.0 * Deg), 10.0 * Day, RateStep);
+        SecularRateResult highRes = extractor.Measure(FromElements(aB, 0.1, ic + Deg, 30.0 * Deg, 45.0 * Deg), 10.0 * Day, RateStep);
+        double low = lowRes.ArgpRate;
+        double mid = midRes.ArgpRate;
+        double high = highRes.ArgpRate;
+        AddNodeSeries("M2-10 argp_node", "i_c-1", lowRes.NodeTimes, lowRes.NodeArgps);
+        AddNodeSeries("M2-10 argp_node", "i_c", midRes.NodeTimes, midRes.NodeArgps);
+        AddNodeSeries("M2-10 argp_node", "i_c+1", highRes.NodeTimes, highRes.NodeArgps);
 
         report.Add("M2-10", "CRIT-B ω̇ 부호 (i_c − 1°, i_c + 1°)", "성질", "+ / −",
                    Num(low * PerDay, 6) + " / " + Num(high * PerDay, 6) + " °/일", "부호 반대", low > 0.0 && high < 0.0);
@@ -308,6 +327,8 @@ public class M2J2Tests
                 double dH = Math.Abs(Perturbation.AxialAngularMomentum(s.Position, s.Velocity, PolarAxis) - h0) / Math.Abs(h0);
                 if (dE > maxE) maxE = dE;
                 if (dH > maxH) maxH = dH;
+                report.AddSeriesPoint("M2-11 energy_rel", c.Name, samples[k].Time, dE);
+                report.AddSeriesPoint("M2-12 hz_rel", c.Name, samples[k].Time, dH);
             }
             report.Add("M2-11", c.Name + " 수정 에너지 최대 상대 변동 (1일)", "성질", Num(e0, 15) + " km²/s²", Sci(maxE),
                        "상대 " + Sci(TolInvariantRel), maxE <= TolInvariantRel);
