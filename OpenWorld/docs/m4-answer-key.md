@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 작성일 | 2026-12-13 |
-| 상태 | 기준값 계산 완료. **사용자 확인 대기** (7장) |
+| 상태 | 사용자 확인 완료 (12-15, 7장). 받아쓰기 시작 12-15 |
 | 상위 문서 | [verification-plan.md](verification-plan.md) 4.4절, REQ-40·41 |
 | 기준값 생성 | [reference/m4_reference.py](reference/m4_reference.py) — Python `decimal` 45자리 연산, 외부 라이브러리 없음. 통계 구간(카이제곱 분위수)만 float |
 | 결정 반영 | Q-40·41·42·43·44·45 (12-13) |

@@ -1,0 +1,159 @@
+using System.Collections.Generic;
+
+/// <summary>배치 최소제곱 궤도결정 결과</summary>
+public sealed class BatchResult
+{
+    /// <summary>추정 초기 상태 x̂ (마지막 보정 후) [km, km/s]</summary>
+    public double[] Estimate = new double[6];
+    /// <summary>공분산 P (마지막 반복)</summary>
+    public double[,] Covariance = new double[6, 6];
+    /// <summary>정규행렬 N = P⁻¹ (마지막 반복). NEES 계산에 쓴다</summary>
+    public double[,] Normal = new double[6, 6];
+    /// <summary>가중 잔차 제곱합 J (마지막 반복)</summary>
+    public double Cost;
+    /// <summary>수행한 반복 수</summary>
+    public int Iterations;
+    /// <summary>멈춤 조건에 도달했는가</summary>
+    public bool Converged;
+    /// <summary>정규행렬 콜레스키 실패로 멈췄는가</summary>
+    public bool SingularNormal;
+    /// <summary>반복마다의 J (보정 전 상태에서 계산)</summary>
+    public readonly List<double> CostHistory = new List<double>();
+    /// <summary>반복마다의 max |Δxᵢ| / √Pᵢᵢ</summary>
+    public readonly List<double> StepRatioHistory = new List<double>();
+    /// <summary>마지막 반복의 정규화 잔차 Δy/σ (관측 시각 순서, 시각마다 ρ, Az, El)</summary>
+    public double[] NormalizedResiduals;
+}
+
+/// <summary>
+/// 배치 최소제곱 궤도결정, 가우스-뉴턴 (docs/m4-answer-key.md 1.3절, 2.5절).
+///  1. x ← 초기값
+///  2. x 로 상태와 Φ 를 적분하고 관측 시각마다 Δy = z − h(x(t)), H_x = [H_r, 0] Φ 를 구해 N, b, J 를 쌓는다
+///  3. 콜레스키로 Δx = N⁻¹ b, P = L⁻ᵀ L⁻¹
+///  4. x ← x + Δx. 모든 |Δxᵢ| < StopRatio √Pᵢᵢ 이면 멈춤, 아니면 2 로. MaxIterations 를 넘으면 수렴 실패
+/// 관측 시각은 적분 스텝의 정수배로 준다 (epochSteps[k] × step 초). 목록은 반복 중에 바꾸지 않는다.
+/// </summary>
+public sealed class BatchOrbitDetermination
+{
+    public int MaxIterations = 20;
+    public double StopRatio = 1e-5;
+
+    readonly VariationalPropagator propagator;
+    readonly RangeAzElModel model;
+    readonly double step;
+    readonly int stepCount;
+    readonly int[] epochSteps;
+    readonly double[] measurements;
+    readonly double[] weights = new double[RangeAzElModel.Size];
+    readonly double[] sigmas = new double[RangeAzElModel.Size];
+
+    readonly NormalEquations normal = new NormalEquations(6);
+    readonly double[] predicted = new double[RangeAzElModel.Size];
+    readonly double[,] hPosition = new double[3, 3];
+    readonly double[] hRow = new double[6];
+
+    /// <param name="step">적분 스텝 [s]</param>
+    /// <param name="stepCount">적분 스텝 수 (호 길이 = step × stepCount)</param>
+    /// <param name="epochSteps">관측 시각의 스텝 번호 (오름차순)</param>
+    /// <param name="measurements">관측값. 시각마다 ρ [km], Az [rad], El [rad] 순서 (길이 3 × 시각 수)</param>
+    /// <param name="sigmaRange">ρ 잡음 σ [km]</param>
+    /// <param name="sigmaAngle">Az·El 잡음 σ [rad]</param>
+    public BatchOrbitDetermination(VariationalPropagator propagator, RangeAzElModel model, double step, int stepCount,
+                                   int[] epochSteps, double[] measurements, double sigmaRange, double sigmaAngle)
+    {
+        this.propagator = propagator;
+        this.model = model;
+        this.step = step;
+        this.stepCount = stepCount;
+        this.epochSteps = epochSteps;
+        this.measurements = measurements;
+        sigmas[0] = sigmaRange; sigmas[1] = sigmaAngle; sigmas[2] = sigmaAngle;
+        for (int i = 0; i < RangeAzElModel.Size; i++) weights[i] = 1.0 / (sigmas[i] * sigmas[i]);
+    }
+
+    public BatchResult Run(double[] initialGuess)
+    {
+        BatchResult result = new BatchResult();
+        result.NormalizedResiduals = new double[measurements.Length];
+        double[] x = new double[6];
+        for (int i = 0; i < 6; i++) x[i] = initialGuess[i];
+        double[] dx = new double[6];
+
+        for (int iter = 1; iter <= MaxIterations; iter++)
+        {
+            Accumulate(x, result.NormalizedResiduals);
+            result.Iterations = iter;
+            result.CostHistory.Add(normal.Cost);
+            result.Cost = normal.Cost;
+            CopyMatrix(normal.Matrix, result.Normal);
+
+            if (!normal.Solve(dx, result.Covariance))
+            {
+                result.SingularNormal = true;
+                break;
+            }
+
+            double worstRatio = 0.0;
+            for (int i = 0; i < 6; i++)
+            {
+                x[i] += dx[i];
+                double ratio = MathUtility.Abs(dx[i]) / MathUtility.Sqrt(result.Covariance[i, i]);
+                if (ratio > worstRatio) worstRatio = ratio;
+            }
+            result.StepRatioHistory.Add(worstRatio);
+
+            if (worstRatio < StopRatio)
+            {
+                result.Converged = true;
+                break;
+            }
+        }
+
+        for (int i = 0; i < 6; i++) result.Estimate[i] = x[i];
+        return result;
+    }
+
+    /// <summary>상태 x 로 한 번 적분하며 정규방정식을 쌓는다 (식 (2.12))</summary>
+    void Accumulate(double[] x, double[] normalizedResiduals)
+    {
+        normal.Clear();
+        double[] s = VariationalPropagator.InitialAugmentedState(x);
+        int next = 0;   // 다음에 처리할 관측 시각의 번호
+
+        for (int k = 0; k <= stepCount && next < epochSteps.Length; k++)
+        {
+            if (k == epochSteps[next])
+            {
+                double t = k * step;
+                Vector3D r = new Vector3D(s[0], s[1], s[2]);
+                model.PredictWithPartials(t, r, predicted, hPosition, null);
+
+                for (int i = 0; i < RangeAzElModel.Size; i++)
+                {
+                    int index = 3 * next + i;
+                    double residual = measurements[index] - predicted[i];
+                    if (i == 1) residual = MathUtility.WrapToPi(residual);   // 방위각 잔차는 (−π, π] 로 감싼다
+
+                    // H_x 행 i = Σ_m H_r[i, m] Φ[m, ·]  (속도 편미분 블록은 0, 식 (2.11))
+                    for (int j = 0; j < 6; j++)
+                    {
+                        hRow[j] = hPosition[i, 0] * VariationalPropagator.Phi(s, 0, j)
+                                + hPosition[i, 1] * VariationalPropagator.Phi(s, 1, j)
+                                + hPosition[i, 2] * VariationalPropagator.Phi(s, 2, j);
+                    }
+                    normal.Add(hRow, residual, weights[i]);
+                    normalizedResiduals[index] = residual / sigmas[i];
+                }
+                next++;
+            }
+            if (k < stepCount) propagator.Step(s, step);
+        }
+    }
+
+    static void CopyMatrix(double[,] from, double[,] to)
+    {
+        int n = from.GetLength(0);
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++) to[i, j] = from[i, j];
+    }
+}
