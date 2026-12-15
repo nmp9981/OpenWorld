@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using System.Globalization;
 using NUnit.Framework;
 
 /// <summary>
 /// M0 기반 코드 재검증. 기준값·허용오차는 docs/m0-answer-key.md 5장을 따른다.
-/// 시험 대상 코드(MathUtility, KeplerEquation, Anomaly, TimeUtility, CoordinateSystemUtility, Matrix3x3D)는 고치지 않는다(Q-05).
+/// 시험 대상 코드(MathUtility, KeplerEquation, Anomaly, TimeUtility, CoordinateSystemUtility, Matrix3x3D). 12-16 결함 F-01~F-04 를 고친 뒤 다시 채점했다.
 /// 판정 줄이 하나라도 FAIL 이면 그 테스트도 실패한다. FAIL 이 예상되는 줄도 시드·허용치를 바꾸지 않는다.
 /// 결과 파일: docs/results/M0_<시각>.md, .csv
 /// System.Math 는 기준값 계산과 표본 생성에만 쓴다 (Q-02).
@@ -49,7 +49,7 @@ public class M0FoundationTests
     public void SetUp()
     {
         report = new VerificationReport("M0", "기반 코드 재검증");
-        report.AddRunInfo("대상", "MathUtility, KeplerEquation, Anomaly, TimeUtility, CoordinateSystemUtility, Matrix3x3D (수정 없음, Q-05)");
+        report.AddRunInfo("대상", "MathUtility, KeplerEquation, Anomaly, TimeUtility, CoordinateSystemUtility, Matrix3x3D (12-16 결함 F-01~F-04 수정 후)");
         report.AddRunInfo("기준값", "docs/m0-answer-key.md, Assets/Orbit/Scripts/Test/Editor/M0/M0ReferenceData.cs (자동 생성). ERFA 값은 liberfa/erfa 1a8044c src/t_erfa_c.c");
         report.AddRunInfo("참조 오라클", "System.Math (Q-02). M0-01 은 정수 ulp 거리(정답지 식 (2.1))");
         report.AddRunInfo("시드", "System.Random: M0-01 20261215, M0-02 20261216, M0-07 20261217, M0-10·11 20261218");

@@ -186,24 +186,7 @@ public static class TimeUtility
         if (tai < taiMin)
             throw new ArgumentOutOfRangeException(nameof(tt), "UTC는 1972-01-01 이후만 지원합니다.");
 
-        //날짜 계산
-        var date = JulianDateToCalendar((tai-10)/86400.0+ 2451545.0);
-
-        var d = (date.Y, date.M, date.D);
-        double sod = 0;
-        double len = 0;
-        while (true)
-        {
-            var next = AddDays(d.Y, d.M, d.D, 1);//다음 날
-
-            //후보 날짜의 TAI 구간 계산
-            double start = SecondsSinceJ2000(d.Y, d.M, d.D, 0, 0, 0) + DeltaAT(d.Y, d.M, d.D);
-            len = 86400.0 + DeltaAT(next.Y, next.M, next.D) - DeltaAT(d.Y, d.M, d.D);
-            sod = tai - start;
-            if (sod < 0) d = AddDays(d.Y, d.M, d.D, -1);
-            else if (sod >= len) d = next;
-            else break;
-        }
+        var (d, sod, len) = FindUtcDay(tai);
 
         //시각 분해
         double secOfDay = MathUtility.Round(sod,3);
@@ -223,6 +206,54 @@ public static class TimeUtility
         int m = (int)((secOfDay - h * 3600.0) / 60.0);
         double s = secOfDay - h * 3600.0 - m * 60.0;
         return (d.Y, d.M, d.D, h, m, s);
+    }
+    /// <summary>
+    /// TAI 초가 속한 UTC 날짜와 그 날 0시부터의 경과 초(sod), 그 날의 길이(len, 윤초 날은 86401) 찾기
+    /// </summary>
+    /// <param name="tai"></param>
+    /// <returns></returns>
+    private static ((int Y, int M, int D) d, double sod, double len) FindUtcDay(double tai)
+    {
+        //예외 처리
+        double taiMin = SecondsSinceJ2000(1972, 1, 1, 0, 0, 0) + DeltaAT(1972, 1, 1);
+        if (tai < taiMin)
+            throw new ArgumentOutOfRangeException(nameof(tai), "UTC는 1972-01-01 이후만 지원합니다.");
+
+        //날짜 계산
+        var date = JulianDateToCalendar((tai-10)/86400.0+ 2451545.0);
+
+        var d = (date.Y, date.M, date.D);
+        double sod = 0;
+        double len = 0;
+        while (true)
+        {
+            var next = AddDays(d.Y, d.M, d.D, 1);//다음 날
+
+            //후보 날짜의 TAI 구간 계산
+            double start = SecondsSinceJ2000(d.Y, d.M, d.D, 0, 0, 0) + DeltaAT(d.Y, d.M, d.D);
+            len = 86400.0 + DeltaAT(next.Y, next.M, next.D) - DeltaAT(d.Y, d.M, d.D);
+            sod = tai - start;
+            if (sod < 0) d = AddDays(d.Y, d.M, d.D, -1);
+            else if (sod >= len) d = next;
+            else break;
+        }
+        return (d, sod, len);
+    }
+    /// <summary>
+    /// TT 초 -> UT1 일수 (J2000 기준), ERA 계산용
+    /// TTSecondsToUtc 를 거치면 ms 반올림으로 최대 0.5 ms(ERA 3.6e-8 rad)를 잃는다(M0 F-04). 여기서는 반올림하지 않는다.
+    /// 식: UTC 초 = TAI 초 − ΔAT(그 날),  Tu = (UTC 초 + (UT1 − UTC)) / 86400
+    /// 윤초(23:59:60.x) 안의 시각은 UtcToTuDays 와 같이 그 날 0시 + 86400.x 초로 센다.
+    /// </summary>
+    /// <param name="tt"></param>
+    /// <param name="ut1MinusUtc"></param>
+    /// <returns></returns>
+    public static double TTSecondsToTuDays(double tt, double ut1MinusUtc = 0.0)
+    {
+        double tai = tt - ConstUtility.TT_TAI;
+        var (d, sod, len) = FindUtcDay(tai);
+        double utcSeconds = tai - DeltaAT(d.Y, d.M, d.D);
+        return (utcSeconds + ut1MinusUtc) / 86400.0;
     }
     /// <summary>
     /// 날짜 가감

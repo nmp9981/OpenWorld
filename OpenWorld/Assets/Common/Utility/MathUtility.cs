@@ -616,6 +616,11 @@ public static class MathUtility
 
     /// <summary>
     /// Sin 함수
+    /// 방식: fdlibm(Sun, 1993) s_sin.c 와 같다.
+    ///  1) |x| ≤ π/4 면 바로 다항식.
+    ///  2) 그 밖은 x = n·(π/2) + (y0 + y1) 으로 접는다. 나머지를 double 두 개(y0 + y1)로 들고 가서
+    ///     π/2 의 자릿수 손실 없이 다항식에 넘긴다.
+    /// 정확도: |x| ≤ 2^20·π/2 (약 1.6e6) 에서 1 ulp 이내. 그보다 크면 인자 축소가 점점 부정확해진다.
     /// </summary>
     /// <param name="x"></param>
     /// <returns></returns>
@@ -623,25 +628,24 @@ public static class MathUtility
     {
         if (double.IsNaN(x) || double.IsInfinity(x)) return double.NaN;
 
-        // π/2 단위로 접기 → |r| ≤ π/4
-        double k = RoundToInt(x * ConstUtility.TWO_OVER_PI);
-        double r = x - k * ConstUtility.PIO2_HI;
-        r -= k * ConstUtility.PIO2_MID;
-        r -= k * ConstUtility.PIO2_LO;
+        if (Abs(x) <= ConstUtility.PI_4)
+        {
+            if (Abs(x) < TWO_POW_M27) return x;   // sin x = x (x³/6 이 x 의 반 ulp 보다 작음)
+            return KernelSin(x, 0.0);
+        }
 
-        int q = (int)((long)k & 3L);
-        if (q < 0) q += 4;
-
+        int q = ReduceHalfPi(x, out double y0, out double y1);
         switch (q)
         {
-            case 0: return SinCore(r);
-            case 1: return CosCore(r);
-            case 2: return -SinCore(r);
-            default: return -CosCore(r);
+            case 0: return KernelSin(y0, y1);
+            case 1: return KernelCos(y0, y1);
+            case 2: return -KernelSin(y0, y1);
+            default: return -KernelCos(y0, y1);
         }
     }
     /// <summary>
     /// Cos 함수
+    /// 방식: fdlibm s_cos.c 와 같다. Sin 과 같은 인자 축소를 쓴다.
     /// </summary>
     /// <param name="x"></param>
     /// <returns></returns>
@@ -649,62 +653,126 @@ public static class MathUtility
     {
         if (double.IsNaN(x) || double.IsInfinity(x)) return double.NaN;
 
-        double k = RoundToInt(x * ConstUtility.TWO_OVER_PI);
-        double r = x - k * ConstUtility.PIO2_HI;
-        r -= k * ConstUtility.PIO2_MID;
-        r -= k * ConstUtility.PIO2_LO;
+        if (Abs(x) <= ConstUtility.PI_4) return KernelCos(x, 0.0);
 
-        int q = (int)((long)k & 3L);
-        if (q < 0) q += 4;
-
+        int q = ReduceHalfPi(x, out double y0, out double y1);
         switch (q)
         {
-            case 0: return CosCore(r);
-            case 1: return -SinCore(r);
-            case 2: return -CosCore(r);
-            default: return SinCore(r);
+            case 0: return KernelCos(y0, y1);
+            case 1: return -KernelSin(y0, y1);
+            case 2: return -KernelCos(y0, y1);
+            default: return KernelSin(y0, y1);
         }
     }
+
+    private const double TWO_POW_M27 = 7.450580596923828125e-9;   // 2^-27
+
     /// <summary>
-    /// sin 급수 본체. |r| ≤ π/4 전제.
-    /// 호출 전에 반드시 range reduction을 거칠 것.
+    /// double 의 지수부(편향 포함, 0~2047)
+    /// </summary>
+    private static int ExponentBits(double v)
+    {
+        return (int)((System.BitConverter.DoubleToInt64Bits(v) >> 52) & 0x7FF);
+    }
+
+    /// <summary>
+    /// π/2 인자 축소: x = n·(π/2) + (y0 + y1), |y0 + y1| ≲ π/4.
+    /// 반환값은 n mod 4 (0~3).
+    /// 방식: fdlibm e_rem_pio2.c 의 중간 크기 경로. π/2 를 33비트씩 세 조각(PIO2_1, _2, _3)으로 나눠
+    /// n·조각 곱이 정확하도록 하고, 나머지가 0 근처라 앞자리가 상쇄되면 다음 조각까지 뺀다.
+    /// </summary>
+    private static int ReduceHalfPi(double x, out double y0, out double y1)
+    {
+        double fn = RoundToInt(x * ConstUtility.TWO_OVER_PI);
+        double r = x - fn * ConstUtility.PIO2_1;      // n·PIO2_1 이 정확하므로 이 뺄셈도 정확
+        double w = fn * ConstUtility.PIO2_1T;
+        y0 = r - w;
+
+        int j = ExponentBits(x);
+        if (j - ExponentBits(y0) > 16)                // 2번째 조각이 필요 (앞자리 16비트 넘게 상쇄)
+        {
+            double t = r;
+            w = fn * ConstUtility.PIO2_2;
+            r = t - w;
+            w = fn * ConstUtility.PIO2_2T - ((t - r) - w);
+            y0 = r - w;
+            if (j - ExponentBits(y0) > 49)            // 3번째 조각이 필요
+            {
+                t = r;
+                w = fn * ConstUtility.PIO2_3;
+                r = t - w;
+                w = fn * ConstUtility.PIO2_3T - ((t - r) - w);
+                y0 = r - w;
+            }
+        }
+        y1 = (r - y0) - w;                            // y0 에 담기지 못한 꼬리
+
+        int q = (int)((long)fn & 3L);
+        if (q < 0) q += 4;
+        return q;
+    }
+
+    /// <summary>
+    /// sin(x + y) 다항식 본체. |x| ≤ π/4, y 는 x 의 꼬리(|y| ≤ ulp(x)/2).
+    /// 계수: fdlibm k_sin.c (Remez 최소최대 근사, 오차 2^-58.5).
+    /// sin(x+y) ≈ x + S1·x³ + ... 를 꼬리 y 의 1차 보정(cos x ≈ 1 − x²/2)까지 넣어 계산한다.
+    /// </summary>
+    public static double KernelSin(double x, double y)
+    {
+        double z = x * x;
+        double v = z * x;
+        double r = SIN_S2 + z * (SIN_S3 + z * (SIN_S4 + z * (SIN_S5 + z * SIN_S6)));
+        return x - ((z * (0.5 * y - v * r) - y) - v * SIN_S1);
+    }
+    /// <summary>
+    /// cos(x + y) 다항식 본체. |x| ≤ π/4.
+    /// 계수: fdlibm k_cos.c (오차 2^-58).
+    /// 1 − x²/2 에서 생기는 반올림을 (1 − w) − hz 로 되살려 더한다.
+    /// </summary>
+    public static double KernelCos(double x, double y)
+    {
+        double z = x * x;
+        double r = z * (COS_C1 + z * (COS_C2 + z * (COS_C3 + z * (COS_C4 + z * (COS_C5 + z * COS_C6)))));
+        double hz = 0.5 * z;
+        double w = 1.0 - hz;
+        return w + (((1.0 - w) - hz) + (z * r - x * y));
+    }
+    /// <summary>
+    /// sin 급수 본체. |r| ≤ π/4 전제. (이전 이름 유지용, KernelSin(r, 0) 과 같다)
     /// </summary>
     public static double SinCore(double r)
     {
-        double r2 = r * r;
-        double r4 = r2 * r2;
-        double r8 = r4 * r4;
-
-        double t3 = (r2 * r) * ConstUtility.INV_FACT3;    // r^3  / 3!
-        double t5 = (r4 * r) * ConstUtility.INV_FACT5;    // r^5  / 5!
-        double t7 = (r4 * r2 * r) * ConstUtility.INV_FACT7;    // r^7  / 7!
-        double t9 = (r8 * r) * ConstUtility.INV_FACT9;    // r^9  / 9!
-        double t11 = (r8 * r2 * r) * ConstUtility.INV_FACT11;   // r^11 / 11!
-        double t13 = (r8 * r4 * r) * ConstUtility.INV_FACT13;   // r^13 / 13!
-        double t15 = (r8 * r4 * r2 * r) * ConstUtility.INV_FACT15;// r^15 / 15!
-
-        return r - t3 + t5 - t7 + t9 - t11 + t13 - t15;
+        return KernelSin(r, 0.0);
     }
     /// <summary>
-    /// cos 급수 본체. |r| ≤ π/4 전제.
+    /// cos 급수 본체. |r| ≤ π/4 전제. (이전 이름 유지용, KernelCos(r, 0) 과 같다)
     /// </summary>
     public static double CosCore(double r)
     {
-        double r2 = r * r;
-        double r4 = r2 * r2;
-        double r8 = r4 * r4;
-
-        double t2 = r2 * ConstUtility.INV_FACT2;    // r^2  / 2!
-        double t4 = r4 * ConstUtility.INV_FACT4;    // r^4  / 4!
-        double t6 = (r4 * r2) * ConstUtility.INV_FACT6;    // r^6  / 6!
-        double t8 = r8 * ConstUtility.INV_FACT8;    // r^8  / 8!
-        double t10 = (r8 * r2) * ConstUtility.INV_FACT10;   // r^10 / 10!
-        double t12 = (r8 * r4) * ConstUtility.INV_FACT12;   // r^12 / 12!
-        double t14 = (r8 * r4 * r2) * ConstUtility.INV_FACT14;   // r^14 / 14!
-        double t16 = (r8 * r8) * ConstUtility.INV_FACT16;   // r^16 / 16!
-
-        return 1.0 - t2 + t4 - t6 + t8 - t10 + t12 - t14 + t16;
+        return KernelCos(r, 0.0);
     }
+
+    // ── fdlibm 출처 표시 ──
+    // ReduceHalfPi, KernelSin, KernelCos, ArkTan, ArkTan2 의 알고리즘과 계수는 fdlibm 5.3 에서 왔다.
+    // 원본 허락 문구:
+    //   Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+    //   Developed at SunPro, a Sun Microsystems, Inc. business.
+    //   Permission to use, copy, modify, and distribute this software is
+    //   freely granted, provided that this notice is preserved.
+    // fdlibm k_sin.c 계수
+    private const double SIN_S1 = -1.66666666666666324348e-01;
+    private const double SIN_S2 = 8.33333333332248946124e-03;
+    private const double SIN_S3 = -1.98412698298579493134e-04;
+    private const double SIN_S4 = 2.75573137070700676789e-06;
+    private const double SIN_S5 = -2.50507602534068634195e-08;
+    private const double SIN_S6 = 1.58969099521155010221e-10;
+    // fdlibm k_cos.c 계수
+    private const double COS_C1 = 4.16666666666666019037e-02;
+    private const double COS_C2 = -1.38888888888741095749e-03;
+    private const double COS_C3 = 2.48015872894767294178e-05;
+    private const double COS_C4 = -2.75573143513906633035e-07;
+    private const double COS_C5 = 2.08757232129817482790e-09;
+    private const double COS_C6 = -1.13596475577881948265e-11;
 
 
     /// <summary>
@@ -745,76 +813,125 @@ public static class MathUtility
     }
     /// <summary>
     /// Sin^-1 함수
-    /// 반환은 호도법으로 
+    /// 반환은 호도법으로
+    /// 식: asin x = atan2(x, √((1−x)(1+x))).
+    /// 1 − x·x 대신 (1−x)(1+x) 를 쓴다. x ≥ 0.5 에서 1−x 는 정확하므로 |x|→1 에서도 자릿수를 잃지 않는다.
     /// </summary>
     /// <param name="x"></param>
     /// <returns></returns>
     public static double ArkSin(double x)
     {
         //정의역 설정
+        if (double.IsNaN(x) || Abs(x) > 1) return double.NaN;
         if (x == 1) return ConstUtility.PI_2;
         if (x == -1) return -ConstUtility.PI_2;
 
-        if (Abs(x) > 1) return double.NaN;
-
-        //ArkTan 경유
-        double newX = x / Sqrt(1-x*x);
-        return ArkTan(newX);
+        return ArkTan2(x, Sqrt((1.0 - x) * (1.0 + x)));
     }
     /// <summary>
     /// Cos^-1 함수
+    /// 식: acos x = 2·atan2(√((1−x)(1+x)), 1+x)  (반각 공식, θ/2 = atan(sin θ / (1 + cos θ)))
+    /// π/2 − asin x 는 x→1 에서 큰 두 수를 빼므로 앞자리가 상쇄된다(M0 F-02). 이 식은 뺄셈이 없다.
     /// </summary>
     /// <param name="x"></param>
     /// <returns></returns>
     public static double ArkCos(double x)
     {
         //정의역 설정
-        if (Abs(x) > 1) return double.NaN;
+        if (double.IsNaN(x) || Abs(x) > 1) return double.NaN;
+        if (x == -1) return ConstUtility.PI;   // 1+x = 0 이라 atan2(0, 0) 이 되므로 따로 처리
 
-        return ConstUtility.PI_2-ArkSin(x);
+        return 2.0 * ArkTan2(Sqrt((1.0 - x) * (1.0 + x)), 1.0 + x);
     }
     /// <summary>
     /// Tan^-1 함수
+    /// 방식: fdlibm s_atan.c 와 같다.
+    ///  |x| 를 구간 네 개로 나눠 기준점 c (0.5, 1, 1.5, ∞) 둘레로 옮긴다: atan x = atan c + atan((x−c)/(1+cx)).
+    ///  atan c 는 앞부분(ATAN_HI)과 꼬리(ATAN_LO) 두 double 로 들고 있어 상수 반올림이 결과에 들어가지 않는다.
+    ///  옮긴 뒤 |t| ≤ 7/16 에서 Remez 다항식(오차 2^-56)을 쓴다.
+    /// 정확도: 1 ulp 이내.
     /// </summary>
     /// <param name="x"></param>
     /// <returns></returns>
     public static double ArkTan(double x)
     {
         if (double.IsNaN(x)) return double.NaN;
-        if (double.IsPositiveInfinity(x)) return ConstUtility.PI * 0.5;
-        if (double.IsNegativeInfinity(x)) return -ConstUtility.PI * 0.5;
 
-        double sign = 1.0;
-        if (x < 0.0) { sign = -1.0; x = -x; }
+        bool negative = x < 0.0;
+        double ax = Abs(x);
 
-        bool invert = false;
-        if (x > 1.0) { x = 1.0 / x; invert = true; }
-
-        bool shift = false;
-        if (x > ConstUtility.TanPi12)
+        if (ax >= TWO_POW_66)   // atan x = π/2 (1/x 가 π/2 의 반 ulp 보다 작음)
         {
-            x = (x - ConstUtility.InvSqrt3) / (1.0 + x * ConstUtility.InvSqrt3);
-            shift = true;
+            double big = ATAN_HI[3] + ATAN_LO[3];
+            return negative ? -big : big;
         }
 
-        // |x| <= tan(π/12) = 0.2679, x^27 까지면 1e-17 수준
-        double negX2 = -x * x;
-        double term = x;
-        double result = x;
-        for (int n = 1; n <= 13; n++)
+        int id;
+        if (ax < 0.4375)
         {
-            term *= negX2;
-            result += term / (2 * n + 1);
+            if (ax < TWO_POW_M27) return x;   // atan x = x
+            id = -1;
         }
+        else if (ax < 1.1875)
+        {
+            if (ax < 0.6875) { id = 0; x = (2.0 * ax - 1.0) / (2.0 + ax); }   // c = 0.5
+            else { id = 1; x = (ax - 1.0) / (ax + 1.0); }                      // c = 1
+        }
+        else if (ax < 2.4375) { id = 2; x = (ax - 1.5) / (1.0 + 1.5 * ax); }    // c = 1.5
+        else { id = 3; x = -1.0 / ax; }                                         // c = ∞
 
-        if (shift) result += ConstUtility.PI_6;
-        if (invert) result = ConstUtility.PI_2 - result;
-       
-        return sign * result;
+        // 홀수·짝수 계수를 나눠 w = x⁴ 로 두 갈래 호너 계산
+        double z = x * x;
+        double w = z * z;
+        double s1 = z * (ATAN_T[0] + w * (ATAN_T[2] + w * (ATAN_T[4] + w * (ATAN_T[6] + w * (ATAN_T[8] + w * ATAN_T[10])))));
+        double s2 = w * (ATAN_T[1] + w * (ATAN_T[3] + w * (ATAN_T[5] + w * (ATAN_T[7] + w * ATAN_T[9]))));
+
+        if (id < 0) return x - x * (s1 + s2);
+
+        double result = ATAN_HI[id] - ((x * (s1 + s2) - ATAN_LO[id]) - x);
+        return negative ? -result : result;
     }
+
+    private const double TWO_POW_66 = 7.3786976294838206464e19;   // 2^66
+
+    // fdlibm s_atan.c: atan(0.5), atan(1), atan(1.5), atan(∞) 의 앞부분과 꼬리
+    private static readonly double[] ATAN_HI =
+    {
+        4.63647609000806093515e-01,
+        7.85398163397448278999e-01,
+        9.82793723247329054082e-01,
+        1.57079632679489655800e+00,
+    };
+    private static readonly double[] ATAN_LO =
+    {
+        2.26987774529616870924e-17,
+        3.06161699786838301793e-17,
+        1.39033110312309984516e-17,
+        6.12323399573676603587e-17,
+    };
+    // fdlibm s_atan.c: atan t ≈ t − t·(T0·t² + T1·t⁴ + ... + T10·t²²) 의 계수
+    private static readonly double[] ATAN_T =
+    {
+         3.33333333333329318027e-01,
+        -1.99999999998764832476e-01,
+         1.42857142725034663711e-01,
+        -1.11111104054623557880e-01,
+         9.09088713343650656196e-02,
+        -7.69187620504482999495e-02,
+         6.66107313738753120669e-02,
+        -5.83357013379057348645e-02,
+         4.97687799461593236017e-02,
+        -3.65315727442169155270e-02,
+         1.62858201153657823623e-02,
+    };
+    // π 의 꼬리: π = PI_DOUBLE + PI_LO (fdlibm e_atan2.c)
+    private const double PI_LO = 1.2246467991473531772e-16;
+
     /// <summary>
     /// Tan^-1 함수, 인자 2개
     /// x축 양의 방향 기준 (x,y)의 각도, 범위 -π ~ π
+    /// 방식: fdlibm e_atan2.c 와 같다. 2·3사분면은 π − atan|y/x| 를 π 의 꼬리(PI_LO)까지 넣어 계산한다.
+    /// 부호 있는 0: y = −0, x &lt; 0 이면 이전 구현과 같이 +π 를 돌려준다.
     /// </summary>
     /// <param name="x"></param>
     /// <returns></returns>
@@ -840,20 +957,22 @@ public static class MathUtility
             if (y < 0.0) return -ConstUtility.PI_2;
             return double.IsNegative(x) ? ConstUtility.PI : 0.0;
         }
-        // 오버/언더플로 방지 스케일링
-        double ax = Abs(x), ay = Abs(y);
-        double scale = (ax > ay) ? ax : ay;
-        if (scale > 1e150 || scale < 1e-150)
+        if (x == 1.0) return ArkTan(y);
+
+        // 지수 차이로 |y/x| 가 아주 크거나 작은 경우를 먼저 거른다 (y/x 의 오버·언더플로 방지)
+        int k = ExponentBits(y) - ExponentBits(x);
+        double z;
+        if (y != 0.0 && k > 60)
         {
-            x /= scale;
-            y /= scale;
+            z = ConstUtility.PI_2 + 0.5 * PI_LO;   // |y/x| > 2^60: atan = π/2
+            return (y > 0.0) ? z : -z;
         }
+        if (x < 0.0 && k < -60) z = 0.0;          // |y/x| < 2^-60 이고 2·3사분면: 아래에서 ±π 가 된다
+        else z = ArkTan(Abs(y / x));
 
-        double a = ArkTan(y / x);
-
-        if (x > 0.0) return a;                          // 1, 4사분면
-        if (y >= 0.0) return a + ConstUtility.PI;       // 2사분면
-        return a - ConstUtility.PI;                     // 3사분면
+        if (x > 0.0) return (y >= 0.0) ? z : -z;                     // 1, 4사분면
+        if (y >= 0.0) return ConstUtility.PI - (z - PI_LO);           // 2사분면
+        return (z - PI_LO) - ConstUtility.PI;                         // 3사분면
     }
     /// <summary>
     /// 쌍곡선 함수 -Sinh

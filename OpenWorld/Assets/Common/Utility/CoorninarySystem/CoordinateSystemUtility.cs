@@ -131,7 +131,9 @@ public class CoordinateSystemUtility
     public static double ERA(double tuDays)
     {
         double f = tuDays - MathUtility.Floor(tuDays);                 // Tu 소수부
-        double rev = f + ConstUtility.ERA_UT1 + (ConstUtility.ERA_UT1_RATE - 1) * tuDays;
+        // 식: ERA = 2π·frac(frac(Tu) + 0.7790572732640 + 0.00273781191135448·Tu)  (IERS 2010 식 5.15, ERFA era00)
+        // (ERA_UT1_RATE − 1) 로 쓰면 double 저장 오차 1.0e-16 이 Tu 배로 커진다(M0 F-03). 그래서 소수부 상수를 바로 쓴다.
+        double rev = f + ConstUtility.ERA_UT1 + ConstUtility.ERA_UT1_RATE_FRAC * tuDays;
         rev -= MathUtility.Floor(rev);
         return ConstUtility.TWO_PI * rev;
     }
@@ -243,9 +245,9 @@ public class CoordinateSystemUtility
         //C 행렬
         Matrix3x3D C = CMatrix(ttSecond);
 
-        // TT 초 → UTC 달력 → UT1 일수 → ERA
-        var u = TimeUtility.TTSecondsToUtc(ttSecond);
-        double tu = TimeUtility.UtcToTuDays(u.Y, u.M, u.D, u.H, u.Min, u.S, ut1MinusUtc);
+        // TT 초 → UT1 일수 → ERA
+        // TTSecondsToUtc 는 표시용으로 ms 반올림을 하므로 쓰지 않는다(M0 F-04). 반올림 없는 UT1 일수를 바로 구한다.
+        double tu = TimeUtility.TTSecondsToTuDays(ttSecond, ut1MinusUtc);
         double Era = ERA(tu);
         Matrix3x3D gcrsToTirs = Matrix3x3D.R3Frame(Era) * C;
         return gcrsToTirs;
@@ -380,8 +382,8 @@ public class CoordinateSystemUtility
     public static (Matrix3x3D C, double era, Matrix3x3D W) TransformParts(
         double ttSecond, double xp, double yp, double ut1MinusUtc)
     {
-        var u = TimeUtility.TTSecondsToUtc(ttSecond);
-        double tu = TimeUtility.UtcToTuDays(u.Y, u.M, u.D, u.H, u.Min, u.S, ut1MinusUtc);
+        // TTSecondsToUtc 는 표시용으로 ms 반올림을 하므로 쓰지 않는다(M0 F-04). 반올림 없는 UT1 일수를 바로 구한다.
+        double tu = TimeUtility.TTSecondsToTuDays(ttSecond, ut1MinusUtc);
         double Era = ERA(tu);
 
         Matrix3x3D C = CMatrix(ttSecond);
