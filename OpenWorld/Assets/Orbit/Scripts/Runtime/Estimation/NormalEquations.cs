@@ -1,4 +1,4 @@
-/// <summary>
+﻿/// <summary>
 /// 가중 최소제곱의 정규방정식 (docs/m4-answer-key.md 2.5절, 식 (2.12)·(2.13)).
 ///  N = Σ hᵀ w h, b = Σ hᵀ w Δy, J = Σ w Δy²  (관측 하나씩 더한다)
 ///  콜레스키 N = L Lᵀ, Δx = N⁻¹ b, P = L⁻ᵀ L⁻¹
@@ -53,22 +53,7 @@ public sealed class NormalEquations
     /// </summary>
     public bool Solve(double[] dx, double[,] covariance)
     {
-        double[,] lower = new double[Size, Size];
-        if (!Cholesky(Matrix, Size, lower)) return false;
-
-        double[,] lowerInv = LowerTriangularInverse(lower, Size);
-
-        // P = L⁻ᵀ L⁻¹ : (L⁻¹)ₖᵢ 는 k ≥ i 에서만 0 이 아니므로 k 는 max(i, j) 부터 더한다
-        for (int i = 0; i < Size; i++)
-        {
-            for (int j = 0; j < Size; j++)
-            {
-                int start = i > j ? i : j;
-                double sum = 0.0;
-                for (int k = start; k < Size; k++) sum += lowerInv[k, i] * lowerInv[k, j];
-                covariance[i, j] = sum;
-            }
-        }
+        if (!CholeskyInverse(Matrix, Size, covariance)) return false;
 
         // Δx = P b
         for (int i = 0; i < Size; i++)
@@ -76,6 +61,32 @@ public sealed class NormalEquations
             double sum = 0.0;
             for (int j = 0; j < Size; j++) sum += covariance[i, j] * Vector[j];
             dx[i] = sum;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// 대칭 양의 정부호 행렬 m 의 역행렬. m = L Lᵀ 로 나눈 뒤 m⁻¹ = L⁻ᵀ L⁻¹.
+    /// m 은 아래삼각(j ≤ i)만 읽는다. 피벗이 0 이하이면 false.
+    /// 칼만 필터의 S⁻¹ (M5) 도 이 함수를 쓴다.
+    /// </summary>
+    public static bool CholeskyInverse(double[,] m, int n, double[,] inverse)
+    {
+        double[,] lower = new double[n, n];
+        if (!Cholesky(m, n, lower)) return false;
+
+        double[,] lowerInv = LowerTriangularInverse(lower, n);
+
+        // (L⁻¹)ₖᵢ 는 k ≥ i 에서만 0 이 아니므로 k 는 max(i, j) 부터 더한다
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = 0; j < n; j++)
+            {
+                int start = i > j ? i : j;
+                double sum = 0.0;
+                for (int k = start; k < n; k++) sum += lowerInv[k, i] * lowerInv[k, j];
+                inverse[i, j] = sum;
+            }
         }
         return true;
     }

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 /// <summary>배치 최소제곱 궤도결정 결과</summary>
 public sealed class BatchResult
@@ -21,6 +21,10 @@ public sealed class BatchResult
     public readonly List<double> CostHistory = new List<double>();
     /// <summary>반복마다의 max |Δxᵢ| / √Pᵢᵢ</summary>
     public readonly List<double> StepRatioHistory = new List<double>();
+    /// <summary>첫 반복의 보정량 Δx (M5-02: 선형화 칼만 필터와 비교)</summary>
+    public double[] FirstStep = new double[6];
+    /// <summary>첫 반복의 공분산 P</summary>
+    public double[,] FirstCovariance = new double[6, 6];
     /// <summary>마지막 반복의 정규화 잔차 Δy/σ (관측 시각 순서, 시각마다 ρ, Az, El)</summary>
     public double[] NormalizedResiduals;
 }
@@ -31,6 +35,9 @@ public sealed class BatchResult
 ///  2. x 로 상태와 Φ 를 적분하고 관측 시각마다 Δy = z − h(x(t)), H_x = [H_r, 0] Φ 를 구해 N, b, J 를 쌓는다
 ///  3. 콜레스키로 Δx = N⁻¹ b, P = L⁻ᵀ L⁻¹
 ///  4. x ← x + Δx. 모든 |Δxᵢ| < StopRatio √Pᵢᵢ 이면 멈춤, 아니면 2 로. MaxIterations 를 넘으면 수렴 실패
+/// 사전 정보(SetPrior)를 주면 N, b, J 에 사전 항을 더한다 (docs/m5-answer-key.md 식 (2.10)).
+///  N = P₀⁻¹ + Σ Hᵀ W H, b = P₀⁻¹ (x̄₀ − x) + Σ Hᵀ W Δy, J = (x − x̄₀)ᵀ P₀⁻¹ (x − x̄₀) + Σ Δyᵀ W Δy
+///  P₀ 는 대각만 받는다. 사전 항은 단위 행 eᵢ 를 관측 하나처럼 더해 같은 NormalEquations.Add 로 쌓는다.
 /// 관측 시각은 적분 스텝의 정수배로 준다 (epochSteps[k] × step 초). 목록은 반복 중에 바꾸지 않는다.
 /// </summary>
 public sealed class BatchOrbitDetermination
@@ -52,6 +59,9 @@ public sealed class BatchOrbitDetermination
     readonly double[,] hPosition = new double[3, 3];
     readonly double[] hRow = new double[6];
 
+    double[] priorState;                         // null 이면 사전 정보 없음 (M4)
+    readonly double[] priorWeight = new double[6];
+
     /// <param name="step">적분 스텝 [s]</param>
     /// <param name="stepCount">적분 스텝 수 (호 길이 = step × stepCount)</param>
     /// <param name="epochSteps">관측 시각의 스텝 번호 (오름차순)</param>
@@ -69,6 +79,17 @@ public sealed class BatchOrbitDetermination
         this.measurements = measurements;
         sigmas[0] = sigmaRange; sigmas[1] = sigmaAngle; sigmas[2] = sigmaAngle;
         for (int i = 0; i < RangeAzElModel.Size; i++) weights[i] = 1.0 / (sigmas[i] * sigmas[i]);
+    }
+
+    /// <summary>사전 상태 x̄₀ 와 사전 표준편차 σ (P₀ = diag(σ²)) 를 준다</summary>
+    public void SetPrior(double[] state, double[] sigma)
+    {
+        priorState = new double[6];
+        for (int i = 0; i < 6; i++)
+        {
+            priorState[i] = state[i];
+            priorWeight[i] = 1.0 / (sigma[i] * sigma[i]);
+        }
     }
 
     public BatchResult Run(double[] initialGuess)
@@ -91,6 +112,12 @@ public sealed class BatchOrbitDetermination
             {
                 result.SingularNormal = true;
                 break;
+            }
+
+            if (iter == 1)
+            {
+                for (int i = 0; i < 6; i++) result.FirstStep[i] = dx[i];
+                CopyMatrix(result.Covariance, result.FirstCovariance);
             }
 
             double worstRatio = 0.0;
@@ -117,6 +144,15 @@ public sealed class BatchOrbitDetermination
     void Accumulate(double[] x, double[] normalizedResiduals)
     {
         normal.Clear();
+        if (priorState != null)
+        {
+            // 사전 항: 단위 행 eᵢ, 잔차 x̄₀ᵢ − xᵢ, 가중치 1/σᵢ²
+            for (int i = 0; i < 6; i++)
+            {
+                for (int j = 0; j < 6; j++) hRow[j] = i == j ? 1.0 : 0.0;
+                normal.Add(hRow, priorState[i] - x[i], priorWeight[i]);
+            }
+        }
         double[] s = VariationalPropagator.InitialAugmentedState(x);
         int next = 0;   // 다음에 처리할 관측 시각의 번호
 
