@@ -5,9 +5,11 @@
 ///   → Φ̇ 의 위 3행 = Φ 의 아래 3행, 아래 3행 = G × (Φ 의 위 3행)
 /// 한 스텝마다 배열을 새로 만들지 않도록 작업 배열을 미리 잡아 둔다. 그래서 한 인스턴스를 여러 스레드에서 같이 쓰면 안 된다.
 /// </summary>
-public sealed class VariationalPropagator
+public sealed class VariationalPropagator : IVariationalPropagator
 {
     public const int AugmentedSize = 42;
+
+    public int StateSize { get { return 6; } }
 
     readonly double mu;
     readonly double re;

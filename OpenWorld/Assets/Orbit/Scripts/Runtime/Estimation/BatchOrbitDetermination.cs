@@ -1,14 +1,14 @@
 ﻿using System.Collections.Generic;
 
-/// <summary>배치 최소제곱 궤도결정 결과</summary>
+/// <summary>배치 최소제곱 궤도결정 결과. 배열 크기는 상태 개수 n (M4·M5 는 6, M6 의 항력 포함 배치는 7)</summary>
 public sealed class BatchResult
 {
-    /// <summary>추정 초기 상태 x̂ (마지막 보정 후) [km, km/s]</summary>
-    public double[] Estimate = new double[6];
+    /// <summary>추정 초기 상태 x̂ (마지막 보정 후) [km, km/s, (B m²/kg)]</summary>
+    public double[] Estimate;
     /// <summary>공분산 P (마지막 반복)</summary>
-    public double[,] Covariance = new double[6, 6];
+    public double[,] Covariance;
     /// <summary>정규행렬 N = P⁻¹ (마지막 반복). NEES 계산에 쓴다</summary>
-    public double[,] Normal = new double[6, 6];
+    public double[,] Normal;
     /// <summary>가중 잔차 제곱합 J (마지막 반복)</summary>
     public double Cost;
     /// <summary>수행한 반복 수</summary>
@@ -22,11 +22,20 @@ public sealed class BatchResult
     /// <summary>반복마다의 max |Δxᵢ| / √Pᵢᵢ</summary>
     public readonly List<double> StepRatioHistory = new List<double>();
     /// <summary>첫 반복의 보정량 Δx (M5-02: 선형화 칼만 필터와 비교)</summary>
-    public double[] FirstStep = new double[6];
+    public double[] FirstStep;
     /// <summary>첫 반복의 공분산 P</summary>
-    public double[,] FirstCovariance = new double[6, 6];
+    public double[,] FirstCovariance;
     /// <summary>마지막 반복의 정규화 잔차 Δy/σ (관측 시각 순서, 시각마다 ρ, Az, El)</summary>
     public double[] NormalizedResiduals;
+
+    public BatchResult(int stateSize)
+    {
+        Estimate = new double[stateSize];
+        Covariance = new double[stateSize, stateSize];
+        Normal = new double[stateSize, stateSize];
+        FirstStep = new double[stateSize];
+        FirstCovariance = new double[stateSize, stateSize];
+    }
 }
 
 /// <summary>
@@ -38,6 +47,7 @@ public sealed class BatchResult
 /// 사전 정보(SetPrior)를 주면 N, b, J 에 사전 항을 더한다 (docs/m5-answer-key.md 식 (2.10)).
 ///  N = P₀⁻¹ + Σ Hᵀ W H, b = P₀⁻¹ (x̄₀ − x) + Σ Hᵀ W Δy, J = (x − x̄₀)ᵀ P₀⁻¹ (x − x̄₀) + Σ Δyᵀ W Δy
 ///  P₀ 는 대각만 받는다. 사전 항은 단위 행 eᵢ 를 관측 하나처럼 더해 같은 NormalEquations.Add 로 쌓는다.
+/// 상태 크기 n 은 적분기가 정한다 (6, 또는 B 를 포함한 7: docs/m6-answer-key.md 식 (2.5)). 관측은 위치에만 의존하므로 H_x = [H_r, 0] Φ.
 /// 관측 시각은 적분 스텝의 정수배로 준다 (epochSteps[k] × step 초). 목록은 반복 중에 바꾸지 않는다.
 /// </summary>
 public sealed class BatchOrbitDetermination
@@ -45,7 +55,8 @@ public sealed class BatchOrbitDetermination
     public int MaxIterations = 20;
     public double StopRatio = 1e-5;
 
-    readonly VariationalPropagator propagator;
+    readonly IVariationalPropagator propagator;
+    readonly int n;
     readonly RangeAzElModel model;
     readonly double step;
     readonly int stepCount;
@@ -54,13 +65,13 @@ public sealed class BatchOrbitDetermination
     readonly double[] weights = new double[RangeAzElModel.Size];
     readonly double[] sigmas = new double[RangeAzElModel.Size];
 
-    readonly NormalEquations normal = new NormalEquations(6);
+    readonly NormalEquations normal;
     readonly double[] predicted = new double[RangeAzElModel.Size];
     readonly double[,] hPosition = new double[3, 3];
-    readonly double[] hRow = new double[6];
+    readonly double[] hRow;
 
     double[] priorState;                         // null 이면 사전 정보 없음 (M4)
-    readonly double[] priorWeight = new double[6];
+    readonly double[] priorWeight;
 
     /// <param name="step">적분 스텝 [s]</param>
     /// <param name="stepCount">적분 스텝 수 (호 길이 = step × stepCount)</param>
@@ -68,7 +79,7 @@ public sealed class BatchOrbitDetermination
     /// <param name="measurements">관측값. 시각마다 ρ [km], Az [rad], El [rad] 순서 (길이 3 × 시각 수)</param>
     /// <param name="sigmaRange">ρ 잡음 σ [km]</param>
     /// <param name="sigmaAngle">Az·El 잡음 σ [rad]</param>
-    public BatchOrbitDetermination(VariationalPropagator propagator, RangeAzElModel model, double step, int stepCount,
+    public BatchOrbitDetermination(IVariationalPropagator propagator, RangeAzElModel model, double step, int stepCount,
                                    int[] epochSteps, double[] measurements, double sigmaRange, double sigmaAngle)
     {
         this.propagator = propagator;
@@ -79,13 +90,18 @@ public sealed class BatchOrbitDetermination
         this.measurements = measurements;
         sigmas[0] = sigmaRange; sigmas[1] = sigmaAngle; sigmas[2] = sigmaAngle;
         for (int i = 0; i < RangeAzElModel.Size; i++) weights[i] = 1.0 / (sigmas[i] * sigmas[i]);
+
+        n = propagator.StateSize;
+        normal = new NormalEquations(n);
+        hRow = new double[n];
+        priorWeight = new double[n];
     }
 
     /// <summary>사전 상태 x̄₀ 와 사전 표준편차 σ (P₀ = diag(σ²)) 를 준다</summary>
     public void SetPrior(double[] state, double[] sigma)
     {
-        priorState = new double[6];
-        for (int i = 0; i < 6; i++)
+        priorState = new double[n];
+        for (int i = 0; i < n; i++)
         {
             priorState[i] = state[i];
             priorWeight[i] = 1.0 / (sigma[i] * sigma[i]);
@@ -94,11 +110,11 @@ public sealed class BatchOrbitDetermination
 
     public BatchResult Run(double[] initialGuess)
     {
-        BatchResult result = new BatchResult();
+        BatchResult result = new BatchResult(n);
         result.NormalizedResiduals = new double[measurements.Length];
-        double[] x = new double[6];
-        for (int i = 0; i < 6; i++) x[i] = initialGuess[i];
-        double[] dx = new double[6];
+        double[] x = new double[n];
+        for (int i = 0; i < n; i++) x[i] = initialGuess[i];
+        double[] dx = new double[n];
 
         for (int iter = 1; iter <= MaxIterations; iter++)
         {
@@ -116,12 +132,12 @@ public sealed class BatchOrbitDetermination
 
             if (iter == 1)
             {
-                for (int i = 0; i < 6; i++) result.FirstStep[i] = dx[i];
+                for (int i = 0; i < n; i++) result.FirstStep[i] = dx[i];
                 CopyMatrix(result.Covariance, result.FirstCovariance);
             }
 
             double worstRatio = 0.0;
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < n; i++)
             {
                 x[i] += dx[i];
                 double ratio = MathUtility.Abs(dx[i]) / MathUtility.Sqrt(result.Covariance[i, i]);
@@ -136,7 +152,7 @@ public sealed class BatchOrbitDetermination
             }
         }
 
-        for (int i = 0; i < 6; i++) result.Estimate[i] = x[i];
+        for (int i = 0; i < n; i++) result.Estimate[i] = x[i];
         return result;
     }
 
@@ -147,13 +163,13 @@ public sealed class BatchOrbitDetermination
         if (priorState != null)
         {
             // 사전 항: 단위 행 eᵢ, 잔차 x̄₀ᵢ − xᵢ, 가중치 1/σᵢ²
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < n; i++)
             {
-                for (int j = 0; j < 6; j++) hRow[j] = i == j ? 1.0 : 0.0;
+                for (int j = 0; j < n; j++) hRow[j] = i == j ? 1.0 : 0.0;
                 normal.Add(hRow, priorState[i] - x[i], priorWeight[i]);
             }
         }
-        double[] s = VariationalPropagator.InitialAugmentedState(x);
+        double[] s = AugmentedState.Create(x, n);
         int next = 0;   // 다음에 처리할 관측 시각의 번호
 
         for (int k = 0; k <= stepCount && next < epochSteps.Length; k++)
@@ -171,11 +187,11 @@ public sealed class BatchOrbitDetermination
                     if (i == 1) residual = MathUtility.WrapToPi(residual);   // 방위각 잔차는 (−π, π] 로 감싼다
 
                     // H_x 행 i = Σ_m H_r[i, m] Φ[m, ·]  (속도 편미분 블록은 0, 식 (2.11))
-                    for (int j = 0; j < 6; j++)
+                    for (int j = 0; j < n; j++)
                     {
-                        hRow[j] = hPosition[i, 0] * VariationalPropagator.Phi(s, 0, j)
-                                + hPosition[i, 1] * VariationalPropagator.Phi(s, 1, j)
-                                + hPosition[i, 2] * VariationalPropagator.Phi(s, 2, j);
+                        hRow[j] = hPosition[i, 0] * AugmentedState.Phi(s, n, 0, j)
+                                + hPosition[i, 1] * AugmentedState.Phi(s, n, 1, j)
+                                + hPosition[i, 2] * AugmentedState.Phi(s, n, 2, j);
                     }
                     normal.Add(hRow, residual, weights[i]);
                     normalizedResiduals[index] = residual / sigmas[i];
