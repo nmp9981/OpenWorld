@@ -170,12 +170,17 @@ public sealed class VerificationReport
         return "\"" + s.Replace("\"", "\"\"") + "\"";
     }
 
-    /// <summary>커밋 해시와 미커밋 변경 여부. git 을 못 부르면 "미확인".</summary>
+    /// <summary>
+    /// 커밋 해시와 미커밋 변경 여부. git 을 못 부르면 "미확인".
+    /// docs/results 는 이 기록기가 쓰는 출력 폴더라 변경 판정에서 뺀다.
+    /// 빼지 않으면 한 번 실행 안에서도 앞 모듈의 결과 파일 때문에 뒤 모듈이 「미커밋」으로 찍힌다(계획서 Q-74).
+    /// </summary>
     static string GitDescribe()
     {
         string hash = RunGit("rev-parse --short=7 HEAD");
         if (string.IsNullOrEmpty(hash)) return "미확인 (git 실행 실패)";
-        string status = RunGit("status --porcelain");
+        // ":/" 는 저장소 전체, ":(exclude)docs/results" 는 작업 폴더(프로젝트 폴더) 기준 상대 경로다.
+        string status = RunGit("status --porcelain -- \":/\" \":(exclude)docs/results\"");
         bool dirty = !string.IsNullOrEmpty(status);
         return hash.Trim() + (dirty ? " + 미커밋 변경 있음" : "");
     }
