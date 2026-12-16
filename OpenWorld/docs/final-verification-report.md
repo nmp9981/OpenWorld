@@ -3,9 +3,10 @@
 | 항목 | 내용 |
 |---|---|
 | 작성일 | 2026-12-17 |
-| 상태 | 초판. 요구사항 문구·상태 정리(계획서 Q-70~74) 결정 대기 |
+| 상태 | 1판(12-17). 계획서 Q-70~74 결정 반영 |
 | 대상 | M0 기반 재검증 ~ M6 항력 모델 오차와 필터의 대응 (7개 모듈) |
-| 대상 커밋 | b24fc42 (github.com/nmp9981/OpenWorld, master) |
+| 대상 커밋 | c4098cd (github.com/nmp9981/OpenWorld, master) |
+| 근거 결과 | 최종 회귀 실행 7벌(12-17 02:34~02:36). 커밋 c4098cd 의 깨끗한 체크아웃에서 M0~M6을 한 번에 실행, 시험 75개 Passed, 판정 줄 311개 PASS |
 | 역할 | 수식 유도·기준값 확인: 사용자 / 코드 작성: Claude |
 | 상위 문서 | [verification-plan.md](verification-plan.md) (계획), [traceability.md](traceability.md) (요구사항 추적표) |
 
@@ -13,7 +14,7 @@
 
 ## 1. 결론
 
-시뮬레이터는 계획서의 요구사항 12개를 모두 충족한다. 새로 제안한 요구사항 3개(REQ-50·60·61)도 기존 시험 결과로 충족한다. 자동 시험 75개, 판정 줄 311개가 모두 PASS다. 단, 기존 요구사항 가운데 4개(REQ-01·12·40·41)는 아직 「제안」 상태다. 이 4개와 새 요구사항 3개는 사용자 결정이 필요하다(2장).
+시뮬레이터는 계획서의 요구사항 15개를 모두 충족한다. 커밋 c4098cd 의 깨끗한 체크아웃에서 자동 시험 75개를 한 번에 실행했고, 판정 줄 311개가 모두 PASS다. 결과 표와 시계열은 각 모듈의 직전 결과와 바이트 단위로 같다.
 
 모듈별로 확인한 내용은 다음과 같다.
 
@@ -35,19 +36,17 @@
 
 ---
 
-## 2. 결정이 필요한 사항
+## 2. 정리 단계의 결정 (12-17)
 
-계획서 7장 「정리 (12-17)」에 질문 5개를 올렸다. 모두 문서와 시험 근거를 정리하는 결정이고, 계산 결과는 바꾸지 않는다.
+계획서 7장 「정리 (12-17)」의 질문 5개를 사용자가 제안대로 결정했다. 계산 결과는 바뀌지 않았고, 요구사항 문구와 근거 파일만 정리됐다.
 
-| 질문 | 내용 | 제안 |
+| 질문 | 결정 | 결과 |
 |---|---|---|
-| Q-70 | REQ-01 문구가 판정 기준과 다르다. UTC↔TT는 1×10⁻³ s, 측지↔ECEF는 각도·고도 절대값으로 판정했다 | 문구를 판정에 맞춰 고치고 확정 |
-| Q-71 | REQ-12·40·41이 「제안」 상태다. REQ-41의 「3σ 범위」는 12-13부터 카이제곱 정확 분위수로 판정했다 | 확정, 문구 정리 |
-| Q-72 | M5·M6의 핵심 결과(EKF = 배치, 모델 오차 검출)를 추적할 요구사항이 없다 | REQ-50·60·61 추가 |
-| Q-73 | 2장 「테스트 실행 방식」이 「제안」 상태다 | 확정 |
-| Q-74 | 결과 파일 7벌의 커밋 칸이 모두 「+ 미커밋 변경 있음」이다 | 기록기 수정 후 깨끗한 체크아웃에서 M0~M6 한 번에 재실행 |
-
-Q-74를 하면 「커밋 하나 = 결과 한 벌」로 근거가 정리된다. 지금 근거도 판정에는 문제가 없다. 각 채점 보고서가 미커밋 변경의 내용을 적어 두었고, 판정 계산과 무관함을 확인했다.
+| Q-70 | REQ-01 문구를 판정 기준에 맞춤(UTC↔TT 1×10⁻³ s, 측지↔ECEF 각도·고도 절대값) | 확정 |
+| Q-71 | REQ-12·40·41 확정. REQ-40에 평균 NEES, REQ-41에 순차 필터 NIS와 카이제곱 정확 분위수를 명시 | 확정 |
+| Q-72 | REQ-50(EKF = 배치), REQ-60(모델 오차 검출), REQ-61(모델 오차를 다룬 필터의 일관성) 추가 | 확정. 기존 시험 결과로 충족 |
+| Q-73 | 테스트 실행 방식(Unity EditMode, 결과 자동 출력) 확정 | 확정 |
+| Q-74 | 결과 기록기가 `docs/results` 변경을 미커밋 판정에서 빼도록 고치고, 깨끗한 체크아웃에서 M0~M6 재실행 | 커밋 칸 `c4098cd`(미커밋 변경 없음)로 결과 7벌 생성. 직전 결과와 바이트 단위로 같음 |
 
 ---
 
@@ -115,20 +114,20 @@ Q-74를 하면 「커밋 하나 = 결과 한 벌」로 근거가 정리된다. �
 | 요구사항 | 내용 | 상태 | 근거 시험 | 판정 |
 |---|---|---|---|---|
 | REQ-00 | 기반 함수 재검증 결과 | 확정 | M0-01~11 | 충족 |
-| REQ-01 | 변환 왕복 | 제안 (Q-70) | M0-07·10, M1-03, M3-02·10 | 충족 |
+| REQ-01 | 변환 왕복 | 확정 (Q-70) | M0-07·10, M1-03, M3-02·10 | 충족 |
 | REQ-10 | 1일 위치 오차 1 m | 확정 | M1-05 | 충족 (8.1 mm) |
 | REQ-11 | 보존량 1×10⁻¹⁰ | 확정 | M1-06·07 | 충족 |
-| REQ-12 | 적분기 차수 ±0.15 | 제안 (Q-71) | M1-09 | 충족 |
+| REQ-12 | 적분기 차수 ±0.15 | 확정 (Q-71) | M1-09 | 충족 |
 | REQ-20 | J2 영년율 | 확정 | M2-05 | 충족 |
 | REQ-21 | 태양동기 Ω̇ | 확정 | M2-08 | 충족 (여유 1.14배) |
 | REQ-22 | J2 보존량 | 확정 | M2-11·12 | 충족 |
 | REQ-30 | 지상국 위치 | 확정 | M3-01 | 충족 |
 | REQ-31 | 관측량 | 확정 | M3-07·09 | 충족 |
-| REQ-40 | 추정 오차와 공분산 일관 | 제안 (Q-71) | M4-06·08, M5-06·08, M6-08 | 충족 |
-| REQ-41 | 잔차·혁신 카이제곱 | 제안 (Q-71) | M4-07, M5-07·09, M6-08 | 충족 |
-| REQ-50 | EKF = 배치 | 새 제안 (Q-72) | M5-02·04, M6-07 | 충족 |
-| REQ-60 | 모델 오차 검출 | 새 제안 (Q-72) | M6-03 | 충족 |
-| REQ-61 | 모델 오차를 다룬 필터의 일관성 | 새 제안 (Q-72) | M6-05·08 | 충족 |
+| REQ-40 | 추정 오차와 공분산 일관 | 확정 (Q-71) | M4-06·08, M5-06·08, M6-08 | 충족 |
+| REQ-41 | 잔차·혁신 카이제곱 | 확정 (Q-71) | M4-07, M5-07·09, M6-08 | 충족 |
+| REQ-50 | EKF = 배치 | 확정 (Q-72) | M5-02·04, M6-07 | 충족 |
+| REQ-60 | 모델 오차 검출 | 확정 (Q-72) | M6-03 | 충족 |
+| REQ-61 | 모델 오차를 다룬 필터의 일관성 | 확정 (Q-72) | M6-05·08 | 충족 |
 
 ---
 
@@ -213,10 +212,10 @@ M0 1차 채점(12-16)에서 FAIL 10줄이 나왔고, 원인은 결함 4종이었
 Unity 편집기가 같은 프로젝트를 열고 있으면 배치 실행이 바로 끝난다. 편집기를 닫고 실행한다.
 
 ```powershell
-& "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe" -batchmode -projectPath D:\MakeGame\OpenWorld\OpenWorld -runTests -testPlatform EditMode -testFilter "M0FoundationTests;M1TwoBodyTests;M2J2Tests;M3ObservationTests;M4OrbitDeterminationTests;M5KalmanFilterTests;M6DragModelErrorTests" -testResults D:\MakeGame\OpenWorld\OpenWorld\Temp\all.xml -logFile D:\MakeGame\OpenWorld\OpenWorld\Temp\all.log
+& "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe" -batchmode -projectPath D:\MakeGame\OpenWorld\OpenWorld -runTests -testPlatform EditMode -testFilter "M0FoundationTests;M1TwoBodyTests;M2J2Tests;M3ObservationTests;M4OrbitDeterminationTests;M5KalmanFilterTests;M6DragModelErrorTests" -testResults $env:TEMP\orbit_all.xml -logFile $env:TEMP\orbit_all.log
 ```
 
-결과는 `docs/results/M<번호>_<실행 시각>.md`, `.csv`, `_series.csv`로 쌓인다. 같은 시드라서 같은 코드에서는 결과 표와 시계열이 바이트 단위로 같다(M4·M5 회귀에서 확인).
+결과는 `docs/results/M<번호>_<실행 시각>.md`, `.csv`, `_series.csv`로 쌓인다. `-testResults`·`-logFile` 은 저장소 밖 경로로 준다. 저장소 안에 두면 결과 기록기가 그 파일을 미커밋 변경으로 센다. 커밋 칸을 깨끗하게 남기려면 작업 폴더에 미커밋 변경이 없어야 한다(최종 회귀 실행은 `git worktree add`로 만든 별도 체크아웃에서 했다). 같은 시드라서 같은 코드에서는 결과 표와 시계열이 바이트 단위로 같다(M4·M5 회귀에서 확인).
 
 ### 8.2 기준값과 그림
 
@@ -236,13 +235,13 @@ python -X utf8 D:\MakeGame\OpenWorld\OpenWorld\docs\reference\plot_m6.py
 
 | 모듈 | 정답지 | 채점 보고서 | 최신 결과 |
 |---|---|---|---|
-| M0 | [m0-answer-key.md](m0-answer-key.md) | [m0-grading-report.md](m0-grading-report.md) | [M0_20261216-024732](results/M0_20261216-024732.md) |
-| M1 | [m1-answer-key.md](m1-answer-key.md) | [m1-grading-report.md](m1-grading-report.md) | [M1_20261216-024613](results/M1_20261216-024613.md) |
-| M2 | [m2-answer-key.md](m2-answer-key.md) | [m2-grading-report.md](m2-grading-report.md) | [M2_20261216-024619](results/M2_20261216-024619.md) |
-| M3 | [m3-answer-key.md](m3-answer-key.md) | [m3-grading-report.md](m3-grading-report.md) | [M3_20261216-024619](results/M3_20261216-024619.md) |
-| M4 | [m4-answer-key.md](m4-answer-key.md) | [m4-grading-report.md](m4-grading-report.md) | [M4_20261217-000531](results/M4_20261217-000531.md) |
-| M5 | [m5-answer-key.md](m5-answer-key.md) | [m5-grading-report.md](m5-grading-report.md) | [M5_20261217-000545](results/M5_20261217-000545.md) |
-| M6 | [m6-answer-key.md](m6-answer-key.md) | [m6-grading-report.md](m6-grading-report.md) | [M6_20261217-000644](results/M6_20261217-000644.md) |
+| M0 | [m0-answer-key.md](m0-answer-key.md) | [m0-grading-report.md](m0-grading-report.md) | [M0_20261217-023433](results/M0_20261217-023433.md) |
+| M1 | [m1-answer-key.md](m1-answer-key.md) | [m1-grading-report.md](m1-grading-report.md) | [M1_20261217-023433](results/M1_20261217-023433.md) |
+| M2 | [m2-answer-key.md](m2-answer-key.md) | [m2-grading-report.md](m2-grading-report.md) | [M2_20261217-023439](results/M2_20261217-023439.md) |
+| M3 | [m3-answer-key.md](m3-answer-key.md) | [m3-grading-report.md](m3-grading-report.md) | [M3_20261217-023439](results/M3_20261217-023439.md) |
+| M4 | [m4-answer-key.md](m4-answer-key.md) | [m4-grading-report.md](m4-grading-report.md) | [M4_20261217-023452](results/M4_20261217-023452.md) |
+| M5 | [m5-answer-key.md](m5-answer-key.md) | [m5-grading-report.md](m5-grading-report.md) | [M5_20261217-023506](results/M5_20261217-023506.md) |
+| M6 | [m6-answer-key.md](m6-answer-key.md) | [m6-grading-report.md](m6-grading-report.md) | [M6_20261217-023604](results/M6_20261217-023604.md) |
 
 ## 부록 B. 용어
 
