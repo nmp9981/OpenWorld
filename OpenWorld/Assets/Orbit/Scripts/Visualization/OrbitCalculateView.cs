@@ -7,7 +7,7 @@ using UnityEngine;
 ///  - 계산: OrbitPredictionModel (궤도 전파·통과 예측), EkfTrackingDemo (EKF 추적 시연)
 ///  - 표시: 3D 지구(자전)·예측 궤도선·위성·지상국과 시선, IMGUI 패널(입력·현재 상태·통과 표·EKF 그래프)
 /// 좌표: 관성계 (x, y, z), z = 북극 → Unity (x, z, y), Unity y 가 위. 1 단위 = KmPerUnit km.
-/// 조작: 오른쪽 버튼 끌기 = 시점 회전, 휠 = 확대·축소.
+/// 조작: 오른쪽 버튼 끌기 = 시점 회전, 휠 = 확대·축소, F12 = 스크린샷, F11 = GIF 용 연속 프레임.
 /// </summary>
 public class OrbitCalculateView : MonoBehaviour
 {
@@ -48,8 +48,22 @@ public class OrbitCalculateView : MonoBehaviour
     [Tooltip("끄면 현재 시각부터 한 주기만 궤도선을 그린다. 켜면 예측 기간 전체 (J2 로 궤도면이 돌아 띠처럼 보임)")]
     public bool showFullPrediction = false;
 
+    [Header("화면 저장 (README 용)")]
+    [Tooltip("F12 스크린샷 배율. Game 창 해상도 × 이 값. 저장 위치: 프로젝트/docs/images/orbit-viz")]
+    public int captureSuperSize = 1;
+    [Tooltip("F11 녹화 프레임 수")]
+    public int recordFrameCount = 60;
+    [Tooltip("F11 녹화 프레임 간격 [실제 초]")]
+    public float recordIntervalSec = 0.15f;
+
     OrbitPredictionModel prediction;
     EkfTrackingDemo ekf;
+
+    // 화면 저장 상태
+    int recordFramesLeft = 0;
+    int recordFrameIndex = 0;
+    float recordNextTime = 0.0f;
+    string recordFolder = "";
     string errorMessage = "";
 
     double simTime;
@@ -63,11 +77,12 @@ public class OrbitCalculateView : MonoBehaviour
     LineRenderer orbitLine;
     LineRenderer sightLine;
 
-    // 카메라
+    // 카메라. 실행 중 Inspector 에서도 바꿀 수 있게 직렬화한다 (화면 저장 때 시점을 숫자로 맞추기 위함)
     Camera viewCamera;
-    float cameraYaw = 30.0f;
-    float cameraPitch = 20.0f;
-    float cameraDistance = 30.0f;
+    [Header("시점 (실행 중 마우스로도 바뀜)")]
+    [SerializeField] float cameraYaw = 30.0f;
+    [SerializeField] float cameraPitch = 20.0f;
+    [SerializeField] float cameraDistance = 30.0f;
 
     // 화면 입력 문자열
     string[] fieldTexts;
@@ -250,6 +265,7 @@ public class OrbitCalculateView : MonoBehaviour
     void Update()
     {
         UpdateCamera();
+        UpdateCapture();
         if (prediction == null) return;
 
         if (playing)
@@ -278,6 +294,45 @@ public class OrbitCalculateView : MonoBehaviour
         {
             sightLine.SetPosition(0, stationMarker.position);
             sightLine.SetPosition(1, satellite.position);
+        }
+    }
+
+    /// <summary>
+    /// README 용 화면 저장. F12 = 스크린샷 1장, F11 = GIF 용 연속 프레임(recordFrameCount 장).
+    /// 저장 위치는 프로젝트 폴더의 docs/images/orbit-viz. 파일은 프레임 끝에 비동기로 쓰인다.
+    /// </summary>
+    void UpdateCapture()
+    {
+        string baseFolder = System.IO.Path.Combine(Application.dataPath, "..", "docs", "images", "orbit-viz");
+        string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+
+        if (Input.GetKeyDown(KeyCode.F12))
+        {
+            System.IO.Directory.CreateDirectory(baseFolder);
+            string path = System.IO.Path.Combine(baseFolder, "shot_" + stamp + ".png");
+            ScreenCapture.CaptureScreenshot(path, captureSuperSize);
+            Debug.Log("[OrbitCalculateView] 스크린샷 저장: " + System.IO.Path.GetFullPath(path));
+        }
+
+        if (Input.GetKeyDown(KeyCode.F11) && recordFramesLeft == 0)
+        {
+            recordFolder = System.IO.Path.Combine(baseFolder, "frames_" + stamp);
+            System.IO.Directory.CreateDirectory(recordFolder);
+            recordFramesLeft = recordFrameCount;
+            recordFrameIndex = 0;
+            recordNextTime = Time.unscaledTime;
+            Debug.Log("[OrbitCalculateView] 프레임 녹화 시작: " + System.IO.Path.GetFullPath(recordFolder));
+        }
+
+        if (recordFramesLeft > 0 && Time.unscaledTime >= recordNextTime)
+        {
+            // GIF 크기를 줄이려고 녹화 프레임은 배율 1 로 저장한다
+            string path = System.IO.Path.Combine(recordFolder, "frame_" + recordFrameIndex.ToString("D3") + ".png");
+            ScreenCapture.CaptureScreenshot(path, 1);
+            recordFrameIndex++;
+            recordFramesLeft--;
+            recordNextTime += recordIntervalSec;
+            if (recordFramesLeft == 0) Debug.Log("[OrbitCalculateView] 프레임 녹화 끝: " + recordFrameIndex + "장");
         }
     }
 

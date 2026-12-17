@@ -40,6 +40,27 @@ NEES·NIS는 추정 오차와 필터가 스스로 계산한 불확도가 맞는�
 
 ![M6 NEES 비교](OpenWorld/docs/results/figures/M6_20261217-000644_fig2_nees.png)
 
+## 궤도 예측 시각화
+
+검증한 전파기·관측 모델·EKF를 그대로 써서, 궤도요소를 넣으면 24시간 궤도와 지상국 통과를 예측하는 Unity 장면을 만들었다. 장면은 `OpenWorld/Assets/Orbit/Scene/OrbitCalculate.unity`다.
+
+![궤도 예측 시각화 동작](OpenWorld/docs/images/orbit-viz/orbit-viz.gif)
+
+첫 통과(T+00:29~00:35, 최대 고도각 33.5°)부터 120배속으로 24분을 녹화했다. 위성(노란 점)이 지상국(빨간 점) 위를 지나는 동안 초록 시선이 보이고, 왼쪽 아래 EKF 그래프에 갱신이 쌓인다.
+
+| 화면 | 내용 |
+|---|---|
+| 3D 지구·궤도·위성 | 지구 자전, 현재부터 한 주기의 예측 궤도선, 위성 위치. 지상국에서 위성이 보이면 시선을 초록 선으로 표시 |
+| 입력 | 근지점·원지점 고도, 경사각, 승교점 적경, 근지점 인수, 진근점 이각, J2 사용 여부, 지상국 위치와 최소 고도각 |
+| 통과 예측 표 | AOS(보이기 시작)·TCA(최근접)·LOS(사라짐) 시각과 최대 고도각. 줄을 누르면 그 통과로 이동 |
+| EKF 추적 | 통과 중 합성 관측으로 필터를 돌려 실제 위치 오차와 필터의 3σ를 함께 그림 |
+
+![지상국 통과 중 화면](OpenWorld/docs/images/orbit-viz/pass.png)
+
+세 번째 통과의 최근접 시각(T+17:07:34) 화면이다. 고도각 41.6°, 통과 표에 「← 지금」이 표시된다.
+
+기본 입력(고도 400 km 원궤도, 경사각 51.6°, 지상국 36°N 127°E)에서 24시간 동안 통과 5회를 예측한다. EKF 위치 오차는 사전 1,010 m에서 마지막 갱신 4.5 m(3σ 14.7 m)로 줄고, 159회 갱신 중 오차가 3σ를 넘은 경우는 없다. 이 장면은 시연용이며, 검증 판정은 위 자동 시험으로 한다.
+
 ## 검증 방법
 
 모듈마다 같은 세 단계를 거쳤다.
@@ -77,6 +98,7 @@ NEES·NIS는 추정 오차와 필터가 스스로 계산한 불확도가 맞는�
 | `OpenWorld/Assets/Orbit/Scripts/Runtime/Observation` | 지상국 관측 모델 |
 | `OpenWorld/Assets/Orbit/Scripts/Runtime/Estimation` | 배치 궤도결정, 칼만 필터 |
 | `OpenWorld/Assets/Orbit/Scripts/Test/Editor/M0~M6` | 모듈별 자동 시험 |
+| `OpenWorld/Assets/Orbit/Scripts/Visualization` | 궤도 예측 시각화 (OrbitCalculate 장면) |
 
 ## 시험 실행
 
