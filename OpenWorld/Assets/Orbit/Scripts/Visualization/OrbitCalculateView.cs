@@ -1,0 +1,587 @@
+using System;
+using System.Globalization;
+using UnityEngine;
+
+/// <summary>
+/// OrbitCalculate 장면의 시각화. 빈 GameObject 에 붙이면 지구·궤도·위성·지상국을 스스로 만든다.
+///  - 계산: OrbitPredictionModel (궤도 전파·통과 예측), EkfTrackingDemo (EKF 추적 시연)
+///  - 표시: 3D 지구(자전)·예측 궤도선·위성·지상국과 시선, IMGUI 패널(입력·현재 상태·통과 표·EKF 그래프)
+/// 좌표: 관성계 (x, y, z), z = 북극 → Unity (x, z, y), Unity y 가 위. 1 단위 = KmPerUnit km.
+/// 조작: 오른쪽 버튼 끌기 = 시점 회전, 휠 = 확대·축소.
+/// </summary>
+public class OrbitCalculateView : MonoBehaviour
+{
+    const double KmPerUnit = 1000.0;
+    const double RadToDeg = 180.0 / ConstUtility.PI;
+
+    [Header("궤도 (화면에서도 바꿀 수 있음)")]
+    public double perigeeAltitudeKm = 400.0;
+    public double apogeeAltitudeKm = 400.0;
+    public double inclinationDeg = 51.6;
+    public double raanDeg = 0.0;
+    public double argPerigeeDeg = 0.0;
+    public double trueAnomalyDeg = 0.0;
+    public bool useJ2 = true;
+    public double predictionHours = 24.0;
+    public double outputIntervalSec = 10.0;
+
+    [Header("지상국")]
+    public double stationLatitudeDeg = 36.0;
+    public double stationLongitudeDeg = 127.0;
+    public double stationHeightKm = 0.0;
+    public double minElevationDeg = 10.0;
+
+    [Header("EKF 시연")]
+    public double sigmaRangeM = 10.0;
+    public double sigmaAngleDeg = 0.01;
+    public double priorPositionSigmaM = 1000.0;
+    public double priorVelocitySigmaMps = 1.0;
+    public int seed = 20261217;
+
+    [Header("표시")]
+    [Tooltip("지구 재질. 비우면 단색 구")]
+    public Material earthMaterial;
+    [Tooltip("지구 텍스처 정렬 보정 회전 [deg]. 직접 만든 지구 메시는 텍스처와 경도가 맞으므로 보통 0")]
+    public float earthTextureYawOffsetDeg = 0.0f;
+    [Tooltip("시뮬레이션 배속 (시뮬레이션 초 / 실제 초)")]
+    public float timeScale = 60.0f;
+    [Tooltip("끄면 현재 시각부터 한 주기만 궤도선을 그린다. 켜면 예측 기간 전체 (J2 로 궤도면이 돌아 띠처럼 보임)")]
+    public bool showFullPrediction = false;
+
+    OrbitPredictionModel prediction;
+    EkfTrackingDemo ekf;
+    string errorMessage = "";
+
+    double simTime;
+    bool playing = true;
+
+    // 장면 객체
+    Transform earthPivot;
+    Transform earthModel;
+    Transform stationMarker;
+    Transform satellite;
+    LineRenderer orbitLine;
+    LineRenderer sightLine;
+
+    // 카메라
+    Camera viewCamera;
+    float cameraYaw = 30.0f;
+    float cameraPitch = 20.0f;
+    float cameraDistance = 30.0f;
+
+    // 화면 입력 문자열
+    string[] fieldTexts;
+    static readonly string[] FieldLabels =
+    {
+        "근지점 고도 [km]", "원지점 고도 [km]", "경사각 [deg]", "승교점 적경 [deg]",
+        "근지점 인수 [deg]", "진근점이각 [deg]", "예측 기간 [h]",
+        "지상국 위도 [deg]", "지상국 경도 [deg]", "최소 고각 [deg]"
+    };
+
+    Texture2D ekfGraph;
+    double graphLogMin, graphLogMax;
+    Vector2 passScroll;
+
+    void Start()
+    {
+        viewCamera = Camera.main;
+        if (viewCamera != null)
+        {
+            viewCamera.nearClipPlane = 0.01f;
+            viewCamera.farClipPlane = 2000.0f;
+        }
+        CreateSceneObjects();
+        FieldsFromInspector();
+        Recalculate();
+    }
+
+    // ───────────────────────── 계산 ─────────────────────────
+
+    void Recalculate()
+    {
+        OrbitPredictionInput input = new OrbitPredictionInput();
+        input.PerigeeAltitude = perigeeAltitudeKm;
+        input.ApogeeAltitude = apogeeAltitudeKm;
+        input.InclinationDeg = inclinationDeg;
+        input.RaanDeg = raanDeg;
+        input.ArgPerigeeDeg = argPerigeeDeg;
+        input.TrueAnomalyDeg = trueAnomalyDeg;
+        input.UseJ2 = useJ2;
+        input.DurationHours = predictionHours;
+        input.OutputInterval = outputIntervalSec;
+        input.StationLatitudeDeg = stationLatitudeDeg;
+        input.StationLongitudeDeg = stationLongitudeDeg;
+        input.StationHeightKm = stationHeightKm;
+        input.MinElevationDeg = minElevationDeg;
+
+        EkfDemoSettings ekfSettings = new EkfDemoSettings();
+        ekfSettings.SigmaRangeM = sigmaRangeM;
+        ekfSettings.SigmaAngleDeg = sigmaAngleDeg;
+        ekfSettings.PriorPositionSigmaM = priorPositionSigmaM;
+        ekfSettings.PriorVelocitySigmaMps = priorVelocitySigmaMps;
+        ekfSettings.Seed = (ulong)seed;
+
+        try
+        {
+            prediction = new OrbitPredictionModel(input);
+            ekf = new EkfTrackingDemo(prediction, ekfSettings);
+            errorMessage = "";
+        }
+        catch (ArgumentException e)
+        {
+            errorMessage = e.Message;
+            return;
+        }
+
+        simTime = 0.0;
+        stationMarker.localPosition = ToUnity(prediction.Station.Position);
+        BuildEkfGraph();
+    }
+
+    // ───────────────────────── 장면 객체 ─────────────────────────
+
+    void CreateSceneObjects()
+    {
+        float earthDiameter = (float)(2.0 * EarthConstants.Radius / KmPerUnit);
+
+        earthPivot = new GameObject("Earth Pivot").transform;
+        earthPivot.SetParent(transform, false);
+
+        GameObject earth = new GameObject("Earth");
+        earth.AddComponent<MeshFilter>().sharedMesh = EarthMesh.Create(144, 72);
+        Renderer earthRenderer = earth.AddComponent<MeshRenderer>();
+        earthModel = earth.transform;
+        earthModel.SetParent(earthPivot, false);
+        earthModel.localScale = Vector3.one * earthDiameter;
+        if (earthMaterial != null) earthRenderer.sharedMaterial = earthMaterial;
+        else earthRenderer.sharedMaterial = MakeUnlitMaterial(new Color(0.2f, 0.35f, 0.7f));
+
+        stationMarker = MakeMarker("Ground Station", new Color(1.0f, 0.25f, 0.25f), 0.08f, earthPivot);   // 지름 80 km
+        satellite = MakeMarker("Satellite", new Color(1.0f, 0.9f, 0.2f), 0.18f, transform);
+
+        orbitLine = MakeLine("Predicted Orbit", new Color(0.3f, 0.9f, 1.0f, 0.6f), 0.02f, false);   // 이 객체 기준 좌표
+        sightLine = MakeLine("Line of Sight", new Color(0.3f, 1.0f, 0.3f), 0.03f, true);   // 자전하는 지상국과 위성의 월드 좌표
+        sightLine.positionCount = 2;
+    }
+
+    Transform MakeMarker(string objectName, Color color, float size, Transform parent)
+    {
+        GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        marker.name = objectName;
+        Destroy(marker.GetComponent<Collider>());
+        marker.transform.SetParent(parent, false);
+        marker.transform.localScale = Vector3.one * size;
+        marker.GetComponent<Renderer>().sharedMaterial = MakeUnlitMaterial(color);
+        return marker.transform;
+    }
+
+    LineRenderer MakeLine(string objectName, Color color, float width, bool worldSpace)
+    {
+        GameObject go = new GameObject(objectName);
+        go.transform.SetParent(transform, false);
+        LineRenderer line = go.AddComponent<LineRenderer>();
+        line.useWorldSpace = worldSpace;
+        line.widthMultiplier = width;
+        line.sharedMaterial = MakeUnlitMaterial(color);
+        line.startColor = color;
+        line.endColor = color;
+        return line;
+    }
+
+    static Material MakeUnlitMaterial(Color color)
+    {
+        // URP 프로젝트이므로 URP Unlit 을 먼저 찾고, 없으면 내장 셰이더로 대신한다
+        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (shader == null) shader = Shader.Find("Sprites/Default");
+        Material material = new Material(shader);
+        material.color = color;
+        if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
+        if (color.a < 1.0f && material.HasProperty("_Surface"))
+        {
+            // URP Unlit 반투명 설정
+            material.SetFloat("_Surface", 1.0f);
+            material.SetFloat("_Blend", 0.0f);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetInt("_ZWrite", 0);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        }
+        return material;
+    }
+
+    /// <summary>
+    /// 궤도선을 그린다. showFullPrediction 이 꺼져 있으면 현재 시각부터 한 주기(+1 표본)만 그린다.
+    /// 매 프레임 부른다.
+    /// </summary>
+    void UpdateOrbitLine()
+    {
+        int total = prediction.InertialStates.Count;
+        int start = 0;
+        int count = total;
+        if (!showFullPrediction)
+        {
+            double fraction;
+            prediction.Locate(simTime, out start, out fraction);
+            int periodSamples = (int)Math.Ceiling(prediction.Period / prediction.Input.OutputInterval) + 1;
+            count = Math.Min(periodSamples, total - start);
+        }
+        if (count < 2)
+        {
+            orbitLine.positionCount = 0;
+            return;
+        }
+        orbitLine.positionCount = count;
+        for (int k = 0; k < count; k++)
+        {
+            orbitLine.SetPosition(k, ToUnity(prediction.InertialStates[start + k].Position));
+        }
+    }
+
+    /// <summary>관성계·ECEF 벡터 [km] → Unity 좌표. z(북극) 를 Unity y(위) 로 보낸다</summary>
+    static Vector3 ToUnity(Vector3D r)
+    {
+        return new Vector3((float)(r.x / KmPerUnit), (float)(r.z / KmPerUnit), (float)(r.y / KmPerUnit));
+    }
+
+    // ───────────────────────── 매 프레임 ─────────────────────────
+
+    void Update()
+    {
+        UpdateCamera();
+        if (prediction == null) return;
+
+        if (playing)
+        {
+            simTime += Time.deltaTime * timeScale;
+            if (simTime >= prediction.EndTime)
+            {
+                simTime = prediction.EndTime;
+                playing = false;
+            }
+        }
+
+        // 지구 자전: θ = ωₑ t. Unity y 축 회전은 왼손 좌표라 부호를 바꾼다
+        double thetaDeg = EarthConstants.RotationRate * simTime * RadToDeg;
+        thetaDeg = thetaDeg % 360.0;
+        earthPivot.localRotation = Quaternion.Euler(0.0f, -(float)thetaDeg, 0.0f);
+        earthModel.localRotation = Quaternion.Euler(0.0f, earthTextureYawOffsetDeg, 0.0f);
+
+        satellite.localPosition = ToUnity(prediction.InertialPositionAt(simTime));
+        UpdateOrbitLine();
+
+        Observation now = CurrentObservation();
+        bool visible = now.Elevation * RadToDeg >= minElevationDeg;
+        sightLine.enabled = visible;
+        if (visible)
+        {
+            sightLine.SetPosition(0, stationMarker.position);
+            sightLine.SetPosition(1, satellite.position);
+        }
+    }
+
+    /// <summary>현재 시각 바로 앞 표본의 관측 (출력 간격 단위)</summary>
+    Observation CurrentObservation()
+    {
+        int index;
+        double fraction;
+        prediction.Locate(simTime, out index, out fraction);
+        return prediction.Observations[index];
+    }
+
+    void UpdateCamera()
+    {
+        if (viewCamera == null) return;
+        if (Input.GetMouseButton(1))
+        {
+            cameraYaw += Input.GetAxis("Mouse X") * 4.0f;
+            cameraPitch -= Input.GetAxis("Mouse Y") * 4.0f;
+            cameraPitch = Mathf.Clamp(cameraPitch, -89.0f, 89.0f);
+        }
+        float scroll = Input.mouseScrollDelta.y;
+        if (scroll != 0.0f) cameraDistance = Mathf.Clamp(cameraDistance * (1.0f - scroll * 0.1f), 8.0f, 200.0f);
+
+        Quaternion rotation = Quaternion.Euler(cameraPitch, cameraYaw, 0.0f);
+        viewCamera.transform.position = rotation * new Vector3(0.0f, 0.0f, -cameraDistance);
+        viewCamera.transform.rotation = rotation;
+    }
+
+    // ───────────────────────── 화면 패널 ─────────────────────────
+
+    void OnGUI()
+    {
+        DrawInputPanel(new Rect(10, 10, 290, 470));
+        if (prediction == null) return;
+        DrawStatusPanel(new Rect(Screen.width - 350, 10, 340, 260));
+        DrawPassPanel(new Rect(Screen.width - 350, 280, 340, 230));
+        DrawEkfPanel(new Rect(10, Screen.height - 250, 620, 240));
+    }
+
+    void FieldsFromInspector()
+    {
+        double[] values =
+        {
+            perigeeAltitudeKm, apogeeAltitudeKm, inclinationDeg, raanDeg,
+            argPerigeeDeg, trueAnomalyDeg, predictionHours,
+            stationLatitudeDeg, stationLongitudeDeg, minElevationDeg
+        };
+        fieldTexts = new string[values.Length];
+        for (int i = 0; i < values.Length; i++) fieldTexts[i] = values[i].ToString("0.###", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>입력 문자열을 숫자로 바꾼다. 하나라도 틀리면 아무것도 바꾸지 않고 false</summary>
+    bool FieldsToValues()
+    {
+        double[] values = new double[fieldTexts.Length];
+        for (int i = 0; i < fieldTexts.Length; i++)
+        {
+            if (!double.TryParse(fieldTexts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out values[i]))
+            {
+                errorMessage = FieldLabels[i] + " 값을 숫자로 읽을 수 없다";
+                return false;
+            }
+        }
+        perigeeAltitudeKm = values[0];
+        apogeeAltitudeKm = values[1];
+        inclinationDeg = values[2];
+        raanDeg = values[3];
+        argPerigeeDeg = values[4];
+        trueAnomalyDeg = values[5];
+        predictionHours = values[6];
+        stationLatitudeDeg = values[7];
+        stationLongitudeDeg = values[8];
+        minElevationDeg = values[9];
+        return true;
+    }
+
+    void DrawInputPanel(Rect area)
+    {
+        GUILayout.BeginArea(area, GUI.skin.box);
+        GUILayout.Label("궤도 입력 (t = 0 의 궤도요소)");
+        for (int i = 0; i < fieldTexts.Length; i++)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(FieldLabels[i], GUILayout.Width(140));
+            fieldTexts[i] = GUILayout.TextField(fieldTexts[i]);
+            GUILayout.EndHorizontal();
+        }
+        useJ2 = GUILayout.Toggle(useJ2, " J2 섭동 포함 (끄면 2체)");
+        if (GUILayout.Button("다시 계산"))
+        {
+            if (FieldsToValues()) Recalculate();
+        }
+
+        if (errorMessage.Length > 0)
+        {
+            GUILayout.Label("오류: " + errorMessage);
+        }
+        else if (prediction != null)
+        {
+            GUILayout.Label("장반경 " + prediction.SemiMajorAxis.ToString("F1") + " km, 이심률 " + prediction.Eccentricity.ToString("F5"));
+            GUILayout.Label("주기 " + (prediction.Period / 60.0).ToString("F2") + " 분, 표본 " + prediction.Times.Count + "개");
+            GUILayout.Label("전파: RK45(rtol 1e-12), " + (useJ2 ? "2체 + J2" : "2체"));
+        }
+        GUILayout.EndArea();
+    }
+
+    void DrawStatusPanel(Rect area)
+    {
+        int index;
+        double fraction;
+        prediction.Locate(simTime, out index, out fraction);
+        StateVector inertial = prediction.InertialStates[index];
+        StateVector ecef = prediction.EcefStateAt(index);
+        Geodetic geo = GeodeticConverter.EcefToWgs84(ecef.Position);
+        Observation o = prediction.Observations[index];
+        bool visible = o.Elevation * RadToDeg >= minElevationDeg;
+
+        GUILayout.BeginArea(area, GUI.skin.box);
+        GUILayout.Label("시각 T+" + FormatTime(simTime) + " / " + FormatTime(prediction.EndTime));
+        GUILayout.Label("고도 " + (inertial.Position.Magnitude() - EarthConstants.Radius).ToString("F1") + " km, 속력 "
+                        + inertial.Velocity.Magnitude().ToString("F3") + " km/s");
+        GUILayout.Label("위도 " + (geo.Latitude * RadToDeg).ToString("F2") + "°, 경도 " + (geo.Longitude * RadToDeg).ToString("F2") + "°");
+        GUILayout.Label("지상국에서: 고각 " + (o.Elevation * RadToDeg).ToString("F2") + "°, 방위각 "
+                        + (o.Azimuth * RadToDeg).ToString("F1") + "°");
+        GUILayout.Label("지상국까지 거리 " + o.Range.ToString("F0") + " km");
+        GUILayout.Label(visible ? "상태: 보임 (초록 선)" : "상태: 안 보임");
+
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button(playing ? "일시정지" : "재생"))
+        {
+            if (!playing && simTime >= prediction.EndTime) simTime = 0.0;
+            playing = !playing;
+        }
+        if (GUILayout.Button("1×")) timeScale = 1.0f;
+        if (GUILayout.Button("60×")) timeScale = 60.0f;
+        if (GUILayout.Button("600×")) timeScale = 600.0f;
+        if (GUILayout.Button("3600×")) timeScale = 3600.0f;
+        GUILayout.EndHorizontal();
+        GUILayout.Label("배속 " + timeScale.ToString("F0") + "×");
+        simTime = GUILayout.HorizontalSlider((float)simTime, 0.0f, (float)prediction.EndTime);
+        GUILayout.EndArea();
+    }
+
+    void DrawPassPanel(Rect area)
+    {
+        GUILayout.BeginArea(area, GUI.skin.box);
+        GUILayout.Label("지상국 통과 예측 (최소 고각 " + minElevationDeg.ToString("F0") + "°, " + prediction.Passes.Count + "회)");
+        GUILayout.Label("번호  AOS        TCA        LOS        최대 고각");
+        passScroll = GUILayout.BeginScrollView(passScroll);
+        for (int i = 0; i < prediction.Passes.Count; i++)
+        {
+            PredictedPass p = prediction.Passes[i];
+            string line = (i + 1).ToString().PadRight(5) + FormatTime(p.AosTime) + "  " + FormatTime(p.TcaTime) + "  "
+                          + FormatTime(p.LosTime) + "  " + p.MaxElevationDeg.ToString("F1") + "°";
+            if (simTime >= p.AosTime && simTime <= p.LosTime) line += "  ← 지금";
+            if (GUILayout.Button(line, GUI.skin.label))
+            {
+                simTime = p.AosTime;   // 누르면 그 통과의 AOS 로 이동
+            }
+        }
+        GUILayout.EndScrollView();
+        GUILayout.Label("줄을 누르면 그 통과의 AOS 로 이동");
+        GUILayout.EndArea();
+    }
+
+    // ───────────────────────── EKF 그래프 ─────────────────────────
+
+    const int GraphWidth = 540;
+    const int GraphHeight = 140;
+
+    /// <summary>위치 오차(주황)와 3σ(하늘색)를 로그 축 점 그래프로 텍스처에 그린다. 시각 축은 0 ~ 예측 끝</summary>
+    void BuildEkfGraph()
+    {
+        if (ekfGraph == null)
+        {
+            ekfGraph = new Texture2D(GraphWidth, GraphHeight, TextureFormat.RGBA32, false);
+            ekfGraph.filterMode = FilterMode.Point;
+        }
+        Color background = new Color(0.08f, 0.08f, 0.1f, 0.9f);
+        Color[] pixels = new Color[GraphWidth * GraphHeight];
+        for (int i = 0; i < pixels.Length; i++) pixels[i] = background;
+
+        // 축 범위: 모든 값의 최소 / 2 ~ 최대 × 2
+        double min = Math.Min(ekf.PriorPositionErrorM, ekf.PriorThreeSigmaM);
+        double max = Math.Max(ekf.PriorPositionErrorM, ekf.PriorThreeSigmaM);
+        for (int e = 0; e < ekf.Epochs.Count; e++)
+        {
+            min = Math.Min(min, Math.Min(ekf.Epochs[e].PositionErrorM, ekf.Epochs[e].ThreeSigmaM));
+            max = Math.Max(max, Math.Max(ekf.Epochs[e].PositionErrorM, ekf.Epochs[e].ThreeSigmaM));
+        }
+        min = Math.Max(min, 1e-3);
+        graphLogMin = Math.Floor(Math.Log10(min));
+        graphLogMax = Math.Ceiling(Math.Log10(max));
+        if (graphLogMax <= graphLogMin) graphLogMax = graphLogMin + 1.0;
+
+        // 10 배마다 가로 눈금선
+        Color grid = new Color(0.3f, 0.3f, 0.35f, 1.0f);
+        for (double decade = graphLogMin; decade <= graphLogMax; decade += 1.0)
+        {
+            int y = GraphY(Math.Pow(10.0, decade));
+            for (int x = 0; x < GraphWidth; x++) SetPixel(pixels, x, y, grid);
+        }
+
+        Color sigmaColor = new Color(0.4f, 0.8f, 1.0f);
+        Color errorColor = new Color(1.0f, 0.6f, 0.2f);
+        PlotDot(pixels, 0.0, ekf.PriorThreeSigmaM, sigmaColor);
+        PlotDot(pixels, 0.0, ekf.PriorPositionErrorM, errorColor);
+        for (int e = 0; e < ekf.Epochs.Count; e++)
+        {
+            PlotDot(pixels, ekf.Epochs[e].Time, ekf.Epochs[e].ThreeSigmaM, sigmaColor);
+            PlotDot(pixels, ekf.Epochs[e].Time, ekf.Epochs[e].PositionErrorM, errorColor);
+        }
+
+        ekfGraph.SetPixels(pixels);
+        ekfGraph.Apply();
+    }
+
+    int GraphX(double t)
+    {
+        int x = (int)(t / prediction.EndTime * (GraphWidth - 1));
+        return Mathf.Clamp(x, 0, GraphWidth - 1);
+    }
+
+    /// <summary>값 [m] → 텍스처 y (아래가 0)</summary>
+    int GraphY(double value)
+    {
+        double logValue = Math.Log10(Math.Max(value, 1e-6));
+        double ratio = (logValue - graphLogMin) / (graphLogMax - graphLogMin);
+        int y = (int)(ratio * (GraphHeight - 1));
+        return Mathf.Clamp(y, 0, GraphHeight - 1);
+    }
+
+    void PlotDot(Color[] pixels, double t, double value, Color color)
+    {
+        int cx = GraphX(t);
+        int cy = GraphY(value);
+        for (int dx = -1; dx <= 1; dx++)
+        {
+            for (int dy = -1; dy <= 1; dy++) SetPixel(pixels, cx + dx, cy + dy, color);
+        }
+    }
+
+    static void SetPixel(Color[] pixels, int x, int y, Color color)
+    {
+        if (x < 0 || x >= GraphWidth || y < 0 || y >= GraphHeight) return;
+        pixels[y * GraphWidth + x] = color;
+    }
+
+    void DrawEkfPanel(Rect area)
+    {
+        GUI.Box(area, GUIContent.none);
+        float x0 = area.x + 10;
+        float y = area.y + 5;
+        GUI.Label(new Rect(x0, y, area.width - 20, 20),
+                  "EKF 추적 시연: 합성 관측(ρ σ " + sigmaRangeM.ToString("F0") + " m, 각 σ " + sigmaAngleDeg.ToString("F3")
+                  + "°), 사전 위치 σ " + priorPositionSigmaM.ToString("F0") + " m");
+        y += 20;
+
+        if (!ekf.HasObservations)
+        {
+            GUI.Label(new Rect(x0, y, area.width - 20, 20), "예측 기간 안에 통과가 없어 관측이 없다");
+            return;
+        }
+
+        Rect graphRect = new Rect(x0, y, GraphWidth, GraphHeight);
+        GUI.DrawTexture(graphRect, ekfGraph);
+
+        // 아직 오지 않은 시각은 어둡게 가린다 (추적은 시각 순서로 진행되므로)
+        float cursor = graphRect.x + GraphX(simTime);
+        Color previous = GUI.color;
+        GUI.color = new Color(0.0f, 0.0f, 0.0f, 0.65f);
+        GUI.DrawTexture(new Rect(cursor, graphRect.y, graphRect.xMax - cursor, graphRect.height), Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        GUI.DrawTexture(new Rect(cursor, graphRect.y, 1, graphRect.height), Texture2D.whiteTexture);
+        GUI.color = previous;
+
+        GUI.Label(new Rect(graphRect.x + 2, graphRect.y, 120, 20), "1e" + graphLogMax.ToString("F0") + " m");
+        GUI.Label(new Rect(graphRect.x + 2, graphRect.yMax - 18, 120, 20), "1e" + graphLogMin.ToString("F0") + " m");
+        y += GraphHeight + 2;
+
+        string summary;
+        int last = ekf.LastEpochAtOrBefore(simTime);
+        if (last < 0)
+        {
+            summary = "갱신 전: 위치 오차 " + ekf.PriorPositionErrorM.ToString("F1") + " m, 3σ " + ekf.PriorThreeSigmaM.ToString("F1") + " m";
+        }
+        else
+        {
+            EkfEpoch e = ekf.Epochs[last];
+            summary = "갱신 " + (last + 1) + "/" + ekf.Epochs.Count + "회 (T+" + FormatTime(e.Time) + "): 위치 오차 "
+                      + e.PositionErrorM.ToString("F2") + " m, 3σ " + e.ThreeSigmaM.ToString("F2") + " m, NIS " + e.Nis.ToString("F2");
+        }
+        if (ekf.Diverged) summary += "  (필터 발산으로 중단)";
+        GUI.Label(new Rect(x0, y, area.width - 20, 20), summary);
+        GUI.Label(new Rect(x0, y + 18, area.width - 20, 20), "주황: 실제 위치 오차, 하늘색: 필터의 3σ (주황이 아래면 일관)");
+    }
+
+    static string FormatTime(double seconds)
+    {
+        int total = (int)Math.Floor(seconds);
+        int h = total / 3600;
+        int m = (total % 3600) / 60;
+        int s = total % 60;
+        return h.ToString("00") + ":" + m.ToString("00") + ":" + s.ToString("00");
+    }
+}
