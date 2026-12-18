@@ -25,6 +25,12 @@ public struct OrbitPredictionInput
     public double StationHeightKm;
     /// <summary>통과로 칠 최소 고각 [deg]</summary>
     public double MinElevationDeg;
+
+    /// <summary>true 면 궤도요소 대신 TLE 를 SGP4 로 전파한다 (M7). 시각 0 = TLE 기점</summary>
+    public bool UseTle;
+    public string TleName;
+    public string TleLine1;
+    public string TleLine2;
 }
 
 /// <summary>지상국 통과 한 번 (AOS: 보이기 시작, TCA: 최대 고각, LOS: 사라짐)</summary>
@@ -46,9 +52,12 @@ public struct PredictedPass
 }
 
 /// <summary>
-/// 궤도요소 → 상태벡터 → 전파 → 지상국 관측 → 통과 예측.
-/// 모두 검증을 마친 코드(M1 OrbitConverter·OrbitPropagator, M2 J2Force, M3 GroundStation·SimpleEarthRotation)를 조합한다.
-/// 시각 0 에서 관성계와 ECEF 의 축이 일치한다고 둔다 (SimpleEarthRotation 과 같은 가정, 실제 날짜·UT1 과 연결하지 않음).
+/// 궤도 → 전파 → 지상국 관측 → 통과 예측. 입력 방식이 두 가지다.
+///  ① 궤도요소: 검증을 마친 M1 OrbitConverter·OrbitPropagator, M2 J2Force, M3 GroundStation·SimpleEarthRotation 을 조합한다.
+///     시각 0 에서 관성계와 ECEF 의 축이 일치한다고 둔다 (실제 날짜·UT1 과 연결하지 않음).
+///  ② TLE (M7): Sgp4Propagator 로 TEME 궤적을 만들고, 지구 고정 좌표는 TemeConversion(GMST82, TEME → PEF)으로 만든다.
+///     시각 0 은 TLE 기점(UTC)이다. 같은 기점 상태에서 수치 전파(2체 + J2, RK45)를 함께 계산해 비교한다
+///     (docs/m7-grading-report.md 4.4절 관찰 O-1 과 같은 설정).
 /// Unity 에 의존하지 않는다.
 /// </summary>
 public sealed class OrbitPredictionModel
@@ -73,6 +82,21 @@ public sealed class OrbitPredictionModel
     public double Period { get; private set; }
     public double EndTime { get; private set; }
 
+    // ── TLE 모드 (Input.UseTle) ──
+    /// <summary>해석한 TLE. 궤도요소 모드에서는 null</summary>
+    public TwoLineElement Tle { get; private set; }
+    public Sgp4Propagator Sgp4 { get; private set; }
+    /// <summary>같은 기점 상태에서 시작한 수치 전파(2체 + J2, EGM 상수) 궤적 [TEME, km, km/s]. 궤도요소 모드에서는 비어 있다</summary>
+    public readonly List<StateVector> NumericalStates = new List<StateVector>();
+    /// <summary>SGP4 가 예측 기간 안에 오류로 멈췄으면 그 내용 (예: 추락). 없으면 빈 문자열</summary>
+    public string PropagationNote { get; private set; } = "";
+    /// <summary>기점의 GMST [rad]. EKF 시연의 관성계를 이 각만큼 돌려 시각 0 에 ECEF 와 축을 맞춘다</summary>
+    public double EpochGmst { get; private set; }
+
+    public bool IsTleMode { get { return Input.UseTle; } }
+    /// <summary>EKF 시연의 힘 모델에 J2 를 넣는가. TLE 모드에서는 비교 수치 전파와 같이 항상 넣는다</summary>
+    public bool UsesJ2 { get { return Input.UseTle || Input.UseJ2; } }
+
     public OrbitPredictionModel(OrbitPredictionInput input)
     {
         Validate(input);
@@ -80,21 +104,49 @@ public sealed class OrbitPredictionModel
         Station = new GroundStation(new Geodetic(input.StationLatitudeDeg * DegToRad,
                                                  input.StationLongitudeDeg * DegToRad,
                                                  input.StationHeightKm));
-        Propagate();
+        if (input.UseTle)
+        {
+            InitializeTle();
+            PropagateTle();
+        }
+        else
+        {
+            Propagate();
+        }
         ObserveAll();
         FindPasses();
     }
 
     static void Validate(OrbitPredictionInput input)
     {
-        if (input.PerigeeAltitude <= 0.0) throw new ArgumentException("근지점 고도는 0 km 보다 커야 한다");
-        if (input.ApogeeAltitude < input.PerigeeAltitude) throw new ArgumentException("원지점 고도는 근지점 고도 이상이어야 한다");
+        if (!input.UseTle)
+        {
+            if (input.PerigeeAltitude <= 0.0) throw new ArgumentException("근지점 고도는 0 km 보다 커야 한다");
+            if (input.ApogeeAltitude < input.PerigeeAltitude) throw new ArgumentException("원지점 고도는 근지점 고도 이상이어야 한다");
+        }
         if (input.DurationHours <= 0.0) throw new ArgumentException("예측 기간은 0 h 보다 커야 한다");
         if (input.OutputInterval <= 0.0) throw new ArgumentException("출력 간격은 0 s 보다 커야 한다");
     }
 
-    /// <summary>궤도요소 → t = 0 상태벡터 (관성계)</summary>
+    /// <summary>
+    /// t = 0 상태벡터. EKF 시연이 쓰는 관성계 기준이다 (시각 t 의 ECEF = R₃(ωₑ t) × 이 관성계).
+    /// 궤도요소 모드: 궤도요소에서 만든 상태.
+    /// TLE 모드: SGP4 기점 상태(TEME)를 기점 GMST 만큼 z 축으로 돌린 상태. 시각 0 에 축이 PEF 와 일치한다.
+    ///  이후 GMST82 증가율과 ωₑ 의 차이는 24시간에 6×10⁻⁷ rad(지표 4 m)로, 합성 관측 시연에는 영향이 없다.
+    /// </summary>
     public StateVector InitialState()
+    {
+        if (Input.UseTle)
+        {
+            StateVector teme = InertialStates[0];
+            return new StateVector(TemeConversion.TemeToPefPosition(teme.Position, EpochGmst),
+                                   TemeConversion.TemeToPefPosition(teme.Velocity, EpochGmst));   // 속도는 회전만 (관성 속도 유지)
+        }
+        return ElementsInitialState();
+    }
+
+    /// <summary>궤도요소 → t = 0 상태벡터 (관성계)</summary>
+    StateVector ElementsInitialState()
     {
         double rp = EarthConstants.Radius + Input.PerigeeAltitude;
         double ra = EarthConstants.Radius + Input.ApogeeAltitude;
@@ -115,10 +167,16 @@ public sealed class OrbitPredictionModel
         return OrbitConverter.ToState(EarthConstants.TwoBodyEarth, oe);
     }
 
-    /// <summary>출력 간격의 정수배로 끝 시각을 맞춘다 (EKF 시연이 관측 시각을 스텝 번호로 쓰기 때문)</summary>
-    public int StepCount
+    /// <summary>계획한 스텝 수. 출력 간격의 정수배로 끝 시각을 맞춘다 (EKF 시연이 관측 시각을 스텝 번호로 쓰기 때문)</summary>
+    int PlannedStepCount
     {
         get { return (int)Math.Floor(Input.DurationHours * 3600.0 / Input.OutputInterval); }
+    }
+
+    /// <summary>실제로 계산한 스텝 수 (표본 수 − 1). TLE 모드에서 SGP4 가 중간에 멈추면 계획보다 작다</summary>
+    public int StepCount
+    {
+        get { return Times.Count - 1; }
     }
 
     void Propagate()
@@ -135,9 +193,9 @@ public sealed class OrbitPredictionModel
         settings.AbsTol = 1e-15;
         settings.OutputInterval = Input.OutputInterval;
 
-        EndTime = StepCount * Input.OutputInterval;
+        EndTime = PlannedStepCount * Input.OutputInterval;
         List<PropagationSample> samples = new List<PropagationSample>();
-        new OrbitPropagator(force).Propagate(InitialState(), 0.0, EndTime, settings, samples);
+        new OrbitPropagator(force).Propagate(ElementsInitialState(), 0.0, EndTime, settings, samples);
 
         for (int k = 0; k < samples.Count; k++)
         {
@@ -146,18 +204,127 @@ public sealed class OrbitPredictionModel
         }
     }
 
+    // ───────────────────────── TLE 모드 ─────────────────────────
+
+    void InitializeTle()
+    {
+        if (string.IsNullOrEmpty(Input.TleLine1) || string.IsNullOrEmpty(Input.TleLine2))
+            throw new ArgumentException("TLE 1행과 2행을 모두 넣어야 한다");
+
+        Tle = TwoLineElement.Parse(Input.TleName, Input.TleLine1.TrimEnd(), Input.TleLine2.TrimEnd());
+        if (!Tle.Line1ChecksumOk) throw new ArgumentException("TLE 1행 체크섬이 맞지 않는다 (69번째 칸)");
+        if (!Tle.Line2ChecksumOk) throw new ArgumentException("TLE 2행 체크섬이 맞지 않는다 (69번째 칸)");
+
+        Sgp4 = new Sgp4Propagator(Tle);
+        if (Sgp4.InitError == Sgp4Error.DeepSpaceNotSupported)
+            throw new ArgumentException("주기 " + Sgp4.PeriodMinutes.ToString("F1") + " 분인 심우주 TLE 는 지원하지 않는다 (저궤도 225 분 미만만)");
+        if (Sgp4.InitError != Sgp4Error.None)
+            throw new ArgumentException("SGP4 초기화 오류: " + Sgp4.InitError);
+
+        SemiMajorAxis = Sgp4.SemiMajorAxisKm;      // Brouwer 평균 장반경 (WGS-72)
+        Eccentricity = Tle.Eccentricity;
+        Period = Sgp4.PeriodMinutes * 60.0;
+        EpochGmst = GmstAt(0.0);
+    }
+
+    /// <summary>
+    /// SGP4 로 출력 간격마다 TEME 상태를 만든다. 오류가 나면 그 앞 표본에서 멈춘다.
+    /// 그다음 기점 상태에서 수치 전파(2체 + J2, EGM 상수, RK45 상대 1e-12)를 같은 끝 시각까지 돌린다. TEME 를 관성계로 본다.
+    /// </summary>
+    void PropagateTle()
+    {
+        int planned = PlannedStepCount;
+        for (int k = 0; k <= planned; k++)
+        {
+            double t = k * Input.OutputInterval;
+            Sgp4State state = Sgp4.Propagate(t / 60.0);   // SGP4 시각 단위는 분
+            if (state.Error != Sgp4Error.None)
+            {
+                PropagationNote = "SGP4 가 T+" + (t / 3600.0).ToString("F2") + " h 에서 멈춤: " + state.Error;
+                break;
+            }
+            Times.Add(t);
+            InertialStates.Add(new StateVector(state.Position, state.Velocity));
+        }
+        if (Times.Count < 2) throw new ArgumentException("SGP4 가 기점 직후에 멈춰 궤적을 만들 수 없다. " + PropagationNote);
+        EndTime = Times[Times.Count - 1];
+
+        PropagatorSettings settings = new PropagatorSettings();
+        settings.Kind = IntegratorKind.RK45;
+        settings.Step = 10.0;
+        settings.RelTol = 1e-12;
+        settings.AbsTol = 1e-15;
+        settings.OutputInterval = Input.OutputInterval;
+
+        List<PropagationSample> samples = new List<PropagationSample>();
+        J2Force force = new J2Force(EarthConstants.Mu, EarthConstants.Radius, EarthConstants.J2);
+        new OrbitPropagator(force).Propagate(InertialStates[0], 0.0, EndTime, settings, samples);
+        for (int k = 0; k < samples.Count && k < Times.Count; k++) NumericalStates.Add(samples[k].State);
+    }
+
+    /// <summary>시각 t [s] 의 GMST [rad]. 기점 JD 를 (그해 1월 0일, 연중 일수 + t) 두 부분으로 넘겨 자릿수를 지킨다</summary>
+    double GmstAt(double t)
+    {
+        return TemeConversion.Gmst82(Tle.EpochJulianDayBase, Tle.EpochDayOfYear + t / 86400.0);
+    }
+
+    /// <summary>
+    /// 시각 t 의 지구 자전각 [rad] (관성계 x 축에서 ECEF x 축까지).
+    /// 궤도요소 모드: ωₑ t. TLE 모드: GMST(기점 + t).
+    /// </summary>
+    public double EarthRotationAngle(double t)
+    {
+        if (Input.UseTle) return GmstAt(t);
+        return EarthConstants.RotationRate * t;
+    }
+
+    /// <summary>시각 t 의 UTC 표시 문자열 (TLE 모드만). 표시용이라 System.DateTime 을 쓴다 (ms 단위 반올림)</summary>
+    public string UtcLabel(double t, bool withDate)
+    {
+        DateTime epoch = new DateTime(Tle.EpochYear, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddDays(Tle.EpochDayOfYear - 1.0);
+        DateTime at = epoch.AddSeconds(t);
+        return at.ToString(withDate ? "yyyy-MM-dd HH:mm:ss" : "MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// 표본 index 에서 수치 − SGP4 위치 차이를 SGP4 상태 기준 RSW 로 나눈다 [km].
+    /// R = 반지름, S = 진행(W × R), W = 궤도면 수직(r × v 방향).
+    /// </summary>
+    public Vector3D NumericalMinusSgp4Rsw(int index)
+    {
+        Vector3D r = InertialStates[index].Position;
+        Vector3D v = InertialStates[index].Velocity;
+        Vector3D d = NumericalStates[index].Position - r;
+        Vector3D rHat = r.Normalized();
+        Vector3D wHat = Vector3D.Cross(r, v).Normalized();
+        Vector3D sHat = Vector3D.Cross(wHat, rHat);
+        return new Vector3D(Vector3D.Dot(d, rHat), Vector3D.Dot(d, sHat), Vector3D.Dot(d, wHat));
+    }
+
+    // ───────────────────────── 관측 ─────────────────────────
+
     void ObserveAll()
     {
         for (int k = 0; k < Times.Count; k++)
         {
-            StateVector ecef = SimpleEarthRotation.InertialToEcef(Times[k], InertialStates[k]);
+            StateVector ecef = EcefStateAt(k);
             Observations.Add(Station.Observe(ecef.Position, ecef.Velocity));
         }
     }
 
-    /// <summary>t 의 ECEF 상태</summary>
+    /// <summary>
+    /// 표본 index 의 ECEF 상태.
+    /// 궤도요소 모드: SimpleEarthRotation (θ = ωₑ t). TLE 모드: TEME → PEF (GMST82, 극운동·UT1 − UTC 무시, M7-07 검증).
+    /// </summary>
     public StateVector EcefStateAt(int index)
     {
+        if (Input.UseTle)
+        {
+            double gmst = GmstAt(Times[index]);
+            Vector3D r = InertialStates[index].Position;
+            Vector3D v = InertialStates[index].Velocity;
+            return new StateVector(TemeConversion.TemeToPefPosition(r, gmst), TemeConversion.TemeToPefVelocity(r, v, gmst));
+        }
         return SimpleEarthRotation.InertialToEcef(Times[index], InertialStates[index]);
     }
 

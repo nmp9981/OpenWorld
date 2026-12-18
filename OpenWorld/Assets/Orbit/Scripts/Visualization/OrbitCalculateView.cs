@@ -5,6 +5,8 @@ using UnityEngine;
 /// <summary>
 /// OrbitCalculate 장면의 시각화. 빈 GameObject 에 붙이면 지구·궤도·위성·지상국을 스스로 만든다.
 ///  - 계산: OrbitPredictionModel (궤도 전파·통과 예측), EkfTrackingDemo (EKF 추적 시연)
+///  - 입력 방식: 궤도요소(t = 0 의 요소) 또는 TLE(SGP4, 시각 0 = TLE 기점 UTC). TLE 모드에서는 같은 기점 상태의
+///    수치 전파(2체 + J2) 궤도를 분홍 선으로 함께 그리고 SGP4 와의 차이를 RSW 로 보여 준다 (M7 관찰 O-1)
 ///  - 표시: 3D 지구(자전)·예측 궤도선·위성·지상국과 시선, IMGUI 패널(입력·현재 상태·통과 표·EKF 그래프)
 /// 좌표: 관성계 (x, y, z), z = 북극 → Unity (x, z, y), Unity y 가 위. 1 단위 = KmPerUnit km.
 /// 조작: 오른쪽 버튼 끌기 = 시점 회전, 휠 = 확대·축소, F12 = 스크린샷, F11 = GIF 용 연속 프레임.
@@ -24,6 +26,15 @@ public class OrbitCalculateView : MonoBehaviour
     public bool useJ2 = true;
     public double predictionHours = 24.0;
     public double outputIntervalSec = 10.0;
+
+    [Header("TLE 입력 (M7). 기본값은 docs/reference/m7/iss_25544.tle")]
+    [Tooltip("켜면 궤도요소 대신 TLE 를 SGP4 로 전파한다")]
+    public bool useTle = false;
+    public string tleName = "ISS (ZARYA)";
+    public string tleLine1 = "1 25544U 98067A   26351.38521832  .00004852  00000+0  93226-4 0  9993";
+    public string tleLine2 = "2 25544  51.6313 113.3899 0006957 138.0477 222.1046 15.49907287600153";
+    [Tooltip("TLE 모드에서 수치 전파(2체 + J2) 비교 궤도선을 그린다")]
+    public bool showNumericalOrbit = true;
 
     [Header("지상국")]
     public double stationLatitudeDeg = 36.0;
@@ -75,6 +86,7 @@ public class OrbitCalculateView : MonoBehaviour
     Transform stationMarker;
     Transform satellite;
     LineRenderer orbitLine;
+    LineRenderer numericalLine;
     LineRenderer sightLine;
 
     // 카메라. 실행 중 Inspector 에서도 바꿀 수 있게 직렬화한다 (화면 저장 때 시점을 숫자로 맞추기 위함)
@@ -128,6 +140,10 @@ public class OrbitCalculateView : MonoBehaviour
         input.StationLongitudeDeg = stationLongitudeDeg;
         input.StationHeightKm = stationHeightKm;
         input.MinElevationDeg = minElevationDeg;
+        input.UseTle = useTle;
+        input.TleName = tleName;
+        input.TleLine1 = tleLine1;
+        input.TleLine2 = tleLine2;
 
         EkfDemoSettings ekfSettings = new EkfDemoSettings();
         ekfSettings.SigmaRangeM = sigmaRangeM;
@@ -145,6 +161,12 @@ public class OrbitCalculateView : MonoBehaviour
         catch (ArgumentException e)
         {
             errorMessage = e.Message;
+            return;
+        }
+        catch (FormatException e)
+        {
+            // TLE 칸에 숫자가 아닌 글자가 있을 때 (TwoLineElement.Parse)
+            errorMessage = "TLE 를 읽을 수 없다: " + e.Message;
             return;
         }
 
@@ -175,6 +197,7 @@ public class OrbitCalculateView : MonoBehaviour
         satellite = MakeMarker("Satellite", new Color(1.0f, 0.9f, 0.2f), 0.18f, transform);
 
         orbitLine = MakeLine("Predicted Orbit", new Color(0.3f, 0.9f, 1.0f, 0.6f), 0.02f, false);   // 이 객체 기준 좌표
+        numericalLine = MakeLine("Numerical Orbit (TLE mode)", new Color(1.0f, 0.4f, 0.8f, 0.6f), 0.015f, false);
         sightLine = MakeLine("Line of Sight", new Color(0.3f, 1.0f, 0.3f), 0.03f, true);   // 자전하는 지상국과 위성의 월드 좌표
         sightLine.positionCount = 2;
     }
@@ -232,7 +255,14 @@ public class OrbitCalculateView : MonoBehaviour
     /// </summary>
     void UpdateOrbitLine()
     {
-        int total = prediction.InertialStates.Count;
+        DrawTrajectory(orbitLine, prediction.InertialStates);
+        if (prediction.IsTleMode && showNumericalOrbit) DrawTrajectory(numericalLine, prediction.NumericalStates);
+        else numericalLine.positionCount = 0;
+    }
+
+    void DrawTrajectory(LineRenderer line, System.Collections.Generic.List<StateVector> states)
+    {
+        int total = states.Count;
         int start = 0;
         int count = total;
         if (!showFullPrediction)
@@ -244,13 +274,13 @@ public class OrbitCalculateView : MonoBehaviour
         }
         if (count < 2)
         {
-            orbitLine.positionCount = 0;
+            line.positionCount = 0;
             return;
         }
-        orbitLine.positionCount = count;
+        line.positionCount = count;
         for (int k = 0; k < count; k++)
         {
-            orbitLine.SetPosition(k, ToUnity(prediction.InertialStates[start + k].Position));
+            line.SetPosition(k, ToUnity(states[start + k].Position));
         }
     }
 
@@ -278,8 +308,8 @@ public class OrbitCalculateView : MonoBehaviour
             }
         }
 
-        // 지구 자전: θ = ωₑ t. Unity y 축 회전은 왼손 좌표라 부호를 바꾼다
-        double thetaDeg = EarthConstants.RotationRate * simTime * RadToDeg;
+        // 지구 자전: 궤도요소 모드 θ = ωₑ t, TLE 모드 θ = GMST(기점 + t). Unity y 축 회전은 왼손 좌표라 부호를 바꾼다
+        double thetaDeg = prediction.EarthRotationAngle(simTime) * RadToDeg;
         thetaDeg = thetaDeg % 360.0;
         earthPivot.localRotation = Quaternion.Euler(0.0f, -(float)thetaDeg, 0.0f);
         earthModel.localRotation = Quaternion.Euler(0.0f, earthTextureYawOffsetDeg, 0.0f);
@@ -366,10 +396,10 @@ public class OrbitCalculateView : MonoBehaviour
 
     void OnGUI()
     {
-        DrawInputPanel(new Rect(10, 10, 290, 470));
+        DrawInputPanel(useTle ? new Rect(10, 10, 560, 470) : new Rect(10, 10, 290, 470));
         if (prediction == null) return;
-        DrawStatusPanel(new Rect(Screen.width - 350, 10, 340, 260));
-        DrawPassPanel(new Rect(Screen.width - 350, 280, 340, 230));
+        DrawStatusPanel(new Rect(Screen.width - 390, 10, 380, 280));
+        DrawPassPanel(new Rect(Screen.width - 390, 300, 380, 230));
         DrawEkfPanel(new Rect(10, Screen.height - 250, 620, 240));
     }
 
@@ -413,15 +443,34 @@ public class OrbitCalculateView : MonoBehaviour
     void DrawInputPanel(Rect area)
     {
         GUILayout.BeginArea(area, GUI.skin.box);
-        GUILayout.Label("궤도 입력 (t = 0 의 궤도요소)");
-        for (int i = 0; i < fieldTexts.Length; i++)
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Toggle(!useTle, " 궤도요소", GUI.skin.button)) useTle = false;
+        if (GUILayout.Toggle(useTle, " TLE (SGP4)", GUI.skin.button)) useTle = true;
+        GUILayout.EndHorizontal();
+
+        // 궤도요소 칸은 0~5, 공통 칸(예측 기간·지상국·최소 고각)은 6~9
+        int firstField = 0;
+        if (useTle)
+        {
+            GUILayout.Label("TLE 입력 (시각 0 = TLE 기점 UTC)");
+            tleName = LabeledField("이름", tleName);
+            tleLine1 = LabeledField("1행", tleLine1);
+            tleLine2 = LabeledField("2행", tleLine2);
+            firstField = 6;
+        }
+        else
+        {
+            GUILayout.Label("궤도 입력 (t = 0 의 궤도요소)");
+        }
+        for (int i = firstField; i < fieldTexts.Length; i++)
         {
             GUILayout.BeginHorizontal();
             GUILayout.Label(FieldLabels[i], GUILayout.Width(140));
             fieldTexts[i] = GUILayout.TextField(fieldTexts[i]);
             GUILayout.EndHorizontal();
         }
-        useJ2 = GUILayout.Toggle(useJ2, " J2 섭동 포함 (끄면 2체)");
+        if (useTle) showNumericalOrbit = GUILayout.Toggle(showNumericalOrbit, " 수치 전파(2체 + J2) 비교 궤도선 (분홍)");
+        else useJ2 = GUILayout.Toggle(useJ2, " J2 섭동 포함 (끄면 2체)");
         if (GUILayout.Button("다시 계산"))
         {
             if (FieldsToValues()) Recalculate();
@@ -431,6 +480,21 @@ public class OrbitCalculateView : MonoBehaviour
         {
             GUILayout.Label("오류: " + errorMessage);
         }
+        else if (prediction != null && prediction.IsTleMode != useTle)
+        {
+            GUILayout.Label("입력 방식을 바꿨다. 「다시 계산」을 누르면 적용된다");
+        }
+        else if (prediction != null && prediction.IsTleMode)
+        {
+            TwoLineElement tle = prediction.Tle;
+            GUILayout.Label(tle.Name + " (번호 " + tle.SatelliteNumber + "), 기점 " + prediction.UtcLabel(0.0, true) + " UTC");
+            GUILayout.Label("평균 장반경 " + prediction.SemiMajorAxis.ToString("F1") + " km, 이심률 " + prediction.Eccentricity.ToString("F7")
+                            + ", 경사각 " + (tle.Inclination * RadToDeg).ToString("F4") + "°");
+            GUILayout.Label("주기 " + (prediction.Period / 60.0).ToString("F2") + " 분, 근지점 고도 " + prediction.Sgp4.PerigeeAltitudeKm.ToString("F1")
+                            + " km, B* " + tle.Bstar.ToString("E4") + ", 표본 " + prediction.Times.Count + "개");
+            GUILayout.Label("전파: SGP4 (WGS-72, TEME). 지구 회전: GMST82, 극운동·UT1 − UTC 무시");
+            if (prediction.PropagationNote.Length > 0) GUILayout.Label(prediction.PropagationNote);
+        }
         else if (prediction != null)
         {
             GUILayout.Label("장반경 " + prediction.SemiMajorAxis.ToString("F1") + " km, 이심률 " + prediction.Eccentricity.ToString("F5"));
@@ -438,6 +502,15 @@ public class OrbitCalculateView : MonoBehaviour
             GUILayout.Label("전파: RK45(rtol 1e-12), " + (useJ2 ? "2체 + J2" : "2체"));
         }
         GUILayout.EndArea();
+    }
+
+    static string LabeledField(string label, string text)
+    {
+        GUILayout.BeginHorizontal();
+        GUILayout.Label(label, GUILayout.Width(40));
+        string result = GUILayout.TextField(text == null ? "" : text);
+        GUILayout.EndHorizontal();
+        return result;
     }
 
     void DrawStatusPanel(Rect area)
@@ -452,7 +525,14 @@ public class OrbitCalculateView : MonoBehaviour
         bool visible = o.Elevation * RadToDeg >= minElevationDeg;
 
         GUILayout.BeginArea(area, GUI.skin.box);
-        GUILayout.Label("시각 T+" + FormatTime(simTime) + " / " + FormatTime(prediction.EndTime));
+        if (prediction.IsTleMode)
+        {
+            GUILayout.Label("UTC " + prediction.UtcLabel(simTime, true) + " (기점 +" + FormatTime(simTime) + ")");
+        }
+        else
+        {
+            GUILayout.Label("시각 T+" + FormatTime(simTime) + " / " + FormatTime(prediction.EndTime));
+        }
         GUILayout.Label("고도 " + (inertial.Position.Magnitude() - EarthConstants.Radius).ToString("F1") + " km, 속력 "
                         + inertial.Velocity.Magnitude().ToString("F3") + " km/s");
         GUILayout.Label("위도 " + (geo.Latitude * RadToDeg).ToString("F2") + "°, 경도 " + (geo.Longitude * RadToDeg).ToString("F2") + "°");
@@ -460,6 +540,12 @@ public class OrbitCalculateView : MonoBehaviour
                         + (o.Azimuth * RadToDeg).ToString("F1") + "°");
         GUILayout.Label("지상국까지 거리 " + o.Range.ToString("F0") + " km");
         GUILayout.Label(visible ? "상태: 보임 (초록 선)" : "상태: 안 보임");
+        if (prediction.IsTleMode && index < prediction.NumericalStates.Count)
+        {
+            Vector3D d = prediction.NumericalMinusSgp4Rsw(index);
+            GUILayout.Label("수치 − SGP4: R " + d.x.ToString("F3") + ", S " + d.y.ToString("F3") + ", W " + d.z.ToString("F3")
+                            + " km (|Δr| " + d.Magnitude().ToString("F3") + " km)");
+        }
 
         GUILayout.BeginHorizontal();
         if (GUILayout.Button(playing ? "일시정지" : "재생"))
@@ -481,13 +567,23 @@ public class OrbitCalculateView : MonoBehaviour
     {
         GUILayout.BeginArea(area, GUI.skin.box);
         GUILayout.Label("지상국 통과 예측 (최소 고각 " + minElevationDeg.ToString("F0") + "°, " + prediction.Passes.Count + "회)");
-        GUILayout.Label("번호  AOS        TCA        LOS        최대 고각");
+        if (prediction.IsTleMode) GUILayout.Label("번호  AOS (UTC)          TCA         LOS         최대 고각");
+        else GUILayout.Label("번호  AOS        TCA        LOS        최대 고각");
         passScroll = GUILayout.BeginScrollView(passScroll);
         for (int i = 0; i < prediction.Passes.Count; i++)
         {
             PredictedPass p = prediction.Passes[i];
-            string line = (i + 1).ToString().PadRight(5) + FormatTime(p.AosTime) + "  " + FormatTime(p.TcaTime) + "  "
-                          + FormatTime(p.LosTime) + "  " + p.MaxElevationDeg.ToString("F1") + "°";
+            string line;
+            if (prediction.IsTleMode)
+            {
+                line = (i + 1).ToString().PadRight(5) + prediction.UtcLabel(p.AosTime, false) + "  " + ClockLabel(p.TcaTime) + "  "
+                       + ClockLabel(p.LosTime) + "  " + p.MaxElevationDeg.ToString("F1") + "°";
+            }
+            else
+            {
+                line = (i + 1).ToString().PadRight(5) + FormatTime(p.AosTime) + "  " + FormatTime(p.TcaTime) + "  "
+                       + FormatTime(p.LosTime) + "  " + p.MaxElevationDeg.ToString("F1") + "°";
+            }
             if (simTime >= p.AosTime && simTime <= p.LosTime) line += "  ← 지금";
             if (GUILayout.Button(line, GUI.skin.label))
             {
@@ -539,8 +635,8 @@ public class OrbitCalculateView : MonoBehaviour
 
         Color sigmaColor = new Color(0.4f, 0.8f, 1.0f);
         Color errorColor = new Color(1.0f, 0.6f, 0.2f);
-        PlotDot(pixels, 0.0, ekf.PriorThreeSigmaM, sigmaColor);
-        PlotDot(pixels, 0.0, ekf.PriorPositionErrorM, errorColor);
+        PlotDot(pixels, ekf.PriorTime, ekf.PriorThreeSigmaM, sigmaColor);
+        PlotDot(pixels, ekf.PriorTime, ekf.PriorPositionErrorM, errorColor);
         for (int e = 0; e < ekf.Epochs.Count; e++)
         {
             PlotDot(pixels, ekf.Epochs[e].Time, ekf.Epochs[e].ThreeSigmaM, sigmaColor);
@@ -628,7 +724,16 @@ public class OrbitCalculateView : MonoBehaviour
         }
         if (ekf.Diverged) summary += "  (필터 발산으로 중단)";
         GUI.Label(new Rect(x0, y, area.width - 20, 20), summary);
-        GUI.Label(new Rect(x0, y + 18, area.width - 20, 20), "주황: 실제 위치 오차, 하늘색: 필터의 3σ (주황이 아래면 일관)");
+        string legend = "주황: 실제 위치 오차, 하늘색: 필터의 3σ (주황이 아래면 일관)";
+        if (prediction.IsTleMode) legend += ". 참값: SGP4 기점 상태의 2체 + J2 전파, 필터는 첫 관측부터";
+        GUI.Label(new Rect(x0, y + 18, area.width - 20, 40), legend);
+    }
+
+    /// <summary>TLE 모드 통과 표의 시각 (UTC HH:mm:ss)</summary>
+    string ClockLabel(double t)
+    {
+        string full = prediction.UtcLabel(t, false);   // MM-dd HH:mm:ss
+        return full.Substring(6);
     }
 
     static string FormatTime(double seconds)
