@@ -6,7 +6,9 @@ using UnityEngine.Assertions.Must;
 using UnityEngine.InputSystem.HID;
 using UnityEngine.VFX;
 using static IntegratorUtility;
+#if UNITY_EDITOR   // 편집기 전용 네임스페이스. 실행 파일 빌드에서는 빠진다
 using static UnityEditor.PlayerSettings;
+#endif
 
 public class orbutTest : MonoBehaviour
 {

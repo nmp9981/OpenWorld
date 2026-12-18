@@ -1,6 +1,8 @@
 ﻿using UnityEngine;
 using NUnit.Framework;
+#if UNITY_EDITOR   // MenuItem 은 편집기 전용. 실행 파일 빌드에서는 메뉴 등록만 빠진다
 using UnityEditor;
+#endif
 
 public class KeplerEquationTests : MonoBehaviour
 {
@@ -11,7 +13,9 @@ public class KeplerEquationTests : MonoBehaviour
     const double TOL = 1e-15;
     static int failCount;
 
+    #if UNITY_EDITOR
     [MenuItem("Orbital/Check Rotation Convention")]
+    #endif
     public static void Run()
     {
         failCount = 0;
@@ -115,7 +119,9 @@ public class KeplerEquationTests : MonoBehaviour
         else { Debug.LogError($"FAIL  {msg}   ({detail})"); failCount++; }
     }
 
+    #if UNITY_EDITOR
     [MenuItem("Orbital/Check Orbit Propagation")]
+    #endif
     public static void RunPropagation()
     {
         failCount = 0;
@@ -154,7 +160,9 @@ public class KeplerEquationTests : MonoBehaviour
         Debug.Log(failCount == 0 ? "<color=#4CAF50>ALL PASS</color>" : $"{failCount}개 실패");
     }
 
+    #if UNITY_EDITOR
     [MenuItem("Orbital/Check Against Vallado")]
+    #endif
     public static void RunVallado()
     {
         failCount = 0;
@@ -208,7 +216,9 @@ public class KeplerEquationTests : MonoBehaviour
         double y = MathUtility.WrapToPi(x);
         return y < 0.0 ? y + 2.0 * ConstUtility.PI : y;
     }
+    #if UNITY_EDITOR
     [MenuItem("Orbital/Measure Kepler Iterations")]
+    #endif
     public static void MeasureIterations()
     {
         // 1-e 를 로그 스케일로

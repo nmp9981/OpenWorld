@@ -65,7 +65,17 @@ NEES·NIS는 추정 오차와 필터가 스스로 계산한 불확도가 맞는�
 
 세 번째 통과의 최근접 시각(T+17:07:34) 화면이다. 고도각 41.6°, 통과 표에 「← 지금」이 표시된다.
 
-기본 입력(고도 400 km 원궤도, 경사각 51.6°, 지상국 36°N 127°E)에서 24시간 동안 통과 5회를 예측한다. EKF 위치 오차는 사전 1,010 m에서 마지막 갱신 4.5 m(3σ 14.7 m)로 줄고, 159회 갱신 중 오차가 3σ를 넘은 경우는 없다. 이 장면은 시연용이며, 검증 판정은 위 자동 시험으로 한다.
+기본 입력(고도 400 km 원궤도, 경사각 51.6°, 지상국 36°N 127°E)에서 24시간 동안 통과 5회를 예측한다. EKF 위치 오차는 사전 1,010 m에서 마지막 갱신 4.5 m(3σ 14.7 m)로 줄고, 159회 갱신 중 오차가 3σ를 넘은 경우는 없다. 이 장면은 시연용이며, 화면 계산부가 검증 결과를 그대로 보여 주는지는 시각화 시험 VZ-01~10으로 판정한다(최종 보고서 9장).
+
+### 실행 파일
+
+Unity 없이 실행되는 Windows 64비트 실행 파일(`OrbitViewer.exe`)을 만들 수 있다. 장면은 OrbitCalculate 하나만 들어간다. 압축 크기는 약 37 MB다.
+
+```powershell
+& "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe" -batchmode -quit -projectPath <저장소>\OpenWorld -executeMethod OrbitViewerBuild.BuildWindows -buildOutput D:\OrbitViewer
+```
+
+편집기에서는 메뉴 Orbit → Build Orbit Viewer (Windows)로 만든다. 빌드 스크립트는 `OpenWorld/Assets/Orbit/Scripts/Visualization/Editor/OrbitViewerBuild.cs`다. 실행 중 조작은 오른쪽 버튼 끌기(시점 회전), 휠(확대·축소), F12(화면 저장, 실행 파일 옆 `docs/images/orbit-viz`)다. 화면 배치는 1920×1080에 맞췄다.
 
 ### TLE 모드 (실제 위성)
 
