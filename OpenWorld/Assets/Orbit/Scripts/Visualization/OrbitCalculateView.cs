@@ -48,6 +48,8 @@ public class OrbitCalculateView : MonoBehaviour
     public double priorPositionSigmaM = 1000.0;
     public double priorVelocitySigmaMps = 1.0;
     public int seed = 20261217;
+    [Tooltip("켜면 첫 통과 관측으로 배치 궤도결정(M4)을 먼저 하고 그 해로 EKF 를 시작한다")]
+    public bool useBatchInitialization = false;
 
     [Header("표시")]
     [Tooltip("지구 재질. 비우면 단색 구")]
@@ -102,7 +104,8 @@ public class OrbitCalculateView : MonoBehaviour
     {
         "근지점 고도 [km]", "원지점 고도 [km]", "경사각 [deg]", "승교점 적경 [deg]",
         "근지점 인수 [deg]", "진근점이각 [deg]", "예측 기간 [h]",
-        "지상국 위도 [deg]", "지상국 경도 [deg]", "최소 고각 [deg]"
+        "지상국 위도 [deg]", "지상국 경도 [deg]", "최소 고각 [deg]",
+        "사전 위치 σ [m]", "사전 속도 σ [m/s]"
     };
 
     Texture2D ekfGraph;
@@ -151,6 +154,7 @@ public class OrbitCalculateView : MonoBehaviour
         ekfSettings.PriorPositionSigmaM = priorPositionSigmaM;
         ekfSettings.PriorVelocitySigmaMps = priorVelocitySigmaMps;
         ekfSettings.Seed = (ulong)seed;
+        ekfSettings.UseBatchInitialization = useBatchInitialization;
 
         try
         {
@@ -396,11 +400,11 @@ public class OrbitCalculateView : MonoBehaviour
 
     void OnGUI()
     {
-        DrawInputPanel(useTle ? new Rect(10, 10, 560, 470) : new Rect(10, 10, 290, 470));
+        DrawInputPanel(useTle ? new Rect(10, 10, 560, 540) : new Rect(10, 10, 290, 540));
         if (prediction == null) return;
         DrawStatusPanel(new Rect(Screen.width - 390, 10, 380, 280));
         DrawPassPanel(new Rect(Screen.width - 390, 300, 380, 230));
-        DrawEkfPanel(new Rect(10, Screen.height - 250, 620, 240));
+        DrawEkfPanel(new Rect(10, Screen.height - 290, 620, 280));
     }
 
     void FieldsFromInspector()
@@ -409,7 +413,8 @@ public class OrbitCalculateView : MonoBehaviour
         {
             perigeeAltitudeKm, apogeeAltitudeKm, inclinationDeg, raanDeg,
             argPerigeeDeg, trueAnomalyDeg, predictionHours,
-            stationLatitudeDeg, stationLongitudeDeg, minElevationDeg
+            stationLatitudeDeg, stationLongitudeDeg, minElevationDeg,
+            priorPositionSigmaM, priorVelocitySigmaMps
         };
         fieldTexts = new string[values.Length];
         for (int i = 0; i < values.Length; i++) fieldTexts[i] = values[i].ToString("0.###", CultureInfo.InvariantCulture);
@@ -437,6 +442,8 @@ public class OrbitCalculateView : MonoBehaviour
         stationLatitudeDeg = values[7];
         stationLongitudeDeg = values[8];
         minElevationDeg = values[9];
+        priorPositionSigmaM = values[10];
+        priorVelocitySigmaMps = values[11];
         return true;
     }
 
@@ -448,7 +455,7 @@ public class OrbitCalculateView : MonoBehaviour
         if (GUILayout.Toggle(useTle, " TLE (SGP4)", GUI.skin.button)) useTle = true;
         GUILayout.EndHorizontal();
 
-        // 궤도요소 칸은 0~5, 공통 칸(예측 기간·지상국·최소 고각)은 6~9
+        // 궤도요소 칸은 0~5, 공통 칸(예측 기간·지상국·최소 고각·EKF 사전 σ)은 6~11
         int firstField = 0;
         if (useTle)
         {
@@ -471,6 +478,7 @@ public class OrbitCalculateView : MonoBehaviour
         }
         if (useTle) showNumericalOrbit = GUILayout.Toggle(showNumericalOrbit, " 수치 전파(2체 + J2) 비교 궤도선 (분홍)");
         else useJ2 = GUILayout.Toggle(useJ2, " J2 섭동 포함 (끄면 2체)");
+        useBatchInitialization = GUILayout.Toggle(useBatchInitialization, " 첫 통과 배치 궤도결정으로 EKF 시작 (M4)");
         if (GUILayout.Button("다시 계산"))
         {
             if (FieldsToValues()) Recalculate();
@@ -615,6 +623,11 @@ public class OrbitCalculateView : MonoBehaviour
         // 축 범위: 모든 값의 최소 / 2 ~ 최대 × 2
         double min = Math.Min(ekf.PriorPositionErrorM, ekf.PriorThreeSigmaM);
         double max = Math.Max(ekf.PriorPositionErrorM, ekf.PriorThreeSigmaM);
+        if (ekf.BatchUsed)
+        {
+            min = Math.Min(min, Math.Min(ekf.BatchPositionErrorM, ekf.BatchThreeSigmaM));
+            max = Math.Max(max, Math.Max(ekf.BatchPositionErrorM, ekf.BatchThreeSigmaM));
+        }
         for (int e = 0; e < ekf.Epochs.Count; e++)
         {
             min = Math.Min(min, Math.Min(ekf.Epochs[e].PositionErrorM, ekf.Epochs[e].ThreeSigmaM));
@@ -637,6 +650,13 @@ public class OrbitCalculateView : MonoBehaviour
         Color errorColor = new Color(1.0f, 0.6f, 0.2f);
         PlotDot(pixels, ekf.PriorTime, ekf.PriorThreeSigmaM, sigmaColor);
         PlotDot(pixels, ekf.PriorTime, ekf.PriorPositionErrorM, errorColor);
+        if (ekf.BatchUsed)
+        {
+            // 배치 해는 첫 관측 시각의 상태다. 첫 통과가 끝난 시각(BatchEndTime)에 계산이 끝나므로 그 자리에 찍는다
+            Color batchColor = new Color(0.4f, 1.0f, 0.4f);
+            PlotDot(pixels, ekf.BatchEndTime, ekf.BatchThreeSigmaM, new Color(0.7f, 1.0f, 0.7f));
+            PlotDot(pixels, ekf.BatchEndTime, ekf.BatchPositionErrorM, batchColor);
+        }
         for (int e = 0; e < ekf.Epochs.Count; e++)
         {
             PlotDot(pixels, ekf.Epochs[e].Time, ekf.Epochs[e].ThreeSigmaM, sigmaColor);
@@ -724,9 +744,32 @@ public class OrbitCalculateView : MonoBehaviour
         }
         if (ekf.Diverged) summary += "  (필터 발산으로 중단)";
         GUI.Label(new Rect(x0, y, area.width - 20, 20), summary);
+        y += 18;
+
+        if (ekf.BatchAttempted)
+        {
+            string batchLine;
+            if (!ekf.BatchUsed)
+            {
+                batchLine = "배치 궤도결정 실패, 사전 상태로 EKF 시작: " + ekf.BatchNote;
+            }
+            else if (simTime < ekf.BatchEndTime)
+            {
+                batchLine = "배치 궤도결정: 첫 통과 관측을 모으는 중 (T+" + FormatTime(ekf.BatchEndTime) + " 에 계산)";
+            }
+            else
+            {
+                batchLine = "배치 궤도결정(첫 통과 " + ekf.BatchEpochCount + "시각): 반복 " + ekf.BatchIterations + "회, J "
+                            + ekf.BatchCost.ToString("F1") + " (기대 " + (ekf.BatchMeasurementCount - 6) + "), 위치 오차 "
+                            + ekf.BatchPositionErrorM.ToString("F1") + " m, 3σ " + ekf.BatchThreeSigmaM.ToString("F1") + " m";
+            }
+            GUI.Label(new Rect(x0, y, area.width - 20, 20), batchLine);
+            y += 18;
+        }
         string legend = "주황: 실제 위치 오차, 하늘색: 필터의 3σ (주황이 아래면 일관)";
+        if (ekf.BatchUsed) legend += ". 초록: 배치 해 오차, 연두: 배치 3σ";
         if (prediction.IsTleMode) legend += ". 참값: SGP4 기점 상태의 2체 + J2 전파, 필터는 첫 관측부터";
-        GUI.Label(new Rect(x0, y + 18, area.width - 20, 40), legend);
+        GUI.Label(new Rect(x0, y, area.width - 20, 40), legend);
     }
 
     /// <summary>TLE 모드 통과 표의 시각 (UTC HH:mm:ss)</summary>

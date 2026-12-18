@@ -12,6 +12,8 @@ public struct EkfDemoSettings
     /// <summary>사전 속도 오차 σ [m/s] (축마다)</summary>
     public double PriorVelocitySigmaMps;
     public ulong Seed;
+    /// <summary>true 면 첫 통과 관측으로 배치 궤도결정(M4)을 먼저 하고, 그 해와 공분산으로 EKF 를 시작한다</summary>
+    public bool UseBatchInitialization;
 }
 
 /// <summary>갱신 한 번의 결과</summary>
@@ -32,25 +34,48 @@ public struct EkfEpoch
 ///     TLE 모드의 초기 상태는 SGP4 기점 상태이고, 참값 궤적은 SGP4 가 아니라 이 수치 전파다(합성 관측 시연).
 ///  ② 관측: 고각이 최소 고각 이상인 시각마다 ρ, Az, El 에 정규 잡음을 더한다.
 ///  ③ 사전 상태: 참값 + σ ⊙ 정규 난수. 필터는 이 값과 대각 P₀ 에서 출발한다.
-///     궤도요소 모드는 시각 0 에서, TLE 모드는 첫 관측 시각에서 출발한다. TLE 기점과 첫 통과는 수 시간 떨어질 수 있는데
+///     궤도요소 모드는 시각 0 에서, TLE 모드와 배치 초기화는 첫 관측 시각에서 출발한다. TLE 기점과 첫 통과는 수 시간 떨어질 수 있는데
 ///     (ISS 예: 9.4 h), 그동안 P₀ 를 전파하면 위치 불확도가 수십 km 로 커져 첫 갱신의 선형화가 깨지고 필터가 거짓 수렴한다
 ///     (실제 오차 10 km, 3σ 14 m. M5 보고서의 「큰 초기 오차」 한계와 같은 현상).
+///  ③′ 배치 초기화(선택): 첫 통과 관측만으로 M4 배치 최소제곱(사전 정보 없음)을 풀어 첫 관측 시각의 상태와 공분산을 얻는다.
+///     사전 상태는 반복의 첫 추정값으로만 쓴다. EKF 는 그 해에서 출발해 둘째 통과부터 갱신한다(첫 통과 관측을 두 번 쓰지 않는다).
+///     실제 운용의 「초기 궤도결정 → 추적」 순서다. 배치가 수렴하지 않으면 사전 상태에서 EKF 를 시작한다.
 ///  ④ 갱신마다 위치 오차와 3σ 를 기록한다.
 /// 결과를 미리 한 번에 계산하고, 화면은 시각에 맞춰 꺼내 보여 주기만 한다.
 /// </summary>
 public sealed class EkfTrackingDemo
 {
     const double DegToRad = ConstUtility.PI / 180.0;
+    /// <summary>배치 궤도결정에 필요한 첫 통과 관측 시각 수의 최소값 (관측 3×3 = 9 개 ≥ 상태 6 개)</summary>
+    const int MinBatchEpochs = 3;
 
     public readonly List<EkfEpoch> Epochs = new List<EkfEpoch>();
     /// <summary>필터 시작 시점(사전 상태)의 위치 오차 [m]</summary>
     public double PriorPositionErrorM { get; private set; }
-    /// <summary>필터 시작 시각 [s]. 궤도요소 모드 0, TLE 모드 첫 관측 시각</summary>
+    /// <summary>필터 시작 시각 [s]. 궤도요소 모드 0, TLE 모드·배치 초기화는 첫 관측 시각</summary>
     public double PriorTime { get; private set; }
     public double PriorThreeSigmaM { get; private set; }
     public bool Diverged { get; private set; }
     /// <summary>관측이 하나도 없으면 false (통과가 없는 경우)</summary>
     public bool HasObservations { get; private set; }
+
+    // ── 배치 초기화 결과 ──
+    /// <summary>배치 초기화를 시도했는가</summary>
+    public bool BatchAttempted { get; private set; }
+    /// <summary>배치가 수렴해 EKF 초기값으로 쓰였는가</summary>
+    public bool BatchUsed { get; private set; }
+    /// <summary>배치를 쓰지 못한 이유 (BatchAttempted 이고 BatchUsed 가 아닐 때)</summary>
+    public string BatchNote { get; private set; } = "";
+    public int BatchEpochCount { get; private set; }
+    public int BatchIterations { get; private set; }
+    /// <summary>잔차 제곱합 J (정규화). 기대값은 관측 수 − 6</summary>
+    public double BatchCost { get; private set; }
+    public int BatchMeasurementCount { get; private set; }
+    /// <summary>배치 해의 첫 관측 시각 위치 오차 [m]와 3σ [m]</summary>
+    public double BatchPositionErrorM { get; private set; }
+    public double BatchThreeSigmaM { get; private set; }
+    /// <summary>배치에 쓴 마지막 관측 시각 [s] (첫 통과의 끝)</summary>
+    public double BatchEndTime { get; private set; }
 
     public EkfTrackingDemo(OrbitPredictionModel prediction, EkfDemoSettings settings)
     {
@@ -91,9 +116,9 @@ public sealed class EkfTrackingDemo
 
         HasObservations = epochSteps.Count > 0;
 
-        // 필터 시작 표본. TLE 모드는 첫 관측 표본에서 시작한다 (위 ③ 설명)
+        // 필터 시작 표본. TLE 모드와 배치 초기화는 첫 관측 표본에서 시작한다 (위 ③ 설명)
         int startStep = 0;
-        if (prediction.IsTleMode && HasObservations) startStep = epochSteps[0];
+        if ((prediction.IsTleMode || settings.UseBatchInitialization) && HasObservations) startStep = epochSteps[0];
         PriorTime = startStep * step;
 
         // 관측 모델은 시각 τ 에서 ECEF = R₃(ωₑ τ) × 관성계로 계산한다. 시작 시각 t₀ 를 τ = 0 으로 옮기려면
@@ -126,34 +151,107 @@ public sealed class EkfTrackingDemo
             measurements[3 * e + 2] = truthMeasurements[3 * e + 2] + sigmaAngle * rng.Next();
         }
 
-        // ④ EKF 실행
         int[] steps = epochSteps.ToArray();
         int[] filterSteps = new int[steps.Length];
         for (int e = 0; e < steps.Length; e++) filterSteps[e] = steps[e] - startStep;
+
+        // EKF 가 처리할 관측의 첫 번호와 출발 상태·공분산. 기본은 모든 관측, 사전 상태, P₀
+        int firstFilterEpoch = 0;
+        double[] filterState = priorState;
+        double[,] filterCovariance = p0;
+
+        // ③′ 배치 초기화
+        if (settings.UseBatchInitialization)
+        {
+            BatchAttempted = true;
+            int passEpochs = FirstPassEpochCount(steps);
+            BatchEpochCount = passEpochs;
+            if (passEpochs < MinBatchEpochs)
+            {
+                BatchNote = "첫 통과의 관측 시각이 " + passEpochs + "개라 배치를 풀 수 없다 (" + MinBatchEpochs + "개 이상 필요)";
+            }
+            else
+            {
+                int[] batchSteps = new int[passEpochs];
+                double[] batchMeasurements = new double[3 * passEpochs];
+                for (int e = 0; e < passEpochs; e++)
+                {
+                    batchSteps[e] = filterSteps[e];
+                    for (int i = 0; i < 3; i++) batchMeasurements[3 * e + i] = measurements[3 * e + i];
+                }
+                BatchMeasurementCount = batchMeasurements.Length;
+                BatchEndTime = steps[passEpochs - 1] * step;
+
+                BatchOrbitDetermination batch = new BatchOrbitDetermination(
+                    new VariationalPropagator(EarthConstants.Mu, EarthConstants.Radius, j2),
+                    model, step, batchSteps[passEpochs - 1], batchSteps, batchMeasurements, sigmaRange, sigmaAngle);
+                BatchResult result = batch.Run(priorState);
+                BatchIterations = result.Iterations;
+                BatchCost = result.Cost;
+
+                if (result.SingularNormal)
+                {
+                    BatchNote = "정규방정식이 특이해 배치를 풀 수 없다";
+                }
+                else if (!result.Converged)
+                {
+                    BatchNote = "배치가 " + result.Iterations + "회 안에 수렴하지 않았다";
+                }
+                else
+                {
+                    BatchUsed = true;
+                    BatchPositionErrorM = Distance(result.Estimate, x0) * 1e3;
+                    BatchThreeSigmaM = 3.0 * MathUtility.Sqrt(result.Covariance[0, 0] + result.Covariance[1, 1] + result.Covariance[2, 2]) * 1e3;
+                    filterState = result.Estimate;
+                    filterCovariance = result.Covariance;
+                    firstFilterEpoch = passEpochs;
+                }
+            }
+        }
+
+        // ④ EKF 실행 (배치를 썼으면 둘째 통과의 관측부터)
+        int filterEpochCount = steps.Length - firstFilterEpoch;
+        if (filterEpochCount == 0) return;
+        int[] ekfSteps = new int[filterEpochCount];
+        double[] ekfMeasurements = new double[3 * filterEpochCount];
+        for (int e = 0; e < filterEpochCount; e++)
+        {
+            ekfSteps[e] = filterSteps[firstFilterEpoch + e];
+            for (int i = 0; i < 3; i++) ekfMeasurements[3 * e + i] = measurements[3 * (firstFilterEpoch + e) + i];
+        }
+
         OrbitKalmanFilter filter = new OrbitKalmanFilter(
             new VariationalPropagator(EarthConstants.Mu, EarthConstants.Radius, j2),
-            model, step, stepCount - startStep, filterSteps, measurements, sigmaRange, sigmaAngle);
-        KalmanFilterResult result = filter.Run(priorState, p0);
-        Diverged = result.Diverged;
+            model, step, stepCount - startStep, ekfSteps, ekfMeasurements, sigmaRange, sigmaAngle);
+        KalmanFilterResult filterResult = filter.Run(filterState, filterCovariance);
+        Diverged = filterResult.Diverged;
 
-        for (int e = 0; e < result.UpdateCount; e++)
+        for (int e = 0; e < filterResult.UpdateCount; e++)
         {
-            double[] truthRotated = RotateState(truthStates[steps[e]], shiftAngle);
-            Vector3D truth = new Vector3D(truthRotated[0], truthRotated[1], truthRotated[2]);
-            double dx = result.PosteriorStates[e, 0] - truth.x;
-            double dy = result.PosteriorStates[e, 1] - truth.y;
-            double dz = result.PosteriorStates[e, 2] - truth.z;
-            double sx = result.PosteriorSigmas[e, 0];
-            double sy = result.PosteriorSigmas[e, 1];
-            double sz = result.PosteriorSigmas[e, 2];
+            int originalStep = steps[firstFilterEpoch + e];
+            double[] truthRotated = RotateState(truthStates[originalStep], shiftAngle);
+            double dx = filterResult.PosteriorStates[e, 0] - truthRotated[0];
+            double dy = filterResult.PosteriorStates[e, 1] - truthRotated[1];
+            double dz = filterResult.PosteriorStates[e, 2] - truthRotated[2];
+            double sx = filterResult.PosteriorSigmas[e, 0];
+            double sy = filterResult.PosteriorSigmas[e, 1];
+            double sz = filterResult.PosteriorSigmas[e, 2];
 
             EkfEpoch epoch = new EkfEpoch();
-            epoch.Time = steps[e] * step;
+            epoch.Time = originalStep * step;
             epoch.PositionErrorM = MathUtility.Sqrt(dx * dx + dy * dy + dz * dz) * 1e3;
             epoch.ThreeSigmaM = 3.0 * MathUtility.Sqrt(sx * sx + sy * sy + sz * sz) * 1e3;
-            epoch.Nis = result.Nis[e];
+            epoch.Nis = filterResult.Nis[e];
             Epochs.Add(epoch);
         }
+    }
+
+    /// <summary>첫 통과의 관측 시각 수. 관측 표본 번호가 1 씩 이어지는 동안을 한 통과로 본다</summary>
+    static int FirstPassEpochCount(int[] steps)
+    {
+        int count = 1;
+        while (count < steps.Length && steps[count] == steps[count - 1] + 1) count++;
+        return count;
     }
 
     /// <summary>상태 [r, v] 를 z 축으로 angle 만큼 돌린다 (좌표축 회전 R₃, SimpleEarthRotation 과 같은 방향). 속도도 회전만 한다</summary>
