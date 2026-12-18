@@ -405,13 +405,16 @@ public sealed class OrbitPredictionModel
 
     /// <summary>
     /// 고각이 MinElevation 을 넘는 구간을 통과로 묶는다.
-    /// AOS·LOS 는 이웃 표본 사이 선형 보간, TCA 는 표본 가운데 최대 고각 시각이다.
+    /// AOS·LOS 는 이웃 표본 사이 선형 보간이다.
+    /// TCA 와 최대 고각은 최대 고각 표본 앞뒤 구간에서 에르미트 보간 위치로 황금분할 탐색한다 (RefinePeak).
+    /// 표본 최대만 쓰면 높은 통과(78°)에서 최대 고각이 0.4° 낮게 나온다 (VZ-04 첫 실행).
     /// </summary>
     void FindPasses()
     {
         double minEl = Input.MinElevationDeg * DegToRad;
         bool inPass = false;
         PredictedPass pass = new PredictedPass();
+        int peakIndex = 0;
 
         for (int k = 0; k < Observations.Count; k++)
         {
@@ -440,6 +443,7 @@ public sealed class OrbitPredictionModel
                 pass.MaxElevationDeg = el * RadToDeg;
                 pass.TcaTime = Times[k];
                 pass.TcaRange = Observations[k].Range;
+                peakIndex = k;
             }
 
             if (!visible && inPass)
@@ -447,6 +451,7 @@ public sealed class OrbitPredictionModel
                 inPass = false;
                 pass.LosTime = CrossingTime(k - 1, k, minEl);
                 pass.LosAzimuthDeg = Observations[k - 1].Azimuth * RadToDeg;
+                RefinePeak(ref pass, peakIndex);
                 Passes.Add(pass);
             }
         }
@@ -457,8 +462,77 @@ public sealed class OrbitPredictionModel
             pass.LosTime = Times[last];
             pass.LosAzimuthDeg = Observations[last].Azimuth * RadToDeg;
             pass.EndedVisible = true;
+            RefinePeak(ref pass, peakIndex);
             Passes.Add(pass);
         }
+    }
+
+    /// <summary>
+    /// 최대 고각 표본 k 의 앞뒤 구간 [t(k−1), t(k+1)] 에서 고각이 가장 큰 시각을 황금분할로 찾는다.
+    /// 표본 사이 위치는 지구 고정 좌표의 위치·속도로 만든 3차 에르미트 보간이다 (EcefHermite).
+    /// 세 표본 포물선은 천정 근처(78°)에서 고각 곡선이 뾰족해 0.13° 가 남아 쓰지 않는다 (VZ-04 둘째 실행).
+    /// 표본이 구간 끝에 있으면 표본 값을 그대로 둔다. 거리(TcaRange)도 보간 위치로 다시 구한다.
+    /// </summary>
+    void RefinePeak(ref PredictedPass pass, int k)
+    {
+        if (k <= 0 || k >= Observations.Count - 1) return;
+        const double GoldenRatio = 0.6180339887498949;   // (√5 − 1) / 2
+        const double ToleranceSec = 1e-3;
+        double lo = Times[k - 1];
+        double hi = Times[k + 1];
+        double x1 = hi - GoldenRatio * (hi - lo);
+        double x2 = lo + GoldenRatio * (hi - lo);
+        double f1 = ElevationAt(x1, k);
+        double f2 = ElevationAt(x2, k);
+        while (hi - lo > ToleranceSec)
+        {
+            if (f1 < f2)
+            {
+                lo = x1;
+                x1 = x2;
+                f1 = f2;
+                x2 = lo + GoldenRatio * (hi - lo);
+                f2 = ElevationAt(x2, k);
+            }
+            else
+            {
+                hi = x2;
+                x2 = x1;
+                f2 = f1;
+                x1 = hi - GoldenRatio * (hi - lo);
+                f1 = ElevationAt(x1, k);
+            }
+        }
+        double tca = 0.5 * (lo + hi);
+        double peak = ElevationAt(tca, k);
+        if (peak * RadToDeg <= pass.MaxElevationDeg) return;   // 보간이 표본보다 낮으면 표본 값을 둔다
+        pass.TcaTime = tca;
+        pass.MaxElevationDeg = peak * RadToDeg;
+        pass.TcaRange = Station.Observe(EcefHermite(tca, k), new Vector3D(0, 0, 0)).Range;
+    }
+
+    /// <summary>시각 t (표본 k−1 ~ k+1 사이) 의 고각 [rad]</summary>
+    double ElevationAt(double t, int k)
+    {
+        return Station.Observe(EcefHermite(t, k), new Vector3D(0, 0, 0)).Elevation;
+    }
+
+    /// <summary>
+    /// 표본 k−1 ~ k+1 사이 시각 t 의 지구 고정 위치. 이웃 두 표본의 위치 p₀, p₁ 과 속도 v₀, v₁ 로 3차 에르미트 보간한다.
+    ///  τ = (t − t₀)/h,  p = (2τ³ − 3τ² + 1) p₀ + (τ³ − 2τ² + τ) h v₀ + (−2τ³ + 3τ²) p₁ + (τ³ − τ²) h v₁
+    /// 10 s 간격 저궤도에서 보간 오차는 mm 수준이다.
+    /// </summary>
+    Vector3D EcefHermite(double t, int k)
+    {
+        int i0 = t < Times[k] ? k - 1 : k;
+        StateVector a = EcefStateAt(i0);
+        StateVector b = EcefStateAt(i0 + 1);
+        double h = Times[i0 + 1] - Times[i0];
+        double tau = (t - Times[i0]) / h;
+        double tau2 = tau * tau;
+        double tau3 = tau2 * tau;
+        return (2.0 * tau3 - 3.0 * tau2 + 1.0) * a.Position + ((tau3 - 2.0 * tau2 + tau) * h) * a.Velocity
+             + (-2.0 * tau3 + 3.0 * tau2) * b.Position + ((tau3 - tau2) * h) * b.Velocity;
     }
 
     /// <summary>표본 i0, i1 사이에서 고각이 level 을 지나는 시각 (선형 보간)</summary>

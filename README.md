@@ -72,7 +72,7 @@ NEES·NIS는 추정 오차와 필터가 스스로 계산한 불확도가 맞는�
 
 ![TLE 모드 ISS 통과](OpenWorld/docs/images/orbit-viz/tle.png)
 
-기본값인 ISS TLE(기점 2026-12-17 09:14:42 UTC)의 네 번째 통과(최대 고각 77.6°) 중 화면이다. 24시간 동안 통과 4회를 예측하며, 시각은 M7 채점 보고서의 통과 예측(관찰 O-3)과 초 단위로 같다. 수치 전파와 SGP4의 차이는 24시간 뒤 3.4 km(진행 방향 −3.3 km)로 관찰 O-1과 같다. EKF 시연은 기점과 첫 통과가 9.4시간 떨어져 있어 첫 관측 시각에서 시작한다(기점에서 시작하면 사전 공분산이 수십 km로 커져 거짓 수렴한다). 극운동과 UT1 − UTC는 넣지 않았다.
+기본값인 ISS TLE(기점 2026-12-17 09:14:42 UTC)의 네 번째 통과(최대 고각 78.0°) 중 화면이다(그림은 표본 최대값을 쓰던 이전 판이라 77.6°로 표시된다). 24시간 동안 통과 4회를 예측하며, AOS·LOS는 M7 관찰 O-3과 0.1 s 이내, TCA와 최대 고각은 O-3과 같다(VZ-04). 수치 전파와 SGP4의 차이는 24시간 뒤 3.4 km(진행 방향 −3.3 km)로 관찰 O-1과 같다. EKF 시연은 기점과 첫 통과가 9.4시간 떨어져 있어 첫 관측 시각에서 시작한다(기점에서 시작하면 사전 공분산이 수십 km로 커져 거짓 수렴한다). 극운동과 UT1 − UTC는 넣지 않았다.
 
 ### 배치 궤도결정 초기화 (M4)
 
@@ -144,7 +144,7 @@ EKF 시연의 참값에도 항력이 들어가고, 필터 모델은 M6의 세 �
 Unity 6000.3.14f1이 필요하다. 같은 프로젝트를 연 편집기는 닫고 실행한다.
 
 ```powershell
-& "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe" -batchmode -projectPath <저장소>\OpenWorld -runTests -testPlatform EditMode -testFilter "M0FoundationTests;M1TwoBodyTests;M2J2Tests;M3ObservationTests;M4OrbitDeterminationTests;M5KalmanFilterTests;M6DragModelErrorTests;M7Sgp4Tests" -testResults $env:TEMP\orbit_all.xml -logFile $env:TEMP\orbit_all.log
+& "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe" -batchmode -projectPath <저장소>\OpenWorld -runTests -testPlatform EditMode -testFilter "M0FoundationTests;M1TwoBodyTests;M2J2Tests;M3ObservationTests;M4OrbitDeterminationTests;M5KalmanFilterTests;M6DragModelErrorTests;M7Sgp4Tests;VisualizationTests" -testResults $env:TEMP\orbit_all.xml -logFile $env:TEMP\orbit_all.log
 ```
 
 결과는 `OpenWorld/docs/results`에 쌓인다. 자세한 재현 방법은 최종 보고서 8장에 있다.
