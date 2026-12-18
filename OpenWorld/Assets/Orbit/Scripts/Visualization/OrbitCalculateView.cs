@@ -194,6 +194,64 @@ public class OrbitCalculateView : MonoBehaviour
         BuildEkfGraph();
     }
 
+    // ───────────────────────── 시연 녹화용 조작 (OrbitDemoRecorder) ─────────────────────────
+
+    /// <summary>현재 예측 결과. 계산 오류가 있으면 null</summary>
+    public OrbitPredictionModel Prediction
+    {
+        get { return prediction; }
+    }
+
+    /// <summary>현재 EKF 추적 결과</summary>
+    public EkfTrackingDemo Ekf
+    {
+        get { return ekf; }
+    }
+
+    /// <summary>화면 시각 [s]. 예측 기간 밖이면 끝으로 자른다</summary>
+    public double SimTime
+    {
+        get { return simTime; }
+        set
+        {
+            simTime = value;
+            if (simTime < 0.0) simTime = 0.0;
+            if (prediction != null && simTime > prediction.EndTime) simTime = prediction.EndTime;
+        }
+    }
+
+    public bool Playing
+    {
+        get { return playing; }
+        set { playing = value; }
+    }
+
+    /// <summary>공개 필드 값으로 입력 칸을 다시 채우고 다시 계산한다 (「다시 계산」 버튼과 같은 계산)</summary>
+    public void RecalculateFromFields()
+    {
+        FieldsFromInspector();
+        Recalculate();
+    }
+
+    /// <summary>카메라 방향·거리. 각도는 도, 거리는 Unity 단위(1 = 1000 km)</summary>
+    public void SetCamera(float yawDeg, float pitchDeg, float distance)
+    {
+        cameraYaw = yawDeg;
+        cameraPitch = pitchDeg;
+        cameraDistance = distance;
+    }
+
+    public float CameraYaw
+    {
+        get { return cameraYaw; }
+    }
+
+    /// <summary>위성 표시 위치 (Unity 월드 좌표)</summary>
+    public Vector3 SatelliteWorldPosition
+    {
+        get { return satellite.position; }
+    }
+
     // ───────────────────────── 장면 객체 ─────────────────────────
 
     void CreateSceneObjects()

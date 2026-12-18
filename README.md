@@ -50,6 +50,10 @@ NEES·NIS는 추정 오차와 필터가 스스로 계산한 불확도가 맞는�
 
 검증한 전파기·관측 모델·EKF를 그대로 써서, 궤도요소를 넣으면 24시간 궤도와 지상국 통과를 예측하는 Unity 장면을 만들었다. 장면은 `OpenWorld/Assets/Orbit/Scene/OrbitCalculate.unity`다.
 
+[![시연 영상 (67초)](OpenWorld/docs/images/orbit-viz/orbit-demo-thumb.jpg)](OpenWorld/docs/images/orbit-viz/orbit-demo.mp4)
+
+시연 영상(67초, 1280×720 MP4, 그림을 누르면 열린다)은 실행 파일이 정해진 순서대로 여섯 장면을 재생하며 녹화한 것이다. 장면은 궤도요소 예측, 지상국 통과, EKF 24시간 추적, 배치 궤도결정 초기화(M4), 대기 항력과 필터 모델 F0·F1·F2(M6), 실제 ISS TLE(M7) 순서다. 자막의 숫자는 녹화할 때 계산한 결과에서 읽어 쓴다.
+
 ![궤도 예측 시각화 동작](OpenWorld/docs/images/orbit-viz/orbit-viz.gif)
 
 첫 통과(T+00:29~00:35, 최대 고도각 33.5°)부터 120배속으로 24분을 녹화했다. 위성(노란 점)이 지상국(빨간 점) 위를 지나는 동안 초록 시선이 보이고, 왼쪽 아래 EKF 그래프에 갱신이 쌓인다.
@@ -76,6 +80,16 @@ Unity 없이 실행되는 Windows 64비트 실행 파일(`OrbitViewer.exe`)을 �
 ```
 
 편집기에서는 메뉴 Orbit → Build Orbit Viewer (Windows)로 만든다. 빌드 스크립트는 `OpenWorld/Assets/Orbit/Scripts/Visualization/Editor/OrbitViewerBuild.cs`다. 실행 중 조작은 오른쪽 버튼 끌기(시점 회전), 휠(확대·축소), F12(화면 저장, 실행 파일 옆 `docs/images/orbit-viz`)다. 화면 배치는 1920×1080에 맞췄다.
+
+시연 영상은 실행 인자 `-demoRecord <폴더>`로 다시 만든다. 프레임 간격을 1/30초로 고정해 저장하므로 컴퓨터 속도와 상관없이 같은 영상이 나온다. 녹화가 끝나면 프로그램이 스스로 닫힌다. 녹화 순서는 `OpenWorld/Assets/Orbit/Scripts/Visualization/OrbitDemoRecorder.cs`에 있다.
+
+```powershell
+D:\OrbitViewer\OrbitViewer.exe -popupwindow -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -demoRecord D:\OrbitDemoFrames
+```
+
+```powershell
+ffmpeg -framerate 30 -i D:\OrbitDemoFrames\frame_%05d.jpg -vf "scale=1280:720:in_range=full:out_range=tv,format=yuv420p" -c:v libx264 -crf 24 orbit-demo.mp4
+```
 
 ### TLE 모드 (실제 위성)
 
