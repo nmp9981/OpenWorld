@@ -25,6 +25,10 @@ public class OrbitCalculateView : MonoBehaviour
     public double trueAnomalyDeg = 0.0;
     public bool useJ2 = true;
     public double predictionHours = 24.0;
+    [Tooltip("궤도요소 모드에서 대기 항력(M6 지수 대기)을 넣는다. EKF 시연의 참값에도 들어간다")]
+    public bool useDrag = false;
+    [Tooltip("탄도계수 B = C_D A / m [m²/kg] (M6 기준 0.011)")]
+    public double ballisticCoefficient = 0.011;
     public double outputIntervalSec = 10.0;
 
     [Header("TLE 입력 (M7). 기본값은 docs/reference/m7/iss_25544.tle")]
@@ -50,6 +54,10 @@ public class OrbitCalculateView : MonoBehaviour
     public int seed = 20261217;
     [Tooltip("켜면 첫 통과 관측으로 배치 궤도결정(M4)을 먼저 하고 그 해로 EKF 를 시작한다")]
     public bool useBatchInitialization = false;
+    [Tooltip("참값에 항력이 있을 때 필터 모델 (F0 항력 모름, F1 공정 잡음, F2 B 추정)")]
+    public DragFilterModel dragFilterModel = DragFilterModel.EstimateBallistic;
+    [Tooltip("F2 의 B 사전 불확도 [%] (M6 기준 2)")]
+    public double ballisticPriorPercent = 2.0;
 
     [Header("표시")]
     [Tooltip("지구 재질. 비우면 단색 구")]
@@ -100,6 +108,9 @@ public class OrbitCalculateView : MonoBehaviour
 
     // 화면 입력 문자열
     string[] fieldTexts;
+    string ballisticText;
+    string ballisticPriorText;
+    static readonly string[] FilterModelLabels = { "F0 항력 모름", "F1 공정 잡음", "F2 B 추정" };
     static readonly string[] FieldLabels =
     {
         "근지점 고도 [km]", "원지점 고도 [km]", "경사각 [deg]", "승교점 적경 [deg]",
@@ -147,6 +158,8 @@ public class OrbitCalculateView : MonoBehaviour
         input.TleName = tleName;
         input.TleLine1 = tleLine1;
         input.TleLine2 = tleLine2;
+        input.UseDrag = useDrag;
+        input.BallisticCoefficient = ballisticCoefficient;
 
         EkfDemoSettings ekfSettings = new EkfDemoSettings();
         ekfSettings.SigmaRangeM = sigmaRangeM;
@@ -155,6 +168,8 @@ public class OrbitCalculateView : MonoBehaviour
         ekfSettings.PriorVelocitySigmaMps = priorVelocitySigmaMps;
         ekfSettings.Seed = (ulong)seed;
         ekfSettings.UseBatchInitialization = useBatchInitialization;
+        ekfSettings.FilterModel = dragFilterModel;
+        ekfSettings.BPriorFraction = ballisticPriorPercent / 100.0;
 
         try
         {
@@ -260,7 +275,7 @@ public class OrbitCalculateView : MonoBehaviour
     void UpdateOrbitLine()
     {
         DrawTrajectory(orbitLine, prediction.InertialStates);
-        if (prediction.IsTleMode && showNumericalOrbit) DrawTrajectory(numericalLine, prediction.NumericalStates);
+        if (prediction.HasComparison && showNumericalOrbit) DrawTrajectory(numericalLine, prediction.ComparisonStates);
         else numericalLine.positionCount = 0;
     }
 
@@ -400,7 +415,7 @@ public class OrbitCalculateView : MonoBehaviour
 
     void OnGUI()
     {
-        DrawInputPanel(useTle ? new Rect(10, 10, 560, 540) : new Rect(10, 10, 290, 540));
+        DrawInputPanel(useTle ? new Rect(10, 10, 560, 540) : new Rect(10, 10, 300, useDrag ? 730 : 660));
         if (prediction == null) return;
         DrawStatusPanel(new Rect(Screen.width - 390, 10, 380, 280));
         DrawPassPanel(new Rect(Screen.width - 390, 300, 380, 230));
@@ -418,6 +433,8 @@ public class OrbitCalculateView : MonoBehaviour
         };
         fieldTexts = new string[values.Length];
         for (int i = 0; i < values.Length; i++) fieldTexts[i] = values[i].ToString("0.###", CultureInfo.InvariantCulture);
+        ballisticText = ballisticCoefficient.ToString("0.#####", CultureInfo.InvariantCulture);
+        ballisticPriorText = ballisticPriorPercent.ToString("0.###", CultureInfo.InvariantCulture);
     }
 
     /// <summary>입력 문자열을 숫자로 바꾼다. 하나라도 틀리면 아무것도 바꾸지 않고 false</summary>
@@ -444,6 +461,20 @@ public class OrbitCalculateView : MonoBehaviour
         minElevationDeg = values[9];
         priorPositionSigmaM = values[10];
         priorVelocitySigmaMps = values[11];
+
+        double b, bPrior;
+        if (!double.TryParse(ballisticText, NumberStyles.Float, CultureInfo.InvariantCulture, out b))
+        {
+            errorMessage = "탄도계수 B 값을 숫자로 읽을 수 없다";
+            return false;
+        }
+        if (!double.TryParse(ballisticPriorText, NumberStyles.Float, CultureInfo.InvariantCulture, out bPrior))
+        {
+            errorMessage = "B 사전 불확도 값을 숫자로 읽을 수 없다";
+            return false;
+        }
+        ballisticCoefficient = b;
+        ballisticPriorPercent = bPrior;
         return true;
     }
 
@@ -477,7 +508,27 @@ public class OrbitCalculateView : MonoBehaviour
             GUILayout.EndHorizontal();
         }
         if (useTle) showNumericalOrbit = GUILayout.Toggle(showNumericalOrbit, " 수치 전파(2체 + J2) 비교 궤도선 (분홍)");
-        else useJ2 = GUILayout.Toggle(useJ2, " J2 섭동 포함 (끄면 2체)");
+        else
+        {
+            useJ2 = GUILayout.Toggle(useJ2, " J2 섭동 포함 (끄면 2체)");
+            useDrag = GUILayout.Toggle(useDrag, " 대기 항력 포함 (M6 지수 대기)");
+            if (useDrag)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("탄도계수 B [m²/kg]", GUILayout.Width(140));
+                ballisticText = GUILayout.TextField(ballisticText);
+                GUILayout.EndHorizontal();
+                GUILayout.Label("EKF 필터 모델 (참값에는 항력이 있음)");
+                dragFilterModel = (DragFilterModel)GUILayout.Toolbar((int)dragFilterModel, FilterModelLabels);
+                if (dragFilterModel == DragFilterModel.EstimateBallistic)
+                {
+                    GUILayout.BeginHorizontal();
+                    GUILayout.Label("B 사전 불확도 [%]", GUILayout.Width(140));
+                    ballisticPriorText = GUILayout.TextField(ballisticPriorText);
+                    GUILayout.EndHorizontal();
+                }
+            }
+        }
         useBatchInitialization = GUILayout.Toggle(useBatchInitialization, " 첫 통과 배치 궤도결정으로 EKF 시작 (M4)");
         if (GUILayout.Button("다시 계산"))
         {
@@ -507,7 +558,17 @@ public class OrbitCalculateView : MonoBehaviour
         {
             GUILayout.Label("장반경 " + prediction.SemiMajorAxis.ToString("F1") + " km, 이심률 " + prediction.Eccentricity.ToString("F5"));
             GUILayout.Label("주기 " + (prediction.Period / 60.0).ToString("F2") + " 분, 표본 " + prediction.Times.Count + "개");
-            GUILayout.Label("전파: RK45(rtol 1e-12), " + (useJ2 ? "2체 + J2" : "2체"));
+            string gravity = prediction.Input.UseJ2 ? "2체 + J2" : "2체";
+            if (prediction.UsesDrag)
+            {
+                GUILayout.Label("전파: " + gravity + " + 항력(B " + prediction.Input.BallisticCoefficient.ToString("0.#####")
+                                + " m²/kg), RK4 " + prediction.Input.OutputInterval.ToString("F0") + " s");
+                GUILayout.Label("분홍 선: 항력 없는 궤도 (RK45)");
+            }
+            else
+            {
+                GUILayout.Label("전파: RK45(rtol 1e-12), " + gravity);
+            }
         }
         GUILayout.EndArea();
     }
@@ -548,10 +609,10 @@ public class OrbitCalculateView : MonoBehaviour
                         + (o.Azimuth * RadToDeg).ToString("F1") + "°");
         GUILayout.Label("지상국까지 거리 " + o.Range.ToString("F0") + " km");
         GUILayout.Label(visible ? "상태: 보임 (초록 선)" : "상태: 안 보임");
-        if (prediction.IsTleMode && index < prediction.NumericalStates.Count)
+        if (index < prediction.ComparisonStates.Count)
         {
-            Vector3D d = prediction.NumericalMinusSgp4Rsw(index);
-            GUILayout.Label("수치 − SGP4: R " + d.x.ToString("F3") + ", S " + d.y.ToString("F3") + ", W " + d.z.ToString("F3")
+            Vector3D d = prediction.ComparisonMinusPrimaryRsw(index);
+            GUILayout.Label(prediction.ComparisonLabel + ": R " + d.x.ToString("F3") + ", S " + d.y.ToString("F3") + ", W " + d.z.ToString("F3")
                             + " km (|Δr| " + d.Magnitude().ToString("F3") + " km)");
         }
 
@@ -745,6 +806,29 @@ public class OrbitCalculateView : MonoBehaviour
         if (ekf.Diverged) summary += "  (필터 발산으로 중단)";
         GUI.Label(new Rect(x0, y, area.width - 20, 20), summary);
         y += 18;
+
+        if (ekf.TruthHasDrag)
+        {
+            string dragLine = "참값 항력 B " + ekf.TrueBallistic.ToString("0.#####") + " m²/kg, 필터 " + FilterModelLabels[(int)ekf.FilterModel];
+            if (ekf.FilterModel == DragFilterModel.ProcessNoise)
+            {
+                dragLine += " (q " + EkfTrackingDemo.DragProcessNoise.ToString("0.#E+0") + " km²/s³)";
+            }
+            else if (ekf.FilterModel == DragFilterModel.EstimateBallistic)
+            {
+                if (last < 0)
+                {
+                    dragLine += ": 사전 B " + ekf.PriorBallistic.ToString("F6") + " ± " + ekf.PriorBallisticSigma.ToString("F6");
+                }
+                else
+                {
+                    EkfEpoch eb = ekf.Epochs[last];
+                    dragLine += ": B 추정 " + eb.BallisticEstimate.ToString("F6") + " ± " + eb.BallisticSigma.ToString("F6");
+                }
+            }
+            GUI.Label(new Rect(x0, y, area.width - 20, 20), dragLine);
+            y += 18;
+        }
 
         if (ekf.BatchAttempted)
         {

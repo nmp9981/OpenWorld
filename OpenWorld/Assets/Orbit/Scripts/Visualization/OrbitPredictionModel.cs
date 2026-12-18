@@ -31,6 +31,27 @@ public struct OrbitPredictionInput
     public string TleName;
     public string TleLine1;
     public string TleLine2;
+
+    /// <summary>궤도요소 모드에서 대기 항력을 넣는가 (M6 지수 대기). TLE 모드는 SGP4 의 B* 를 쓰므로 무시한다</summary>
+    public bool UseDrag;
+    /// <summary>탄도계수 B = C_D A / m [m²/kg]</summary>
+    public double BallisticCoefficient;
+}
+
+/// <summary>
+/// 시각화가 쓰는 대기 모델. M6 검증과 같은 단일 지수 대기 (docs/m6-answer-key.md 1장, Q-60):
+/// ρ₀ = 3.725×10⁻¹² kg/m³ (h₀ = 400 km), 척도 높이 H = 58.515 km, 구면 고도, 지구와 함께 도는 대기.
+/// </summary>
+public static class DemoAtmosphere
+{
+    public const double ReferenceDensity = 3.725e-12;   // kg/m³
+    public const double ReferenceAltitude = 400.0;      // km
+    public const double ScaleHeight = 58.515;           // km
+
+    public static ExponentialDrag Create()
+    {
+        return new ExponentialDrag(ReferenceDensity, ReferenceAltitude, ScaleHeight, EarthConstants.Radius, EarthConstants.RotationRate);
+    }
 }
 
 /// <summary>지상국 통과 한 번 (AOS: 보이기 시작, TCA: 최대 고각, LOS: 사라짐)</summary>
@@ -55,6 +76,8 @@ public struct PredictedPass
 /// 궤도 → 전파 → 지상국 관측 → 통과 예측. 입력 방식이 두 가지다.
 ///  ① 궤도요소: 검증을 마친 M1 OrbitConverter·OrbitPropagator, M2 J2Force, M3 GroundStation·SimpleEarthRotation 을 조합한다.
 ///     시각 0 에서 관성계와 ECEF 의 축이 일치한다고 둔다 (실제 날짜·UT1 과 연결하지 않음).
+///     항력을 넣으면 M6 의 DragVariationalPropagator(2체 + J2 + 지수 대기 항력, RK4, 출력 간격 스텝)로 전파하고,
+///     항력 없는 궤적(RK45)을 비교 궤적으로 함께 계산한다.
 ///  ② TLE (M7): Sgp4Propagator 로 TEME 궤적을 만들고, 지구 고정 좌표는 TemeConversion(GMST82, TEME → PEF)으로 만든다.
 ///     시각 0 은 TLE 기점(UTC)이다. 같은 기점 상태에서 수치 전파(2체 + J2, RK45)를 함께 계산해 비교한다
 ///     (docs/m7-grading-report.md 4.4절 관찰 O-1 과 같은 설정).
@@ -86,8 +109,14 @@ public sealed class OrbitPredictionModel
     /// <summary>해석한 TLE. 궤도요소 모드에서는 null</summary>
     public TwoLineElement Tle { get; private set; }
     public Sgp4Propagator Sgp4 { get; private set; }
-    /// <summary>같은 기점 상태에서 시작한 수치 전파(2체 + J2, EGM 상수) 궤적 [TEME, km, km/s]. 궤도요소 모드에서는 비어 있다</summary>
-    public readonly List<StateVector> NumericalStates = new List<StateVector>();
+    /// <summary>
+    /// 비교 궤적 [km, km/s]. 주 궤적(InertialStates)과 같은 시각 격자다.
+    /// TLE 모드: 같은 기점 상태의 수치 전파(2체 + J2, EGM 상수, TEME). 궤도요소 + 항력: 항력 없는 전파. 그 밖에는 비어 있다
+    /// </summary>
+    public readonly List<StateVector> ComparisonStates = new List<StateVector>();
+    public bool HasComparison { get { return ComparisonStates.Count > 0; } }
+    /// <summary>비교 궤적과 주 궤적의 이름 (화면 표시용)</summary>
+    public string ComparisonLabel { get { return Input.UseTle ? "수치 − SGP4" : "무항력 − 항력"; } }
     /// <summary>SGP4 가 예측 기간 안에 오류로 멈췄으면 그 내용 (예: 추락). 없으면 빈 문자열</summary>
     public string PropagationNote { get; private set; } = "";
     /// <summary>기점의 GMST [rad]. EKF 시연의 관성계를 이 각만큼 돌려 시각 0 에 ECEF 와 축을 맞춘다</summary>
@@ -96,6 +125,8 @@ public sealed class OrbitPredictionModel
     public bool IsTleMode { get { return Input.UseTle; } }
     /// <summary>EKF 시연의 힘 모델에 J2 를 넣는가. TLE 모드에서는 비교 수치 전파와 같이 항상 넣는다</summary>
     public bool UsesJ2 { get { return Input.UseTle || Input.UseJ2; } }
+    /// <summary>궤도요소 모드에서 항력을 넣었는가 (EKF 시연의 참값에도 항력이 들어간다)</summary>
+    public bool UsesDrag { get { return !Input.UseTle && Input.UseDrag; } }
 
     public OrbitPredictionModel(OrbitPredictionInput input)
     {
@@ -123,6 +154,7 @@ public sealed class OrbitPredictionModel
         {
             if (input.PerigeeAltitude <= 0.0) throw new ArgumentException("근지점 고도는 0 km 보다 커야 한다");
             if (input.ApogeeAltitude < input.PerigeeAltitude) throw new ArgumentException("원지점 고도는 근지점 고도 이상이어야 한다");
+            if (input.UseDrag && input.BallisticCoefficient <= 0.0) throw new ArgumentException("탄도계수 B 는 0 보다 커야 한다");
         }
         if (input.DurationHours <= 0.0) throw new ArgumentException("예측 기간은 0 h 보다 커야 한다");
         if (input.OutputInterval <= 0.0) throw new ArgumentException("출력 간격은 0 s 보다 커야 한다");
@@ -181,6 +213,11 @@ public sealed class OrbitPredictionModel
 
     void Propagate()
     {
+        if (Input.UseDrag)
+        {
+            PropagateWithDrag();
+            return;
+        }
         IForceModel force;
         if (Input.UseJ2) force = new J2Force(EarthConstants.Mu, EarthConstants.Radius, EarthConstants.J2);
         else force = new TwoBodyForce(EarthConstants.Mu);
@@ -202,6 +239,44 @@ public sealed class OrbitPredictionModel
             Times.Add(samples[k].Time);
             InertialStates.Add(samples[k].State);
         }
+    }
+
+    /// <summary>
+    /// 항력 포함 전파. 속도에 따라 변하는 힘은 IForceModel(위치만 받음)로 다룰 수 없어, M6 에서 검증한
+    /// DragVariationalPropagator(상태 7개 r, v, B 와 Φ 를 함께 RK4 적분)를 출력 간격 스텝으로 쓴다. B 는 상수(Ḃ = 0).
+    /// 같은 초기 상태에서 항력 없는 전파(RK45)를 비교 궤적으로 만든다.
+    /// </summary>
+    void PropagateWithDrag()
+    {
+        double j2 = Input.UseJ2 ? EarthConstants.J2 : 0.0;
+        double step = Input.OutputInterval;
+        int planned = PlannedStepCount;
+        EndTime = planned * step;
+
+        StateVector start = ElementsInitialState();
+        double[] x0 = { start.Position.x, start.Position.y, start.Position.z,
+                        start.Velocity.x, start.Velocity.y, start.Velocity.z, Input.BallisticCoefficient };
+        DragVariationalPropagator propagator = new DragVariationalPropagator(EarthConstants.Mu, EarthConstants.Radius, j2, DemoAtmosphere.Create());
+        double[] s = AugmentedState.Create(x0, DragVariationalPropagator.Size);
+        for (int k = 0; k <= planned; k++)
+        {
+            Times.Add(k * step);
+            InertialStates.Add(new StateVector(new Vector3D(s[0], s[1], s[2]), new Vector3D(s[3], s[4], s[5])));
+            if (k < planned) propagator.Step(s, step);
+        }
+
+        IForceModel force;
+        if (Input.UseJ2) force = new J2Force(EarthConstants.Mu, EarthConstants.Radius, EarthConstants.J2);
+        else force = new TwoBodyForce(EarthConstants.Mu);
+        PropagatorSettings settings = new PropagatorSettings();
+        settings.Kind = IntegratorKind.RK45;
+        settings.Step = 10.0;
+        settings.RelTol = 1e-12;
+        settings.AbsTol = 1e-15;
+        settings.OutputInterval = step;
+        List<PropagationSample> samples = new List<PropagationSample>();
+        new OrbitPropagator(force).Propagate(start, 0.0, EndTime, settings, samples);
+        for (int k = 0; k < samples.Count && k < Times.Count; k++) ComparisonStates.Add(samples[k].State);
     }
 
     // ───────────────────────── TLE 모드 ─────────────────────────
@@ -259,7 +334,7 @@ public sealed class OrbitPredictionModel
         List<PropagationSample> samples = new List<PropagationSample>();
         J2Force force = new J2Force(EarthConstants.Mu, EarthConstants.Radius, EarthConstants.J2);
         new OrbitPropagator(force).Propagate(InertialStates[0], 0.0, EndTime, settings, samples);
-        for (int k = 0; k < samples.Count && k < Times.Count; k++) NumericalStates.Add(samples[k].State);
+        for (int k = 0; k < samples.Count && k < Times.Count; k++) ComparisonStates.Add(samples[k].State);
     }
 
     /// <summary>시각 t [s] 의 GMST [rad]. 기점 JD 를 (그해 1월 0일, 연중 일수 + t) 두 부분으로 넘겨 자릿수를 지킨다</summary>
@@ -287,14 +362,14 @@ public sealed class OrbitPredictionModel
     }
 
     /// <summary>
-    /// 표본 index 에서 수치 − SGP4 위치 차이를 SGP4 상태 기준 RSW 로 나눈다 [km].
+    /// 표본 index 에서 비교 − 주 궤적 위치 차이를 주 궤적 상태 기준 RSW 로 나눈다 [km].
     /// R = 반지름, S = 진행(W × R), W = 궤도면 수직(r × v 방향).
     /// </summary>
-    public Vector3D NumericalMinusSgp4Rsw(int index)
+    public Vector3D ComparisonMinusPrimaryRsw(int index)
     {
         Vector3D r = InertialStates[index].Position;
         Vector3D v = InertialStates[index].Velocity;
-        Vector3D d = NumericalStates[index].Position - r;
+        Vector3D d = ComparisonStates[index].Position - r;
         Vector3D rHat = r.Normalized();
         Vector3D wHat = Vector3D.Cross(r, v).Normalized();
         Vector3D sHat = Vector3D.Cross(wHat, rHat);

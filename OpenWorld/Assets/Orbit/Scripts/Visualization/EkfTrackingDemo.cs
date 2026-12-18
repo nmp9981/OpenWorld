@@ -1,5 +1,16 @@
 using System.Collections.Generic;
 
+/// <summary>참값에 항력이 있을 때 필터가 그 모델 오차를 다루는 방식 (M6 의 F0·F1·F2)</summary>
+public enum DragFilterModel
+{
+    /// <summary>F0: 항력 없는 6상태, 공정 잡음 없음</summary>
+    IgnoreDrag,
+    /// <summary>F1: 항력 없는 6상태 + 백색 가속도 공정 잡음(SNC)</summary>
+    ProcessNoise,
+    /// <summary>F2: 항력 포함 7상태, 탄도계수 B 추정</summary>
+    EstimateBallistic
+}
+
 /// <summary>EKF 추적 시연 설정</summary>
 public struct EkfDemoSettings
 {
@@ -14,6 +25,10 @@ public struct EkfDemoSettings
     public ulong Seed;
     /// <summary>true 면 첫 통과 관측으로 배치 궤도결정(M4)을 먼저 하고, 그 해와 공분산으로 EKF 를 시작한다</summary>
     public bool UseBatchInitialization;
+    /// <summary>참값에 항력이 있을 때(prediction.UsesDrag) 필터 모델. 항력이 없으면 무시하고 F0 와 같다</summary>
+    public DragFilterModel FilterModel;
+    /// <summary>F2 의 B 사전 불확도 = 이 비율 × 참값 B (M6 기준 0.02)</summary>
+    public double BPriorFraction;
 }
 
 /// <summary>갱신 한 번의 결과</summary>
@@ -26,6 +41,9 @@ public struct EkfEpoch
     public double ThreeSigmaM;
     /// <summary>정규화 혁신 제곱 (자유도 3)</summary>
     public double Nis;
+    /// <summary>F2 의 탄도계수 추정값과 σ [m²/kg]. 다른 필터는 0</summary>
+    public double BallisticEstimate;
+    public double BallisticSigma;
 }
 
 /// <summary>
@@ -40,6 +58,9 @@ public struct EkfEpoch
 ///  ③′ 배치 초기화(선택): 첫 통과 관측만으로 M4 배치 최소제곱(사전 정보 없음)을 풀어 첫 관측 시각의 상태와 공분산을 얻는다.
 ///     사전 상태는 반복의 첫 추정값으로만 쓴다. EKF 는 그 해에서 출발해 둘째 통과부터 갱신한다(첫 통과 관측을 두 번 쓰지 않는다).
 ///     실제 운용의 「초기 궤도결정 → 추적」 순서다. 배치가 수렴하지 않으면 사전 상태에서 EKF 를 시작한다.
+///  ③″ 항력(M6): 궤도요소 모드에서 항력을 넣으면 참값은 DragVariationalPropagator(B 상수)로 전파한다. 필터는
+///     F0(항력 모름), F1(공정 잡음 q = 2×10⁻¹⁴ km²/s³), F2(B 를 7번째 상태로 추정, 사전 σ_B = 비율 × B) 가운데 하나다.
+///     세 필터가 같은 관측을 쓰도록 B 사전 오차의 난수는 관측 잡음 뒤에 뽑는다.
 ///  ④ 갱신마다 위치 오차와 3σ 를 기록한다.
 /// 결과를 미리 한 번에 계산하고, 화면은 시각에 맞춰 꺼내 보여 주기만 한다.
 /// </summary>
@@ -48,6 +69,11 @@ public sealed class EkfTrackingDemo
     const double DegToRad = ConstUtility.PI / 180.0;
     /// <summary>배치 궤도결정에 필요한 첫 통과 관측 시각 수의 최소값 (관측 3×3 = 9 개 ≥ 상태 6 개)</summary>
     const int MinBatchEpochs = 3;
+    /// <summary>F1 공정 잡음 스펙트럼 밀도 [km²/s³] (M6 Q-62)</summary>
+    public const double DragProcessNoise = 2e-14;
+    /// <summary>배치 초기화(F2)에서 위치·속도에 주는 사실상 무정보 사전 σ [km, km/s]</summary>
+    const double UninformativePositionSigma = 1e3;
+    const double UninformativeVelocitySigma = 1.0;
 
     public readonly List<EkfEpoch> Epochs = new List<EkfEpoch>();
     /// <summary>필터 시작 시점(사전 상태)의 위치 오차 [m]</summary>
@@ -77,6 +103,15 @@ public sealed class EkfTrackingDemo
     /// <summary>배치에 쓴 마지막 관측 시각 [s] (첫 통과의 끝)</summary>
     public double BatchEndTime { get; private set; }
 
+    // ── 항력 ──
+    /// <summary>참값에 항력이 있는가</summary>
+    public bool TruthHasDrag { get; private set; }
+    /// <summary>실제로 쓴 필터 모델 (참값에 항력이 없으면 IgnoreDrag)</summary>
+    public DragFilterModel FilterModel { get; private set; }
+    public double TrueBallistic { get; private set; }
+    public double PriorBallistic { get; private set; }
+    public double PriorBallisticSigma { get; private set; }
+
     public EkfTrackingDemo(OrbitPredictionModel prediction, EkfDemoSettings settings)
     {
         OrbitPredictionInput input = prediction.Input;
@@ -89,11 +124,29 @@ public sealed class EkfTrackingDemo
 
         RangeAzElModel model = new RangeAzElModel(prediction.Station, EarthConstants.RotationRate);
 
-        // ① 참값 궤적과 ② 참 관측
+        TruthHasDrag = prediction.UsesDrag;
+        FilterModel = TruthHasDrag ? settings.FilterModel : DragFilterModel.IgnoreDrag;
+        TrueBallistic = TruthHasDrag ? input.BallisticCoefficient : 0.0;
+        bool estimateB = FilterModel == DragFilterModel.EstimateBallistic;
+        int n = estimateB ? DragVariationalPropagator.Size : 6;
+        ExponentialDrag atmosphere = DemoAtmosphere.Create();
+
+        // ① 참값 궤적과 ② 참 관측. 항력이 있으면 7상태 적분기에 B 를 상수로 넣는다
         StateVector s0 = prediction.InitialState();
         double[] x0 = { s0.Position.x, s0.Position.y, s0.Position.z, s0.Velocity.x, s0.Velocity.y, s0.Velocity.z };
-        VariationalPropagator truthPropagator = new VariationalPropagator(EarthConstants.Mu, EarthConstants.Radius, j2);
-        double[] s = VariationalPropagator.InitialAugmentedState(x0);
+        IVariationalPropagator truthPropagator;
+        double[] s;
+        if (TruthHasDrag)
+        {
+            truthPropagator = new DragVariationalPropagator(EarthConstants.Mu, EarthConstants.Radius, j2, atmosphere);
+            double[] x0b = { x0[0], x0[1], x0[2], x0[3], x0[4], x0[5], TrueBallistic };
+            s = AugmentedState.Create(x0b, DragVariationalPropagator.Size);
+        }
+        else
+        {
+            truthPropagator = new VariationalPropagator(EarthConstants.Mu, EarthConstants.Radius, j2);
+            s = VariationalPropagator.InitialAugmentedState(x0);
+        }
 
         List<double[]> truthStates = new List<double[]>();
         List<int> epochSteps = new List<int>();
@@ -129,9 +182,9 @@ public sealed class EkfTrackingDemo
 
         // ③ 사전 상태와 잡음 관측 (M5 와 같은 순서: 사전 오차 6개 → 관측 시각 순서로 ρ, Az, El)
         GaussianRandom rng = new GaussianRandom(settings.Seed);
-        double[] priorSigma = new double[6];
-        double[] priorState = new double[6];
-        double[,] p0 = new double[6, 6];
+        double[] priorSigma = new double[n];
+        double[] priorState = new double[n];
+        double[,] p0 = new double[n, n];
         for (int i = 0; i < 6; i++)
         {
             priorSigma[i] = i < 3 ? settings.PriorPositionSigmaM * 1e-3 : settings.PriorVelocitySigmaMps * 1e-3;
@@ -149,6 +202,16 @@ public sealed class EkfTrackingDemo
             measurements[3 * e] = truthMeasurements[3 * e] + sigmaRange * rng.Next();
             measurements[3 * e + 1] = truthMeasurements[3 * e + 1] + sigmaAngle * rng.Next();
             measurements[3 * e + 2] = truthMeasurements[3 * e + 2] + sigmaAngle * rng.Next();
+        }
+
+        // F2 의 B 사전값. 관측 잡음 뒤에 뽑아 F0·F1·F2 가 같은 관측을 쓰게 한다
+        if (estimateB)
+        {
+            priorSigma[6] = settings.BPriorFraction * TrueBallistic;
+            priorState[6] = TrueBallistic + priorSigma[6] * rng.Next();
+            p0[6, 6] = priorSigma[6] * priorSigma[6];
+            PriorBallistic = priorState[6];
+            PriorBallisticSigma = priorSigma[6];
         }
 
         int[] steps = epochSteps.ToArray();
@@ -183,8 +246,17 @@ public sealed class EkfTrackingDemo
                 BatchEndTime = steps[passEpochs - 1] * step;
 
                 BatchOrbitDetermination batch = new BatchOrbitDetermination(
-                    new VariationalPropagator(EarthConstants.Mu, EarthConstants.Radius, j2),
+                    NewFilterPropagator(estimateB, j2, atmosphere),
                     model, step, batchSteps[passEpochs - 1], batchSteps, batchMeasurements, sigmaRange, sigmaAngle);
+                if (estimateB)
+                {
+                    // 한 통과로는 B 를 가늠할 수 없어 B 에만 사전 정보를 준다. 위치·속도 사전 σ 는 사실상 무정보로 둔다
+                    double[] batchSigma = new double[n];
+                    for (int i = 0; i < 3; i++) batchSigma[i] = UninformativePositionSigma;
+                    for (int i = 3; i < 6; i++) batchSigma[i] = UninformativeVelocitySigma;
+                    batchSigma[6] = priorSigma[6];
+                    batch.SetPrior(priorState, batchSigma);
+                }
                 BatchResult result = batch.Run(priorState);
                 BatchIterations = result.Iterations;
                 BatchCost = result.Cost;
@@ -221,8 +293,9 @@ public sealed class EkfTrackingDemo
         }
 
         OrbitKalmanFilter filter = new OrbitKalmanFilter(
-            new VariationalPropagator(EarthConstants.Mu, EarthConstants.Radius, j2),
+            NewFilterPropagator(estimateB, j2, atmosphere),
             model, step, stepCount - startStep, ekfSteps, ekfMeasurements, sigmaRange, sigmaAngle);
+        if (FilterModel == DragFilterModel.ProcessNoise) filter.ProcessNoise = DragProcessNoise;
         KalmanFilterResult filterResult = filter.Run(filterState, filterCovariance);
         Diverged = filterResult.Diverged;
 
@@ -242,8 +315,20 @@ public sealed class EkfTrackingDemo
             epoch.PositionErrorM = MathUtility.Sqrt(dx * dx + dy * dy + dz * dz) * 1e3;
             epoch.ThreeSigmaM = 3.0 * MathUtility.Sqrt(sx * sx + sy * sy + sz * sz) * 1e3;
             epoch.Nis = filterResult.Nis[e];
+            if (estimateB)
+            {
+                epoch.BallisticEstimate = filterResult.PosteriorStates[e, 6];
+                epoch.BallisticSigma = filterResult.PosteriorSigmas[e, 6];
+            }
             Epochs.Add(epoch);
         }
+    }
+
+    /// <summary>필터·배치의 동역학 모델. F2 는 항력 포함 7상태, 나머지는 2체(+ J2) 6상태</summary>
+    static IVariationalPropagator NewFilterPropagator(bool estimateB, double j2, ExponentialDrag atmosphere)
+    {
+        if (estimateB) return new DragVariationalPropagator(EarthConstants.Mu, EarthConstants.Radius, j2, atmosphere);
+        return new VariationalPropagator(EarthConstants.Mu, EarthConstants.Radius, j2);
     }
 
     /// <summary>첫 통과의 관측 시각 수. 관측 표본 번호가 1 씩 이어지는 동안을 한 통과로 본다</summary>
@@ -254,7 +339,10 @@ public sealed class EkfTrackingDemo
         return count;
     }
 
-    /// <summary>상태 [r, v] 를 z 축으로 angle 만큼 돌린다 (좌표축 회전 R₃, SimpleEarthRotation 과 같은 방향). 속도도 회전만 한다</summary>
+    /// <summary>
+    /// 상태 [r, v] 를 z 축으로 angle 만큼 돌린다 (좌표축 회전 R₃, SimpleEarthRotation 과 같은 방향). 속도도 회전만 한다.
+    /// 항력 가속도는 v − ω×r 로 계산하므로 z 축 회전에 대해 형태가 같다
+    /// </summary>
     static double[] RotateState(double[] x, double angle)
     {
         double c = MathUtility.Cos(angle);
