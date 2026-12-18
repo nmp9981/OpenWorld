@@ -563,7 +563,7 @@ public class OrbitCalculateView : MonoBehaviour
             {
                 GUILayout.Label("전파: " + gravity + " + 항력(B " + prediction.Input.BallisticCoefficient.ToString("0.#####")
                                 + " m²/kg), RK4 " + prediction.Input.OutputInterval.ToString("F0") + " s");
-                GUILayout.Label("분홍 선: 항력 없는 궤도 (RK45)");
+                GUILayout.Label("분홍 선: 항력 없는 궤도 (같은 RK4)");
             }
             else
             {

@@ -77,7 +77,7 @@ public struct PredictedPass
 ///  ① 궤도요소: 검증을 마친 M1 OrbitConverter·OrbitPropagator, M2 J2Force, M3 GroundStation·SimpleEarthRotation 을 조합한다.
 ///     시각 0 에서 관성계와 ECEF 의 축이 일치한다고 둔다 (실제 날짜·UT1 과 연결하지 않음).
 ///     항력을 넣으면 M6 의 DragVariationalPropagator(2체 + J2 + 지수 대기 항력, RK4, 출력 간격 스텝)로 전파하고,
-///     항력 없는 궤적(RK45)을 비교 궤적으로 함께 계산한다.
+///     항력 없는 궤적(같은 RK4, M4 VariationalPropagator)을 비교 궤적으로 함께 계산한다.
 ///  ② TLE (M7): Sgp4Propagator 로 TEME 궤적을 만들고, 지구 고정 좌표는 TemeConversion(GMST82, TEME → PEF)으로 만든다.
 ///     시각 0 은 TLE 기점(UTC)이다. 같은 기점 상태에서 수치 전파(2체 + J2, RK45)를 함께 계산해 비교한다
 ///     (docs/m7-grading-report.md 4.4절 관찰 O-1 과 같은 설정).
@@ -244,7 +244,8 @@ public sealed class OrbitPredictionModel
     /// <summary>
     /// 항력 포함 전파. 속도에 따라 변하는 힘은 IForceModel(위치만 받음)로 다룰 수 없어, M6 에서 검증한
     /// DragVariationalPropagator(상태 7개 r, v, B 와 Φ 를 함께 RK4 적분)를 출력 간격 스텝으로 쓴다. B 는 상수(Ḃ = 0).
-    /// 같은 초기 상태에서 항력 없는 전파(RK45)를 비교 궤적으로 만든다.
+    /// 같은 초기 상태에서 항력 없는 전파를 비교 궤적으로 만든다. 비교 궤적도 같은 RK4·같은 스텝(M4 VariationalPropagator)을 써서
+    /// 화면의 「무항력 − 항력」 차이에 적분기 차이가 섞이지 않게 한다 (Q-91, 12-18. RK45 를 쓰면 24 시간에 0.5 m 가 섞였다).
     /// </summary>
     void PropagateWithDrag()
     {
@@ -265,18 +266,13 @@ public sealed class OrbitPredictionModel
             if (k < planned) propagator.Step(s, step);
         }
 
-        IForceModel force;
-        if (Input.UseJ2) force = new J2Force(EarthConstants.Mu, EarthConstants.Radius, EarthConstants.J2);
-        else force = new TwoBodyForce(EarthConstants.Mu);
-        PropagatorSettings settings = new PropagatorSettings();
-        settings.Kind = IntegratorKind.RK45;
-        settings.Step = 10.0;
-        settings.RelTol = 1e-12;
-        settings.AbsTol = 1e-15;
-        settings.OutputInterval = step;
-        List<PropagationSample> samples = new List<PropagationSample>();
-        new OrbitPropagator(force).Propagate(start, 0.0, EndTime, settings, samples);
-        for (int k = 0; k < samples.Count && k < Times.Count; k++) ComparisonStates.Add(samples[k].State);
+        VariationalPropagator plain = new VariationalPropagator(EarthConstants.Mu, EarthConstants.Radius, j2);
+        double[] p = VariationalPropagator.InitialAugmentedState(new double[] { x0[0], x0[1], x0[2], x0[3], x0[4], x0[5] });
+        for (int k = 0; k <= planned; k++)
+        {
+            ComparisonStates.Add(new StateVector(new Vector3D(p[0], p[1], p[2]), new Vector3D(p[3], p[4], p[5])));
+            if (k < planned) plain.Step(p, step);
+        }
     }
 
     // ───────────────────────── TLE 모드 ─────────────────────────

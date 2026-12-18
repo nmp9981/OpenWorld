@@ -11,11 +11,12 @@ using UnityEngine;
 /// 원칙: 화면에 나오는 숫자가 M1~M7 에서 검증한 결과와 같은지 본다. 새 기준값은 만들지 않는다.
 ///  - VZ-01~03: 입력 → 궤도 → 지구 고정 좌표 연결 (M1 해석해, M7 SGP4·GMST82)
 ///  - VZ-04~06: 통과 예측과 비교 궤적이 M7 O-3·O-1, M6 참값과 같은가
-///  - VZ-07~09: EKF 시연의 통계 일관성 (평균 NIS·배치 잔차 J 의 95% 구간)
+///  - VZ-07~09: EKF 시연의 통계 일관성 (NIS 합·배치 잔차 J 의 카이제곱 99.73% 정확 분위수, M4~M6 과 같은 기준)
 ///  - VZ-10: 재현성
 /// 테스트마다 판정 줄을 보고서에 남기고, 판정 줄이 하나라도 FAIL 이면 그 테스트도 실패한다.
 /// 결과 파일: docs/results/VZ_<시각>.md, .csv
-/// System.Math 는 기준값 쪽 계산(케플러 해석해, 비교용 제곱근·절댓값)에만 쓴다 (Q-02).
+/// 판정 기준은 12-18 사용자 검토로 확정했다 (계획서 Q-90~93).
+/// System.Math 는 기준값 쪽 계산(케플러 해석해, 카이제곱 분위수, 비교용 제곱근·절댓값)에만 쓴다 (Q-02).
 /// </summary>
 [TestFixture]
 public class VisualizationTests
@@ -28,13 +29,10 @@ public class VisualizationTests
     const double TolPassEdgeSec = 1.0;        // VZ-04 AOS·LOS (10 s 표본 사이 선형 보간)
     const double TolPassTcaSec = 1.0;         // VZ-04 TCA (에르미트 보간 + 황금분할)
     const double TolPassMaxElDeg = 0.01;      // VZ-04 최대 고각 (에르미트 보간 + 황금분할)
-    // VZ-05: 화면은 10 s, M7 O-1 은 60 s 출력이라 RK45 스텝 열이 달라 두 궤적은 적분 오차 수준에서만 같다.
-    //  첫 실행의 1e-6 km 는 이 차이를 빠뜨린 값이었다 (실측 5.1e-6 km). 적분 정확도 기준 M1-04 의 1 m 를 쓴다
-    const double TolComparisonKm = 1e-3;
-    const double TolDragTruthKm = 1e-5;       // VZ-06 항력 궤도 (같은 RK4 10 s, 1 cm 는 궤도요소 왕복 오차의 24 시간 성장 여유)
-    // VZ-06 무항력 비교 궤적: 화면은 RK45, M4 표 6 은 RK4 10 s 라 적분기 차이만큼 다르다. M1-04 의 1 m
-    const double TolNoDragKm = 1e-3;
-    const double Z95 = 1.959963984540054;     // 정규분포 양쪽 95%
+    // VZ-05 는 비트 동일 판정 (Q-90): 시험 쪽 궤적도 화면과 같은 10 s 출력으로 만든다
+    const double TolFinalPosKm = 1e-7;        // VZ-06 (Q-91, M4-04 ②·M6-02 와 같은 값)
+    // VZ-07~09 카이제곱 한쪽 꼬리 = 정규분포 3σ 바깥 한쪽 확률 (양쪽 합 0.27%, Q-92). m4_reference.py TAIL 과 같은 값
+    const double ChiTail = 0.0013498980316301;
 
     // ── 장면 기본 설정 (OrbitCalculateView 기본값과 같음) ──
     const double OutputInterval = 10.0;
@@ -204,6 +202,18 @@ public class VisualizationTests
                    "비트 불일치 " + mismatchTeme + "개", "0개", mismatchTeme == 0);
         report.Add("VZ-03", "TLE 모드 지구 고정 좌표 = TEME → PEF(GMST82(기점 + t))", "판정", "TemeConversion 직접 호출",
                    "비트 불일치 " + mismatchPef + "개", "0개", mismatchPef == 0);
+        // 궤도요소 모드 (장면 기본): ECEF = SimpleEarthRotation(R₃(ωₑ t)) 를 직접 부른 값과 비트 동일 (Q-93)
+        OrbitPredictionModel elements = new OrbitPredictionModel(ElementsInput(400.0, 400.0, true));
+        int mismatchElements = 0;
+        for (int k = 0; k < elements.Times.Count; k++)
+        {
+            StateVector expected = SimpleEarthRotation.InertialToEcef(elements.Times[k], elements.InertialStates[k]);
+            StateVector got = elements.EcefStateAt(k);
+            if (!SameBits(got.Position, expected.Position) || !SameBits(got.Velocity, expected.Velocity)) mismatchElements++;
+        }
+        report.Add("VZ-03", "궤도요소 모드 지구 고정 좌표 = SimpleEarthRotation(t), " + elements.Times.Count + " 표본", "판정", "SimpleEarthRotation 직접 호출",
+                   "비트 불일치 " + mismatchElements + "개", "0개", mismatchElements == 0);
+
         double gmst0 = model.EarthRotationAngle(0.0);
         double gmstError = Math.Abs(gmst0 - M7ReferenceData.IssGmstDecimal);
         report.Add("VZ-03", "시각 0 의 지구 회전각 = ISS 기점 GMST", "판정", "M7 정답지 " + Rt(M7ReferenceData.IssGmstDecimal) + " rad",
@@ -258,19 +268,22 @@ public class VisualizationTests
         OrbitPredictionModel model = new OrbitPredictionModel(TleInput());
         TwoLineElement tle = TwoLineElement.Parse(issName, issLine1, issLine2);
         Sgp4State s0 = new Sgp4Propagator(tle).Propagate(0.0);
+        // 출력 간격만 화면과 같게(10 s) 하고 나머지는 M7 O-1 과 같은 설정. 10 s 와 60 s 출력의 차이는 적분기 성질이라 M1 이 다룬다 (Q-90)
         M7Comparison.NumericalTrajectory egm = new M7Comparison.NumericalTrajectory(
-            new J2Force(EarthConstants.Mu, EarthConstants.Radius, EarthConstants.J2), new StateVector(s0.Position, s0.Velocity), 86400.0, 60.0);
+            new J2Force(EarthConstants.Mu, EarthConstants.Radius, EarthConstants.J2), new StateVector(s0.Position, s0.Velocity), model.EndTime, OutputInterval);
 
-        double worst = 0.0;
-        for (int k = 0; k < model.Times.Count; k += 6)   // 60 s 마다 (M7 O-1 표본 간격)
+        int mismatch = 0;
+        int count = Math.Min(model.ComparisonStates.Count, egm.Samples.Count);
+        for (int k = 0; k < count; k++)
         {
-            double d = Distance(model.ComparisonStates[k].Position, egm.Position(model.Times[k]));
-            if (d > worst) worst = d;
+            if (!SameBits(model.ComparisonStates[k].Position, egm.Samples[k].State.Position)
+                || !SameBits(model.ComparisonStates[k].Velocity, egm.Samples[k].State.Velocity)) mismatch++;
         }
         int last = model.Times.Count - 1;
         Vector3D rsw = model.ComparisonMinusPrimaryRsw(last);
-        report.Add("VZ-05", "TLE 모드 비교 궤적(분홍 선) = M7 O-1 수치 궤적 (EGM 상수, RK45)", "판정", "M7Comparison.NumericalTrajectory",
-                   "최대 위치 차 " + Sci(worst) + " km", Sci(TolComparisonKm) + " km", worst <= TolComparisonKm);
+        report.Add("VZ-05", "TLE 모드 비교 궤적(분홍 선) = M7 O-1 수치 궤적 설정(EGM 상수, RK45, 10 s 출력), " + count + " 표본", "판정", "M7Comparison.NumericalTrajectory",
+                   "비트 불일치 " + mismatch + "개 (표본 수 " + model.ComparisonStates.Count + " / " + egm.Samples.Count + ")", "0개",
+                   mismatch == 0 && model.ComparisonStates.Count == egm.Samples.Count);
         report.AddObservation("VZ-05 화면 「수치 − SGP4」 24 시간: R " + Fix(rsw.x, 3) + ", S " + Fix(rsw.y, 3) + ", W " + Fix(rsw.z, 3)
                               + " km (|Δr| " + Fix(Math.Sqrt(rsw.x * rsw.x + rsw.y * rsw.y + rsw.z * rsw.z), 3) + " km). M7 O-1 의 24 h 값과 같아야 한다");
         AssertRowsPass(start);
@@ -302,24 +315,24 @@ public class VisualizationTests
                               + " km, i " + Fix(input.InclinationDeg, 6) + "°, Ω " + Fix(input.RaanDeg, 6) + "°, ω " + Fix(input.ArgPerigeeDeg, 6)
                               + "°, ν " + Fix(input.TrueAnomalyDeg, 6) + "°. 초기 위치 왕복 오차 " + Sci(start0) + " km");
         report.Add("VZ-06", "항력 궤도(B 0.011, 24 시간 = " + last + " 스텝) 끝 위치", "판정", "M6 참값 t_f 상태 (정답지)",
-                   "차 " + Sci(endError) + " km", Sci(TolDragTruthKm) + " km", last == 8640 && endError <= TolDragTruthKm);
+                   "차 " + Sci(endError) + " km", Sci(TolFinalPosKm) + " km", last == 8640 && endError <= TolFinalPosKm);
 
         // 무항력 비교 궤적(분홍 선)의 끝 = M4 표 6
         StateVector plain = model.ComparisonStates[last];
         double[] f4 = M4ReferenceData.FinalState;
         double plainError = Distance(plain.Position, new Vector3D(f4[0], f4[1], f4[2]));
-        report.Add("VZ-06", "무항력 비교 궤적(분홍 선, RK45) 끝 위치", "판정", "M4 표 6 (RK4 10 s)",
-                   "차 " + Sci(plainError) + " km", Sci(TolNoDragKm) + " km", plainError <= TolNoDragKm);
+        report.Add("VZ-06", "무항력 비교 궤적(분홍 선, RK4 10 s) 끝 위치", "판정", "M4 표 6 (RK4 10 s)",
+                   "차 " + Sci(plainError) + " km", Sci(TolFinalPosKm) + " km", plainError <= TolFinalPosKm);
 
         // M6 정답지의 정의: (항력 − 무항력) 위치 차를 무항력 속도 방향에 투영. 화면 RSW 의 S 축(항력 상태 기준)과는 축이 달라
-        //  첫 실행에서 화면 값을 그대로 비교해 9e-4 km 가 났다. 여기서는 같은 정의로 다시 계산한다
+        //  같은 정의로 다시 계산한다. 화면 S 값은 관찰로만 남긴다
         Vector3D d = end - plain.Position;
         Vector3D v = plain.Velocity;
         double along = (d.x * v.x + d.y * v.y + d.z * v.z) / Math.Sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
         double shiftError = Math.Abs(along - M6ReferenceData.AlongTrackShift);
         Vector3D rsw = model.ComparisonMinusPrimaryRsw(last);
         report.Add("VZ-06", "항력 지연 (항력 − 무항력, 무항력 속도 방향)", "판정", "M6 정답지 " + Fix(M6ReferenceData.AlongTrackShift, 6) + " km",
-                   Fix(along, 6) + " km, 차 " + Sci(shiftError) + ". 화면 RSW S 값 " + Fix(rsw.y, 6) + " km", Sci(TolNoDragKm) + " km", shiftError <= TolNoDragKm);
+                   Fix(along, 9) + " km, 차 " + Sci(shiftError) + ". 화면 RSW S 값 " + Fix(rsw.y, 6) + " km", Sci(TolFinalPosKm) + " km", shiftError <= TolFinalPosKm);
         AssertRowsPass(start);
     }
 
@@ -329,6 +342,16 @@ public class VisualizationTests
     public void VZ_07_EkfConsistencyWithoutDrag()
     {
         int start = report.Rows.Count;
+        // 분위수 계산기를 M5 정답지 값(decimal, 소수 6자리)으로 먼저 확인한다
+        double lo396 = ChiSquareQuantile(ChiTail, 3 * M5ReferenceData.UpdateCount);
+        double hi396 = ChiSquareQuantile(1.0 - ChiTail, 3 * M5ReferenceData.UpdateCount);
+        double lo600 = ChiSquareQuantile(ChiTail, 6 * M5ReferenceData.MonteCarloRuns) / M5ReferenceData.MonteCarloRuns;
+        double hi600 = ChiSquareQuantile(1.0 - ChiTail, 6 * M5ReferenceData.MonteCarloRuns) / M5ReferenceData.MonteCarloRuns;
+        double quantileError = Math.Max(Math.Max(Math.Abs(lo396 - M5ReferenceData.NisSumLower), Math.Abs(hi396 - M5ReferenceData.NisSumUpper)),
+                                        Math.Max(Math.Abs(lo600 - M5ReferenceData.NeesMeanLower), Math.Abs(hi600 - M5ReferenceData.NeesMeanUpper)));
+        report.Add("VZ-07", "카이제곱 분위수 계산기 (자유도 396, 600)", "판정", "M5 표 6 (소수 6자리)",
+                   Fix(lo396, 6) + ", " + Fix(hi396, 6) + ", " + Fix(lo600, 6) + ", " + Fix(hi600, 6) + ". 최대 차 " + Sci(quantileError),
+                   "5e-7 (반올림)", quantileError <= 5e-7);
         OrbitPredictionModel elements = new OrbitPredictionModel(ElementsInput(400.0, 400.0, true));
         CheckNis("VZ-07", "궤도요소 모드, EKF 만", new EkfTrackingDemo(elements, DemoSettings(DragFilterModel.IgnoreDrag, false)), true);
         OrbitPredictionModel tle = new OrbitPredictionModel(TleInput());
@@ -343,12 +366,13 @@ public class VisualizationTests
         OrbitPredictionModel model = new OrbitPredictionModel(ElementsInput(400.0, 400.0, true));
         EkfTrackingDemo demo = new EkfTrackingDemo(model, DemoSettings(DragFilterModel.IgnoreDrag, true));
         int dof = demo.BatchMeasurementCount - 6;
-        double half = Z95 * Math.Sqrt(2.0 * dof);
+        double jLo = ChiSquareQuantile(ChiTail, dof);
+        double jHi = ChiSquareQuantile(1.0 - ChiTail, dof);
         report.Add("VZ-08", "첫 통과 배치 수렴 (" + demo.BatchEpochCount + "시각, 반복 " + demo.BatchIterations + ")", "판정", "수렴",
                    demo.BatchUsed ? "수렴" : "실패: " + demo.BatchNote, "수렴", demo.BatchUsed);
         report.Add("VZ-08", "배치 잔차 J", "판정", "m − n = " + dof,
-                   Fix(demo.BatchCost, 2), "[" + Fix(dof - half, 1) + ", " + Fix(dof + half, 1) + "]",
-                   demo.BatchUsed && Math.Abs(demo.BatchCost - dof) <= half);
+                   Fix(demo.BatchCost, 2), "[" + Fix(jLo, 3) + ", " + Fix(jHi, 3) + "] (χ² 99.73%)",
+                   demo.BatchUsed && demo.BatchCost >= jLo && demo.BatchCost <= jHi);
         report.Add("VZ-08", "배치 해 위치 오차 ≤ 배치 3σ", "판정", "3σ " + Fix(demo.BatchThreeSigmaM, 2) + " m",
                    Fix(demo.BatchPositionErrorM, 2) + " m", "≤ 3σ", demo.BatchUsed && demo.BatchPositionErrorM <= demo.BatchThreeSigmaM);
         CheckNis("VZ-08", "배치 초기화 뒤 EKF", demo, true);
@@ -378,7 +402,10 @@ public class VisualizationTests
         AssertRowsPass(start);
     }
 
-    /// <summary>평균 NIS 를 95% 구간과 비교한다. expectConsistent 가 거짓이면 구간 위로 벗어나야 PASS (모델 오차 검출)</summary>
+    /// <summary>
+    /// NIS 합을 자유도 3N 카이제곱의 99.73% 정확 분위수 구간과 비교한다 (M5-07 과 같은 방식).
+    /// expectConsistent 가 거짓이면 구간 위로 벗어나야 PASS (모델 오차 검출, M6-03 과 같은 방식)
+    /// </summary>
     void CheckNis(string id, string label, EkfTrackingDemo demo, bool expectConsistent)
     {
         int n = demo.Epochs.Count;
@@ -389,20 +416,20 @@ public class VisualizationTests
             sum += demo.Epochs[e].Nis;
             if (demo.Epochs[e].PositionErrorM > demo.Epochs[e].ThreeSigmaM) over++;
         }
-        double mean = n > 0 ? sum / n : double.NaN;
-        double half = Z95 * Math.Sqrt(6.0 / Math.Max(n, 1));
-        double lo = 3.0 - half, hi = 3.0 + half;
+        int dof = 3 * Math.Max(n, 1);
+        double lo = ChiSquareQuantile(ChiTail, dof);
+        double hi = ChiSquareQuantile(1.0 - ChiTail, dof);
         EkfEpoch last = n > 0 ? demo.Epochs[n - 1] : new EkfEpoch();
-        string measured = "평균 NIS " + Fix(mean, 3) + " (N " + n + "), 마지막 오차 " + Fix(last.PositionErrorM, 2) + " m / 3σ " + Fix(last.ThreeSigmaM, 2)
-                          + " m, 3σ 초과 " + over + "회";
+        string measured = "NIS 합 " + Fix(sum, 3) + " (N " + n + ", 평균 " + Fix(n > 0 ? sum / n : double.NaN, 3) + "), 마지막 오차 " + Fix(last.PositionErrorM, 2)
+                          + " m / 3σ " + Fix(last.ThreeSigmaM, 2) + " m, 3σ 초과 " + over + "회";
         if (expectConsistent)
         {
-            report.Add(id, label + ": 평균 NIS", "판정", "자유도 3", measured, "[" + Fix(lo, 3) + ", " + Fix(hi, 3) + "]",
-                       n > 0 && !demo.Diverged && mean >= lo && mean <= hi);
+            report.Add(id, label + ": NIS 합", "판정", "χ²(" + dof + ")", measured, "[" + Fix(lo, 3) + ", " + Fix(hi, 3) + "] (99.73%)",
+                       n > 0 && !demo.Diverged && sum >= lo && sum <= hi);
         }
         else
         {
-            report.Add(id, label + ": 평균 NIS", "판정", "자유도 3", measured, "> " + Fix(hi, 3) + " (검출)", n > 0 && mean > hi);
+            report.Add(id, label + ": NIS 합", "판정", "χ²(" + dof + ")", measured, "> " + Fix(hi, 3) + " (검출)", n > 0 && sum > hi);
         }
     }
 
@@ -432,6 +459,69 @@ public class VisualizationTests
     }
 
     // ───────────────────────── 도우미 ─────────────────────────
+
+    /// <summary>
+    /// 자유도 k 카이제곱 분포의 p 분위수. F(x) = P(k/2, x/2) (정규화 하불완전 감마) 가 p 가 되는 x 를 이분법으로 찾는다.
+    /// 기준값 쪽 계산이라 System.Math 를 쓴다. VZ-07 첫 줄에서 M5 정답지(decimal) 값과 대조한다.
+    /// </summary>
+    static double ChiSquareQuantile(double p, int k)
+    {
+        double a = 0.5 * k;
+        double lo = 0.0, hi = k + 20.0 * Math.Sqrt(2.0 * k) + 20.0;
+        for (int i = 0; i < 200; i++)
+        {
+            double mid = 0.5 * (lo + hi);
+            if (RegularizedGammaP(a, 0.5 * mid) < p) lo = mid;
+            else hi = mid;
+        }
+        return 0.5 * (lo + hi);
+    }
+
+    /// <summary>정규화 하불완전 감마 P(a, x). x &lt; a + 1 이면 급수, 아니면 연분수(Lentz)로 Q 를 구해 1 − Q</summary>
+    static double RegularizedGammaP(double a, double x)
+    {
+        if (x <= 0.0) return 0.0;
+        double lnPrefix = a * Math.Log(x) - x - LogGamma(a);
+        if (x < a + 1.0)
+        {
+            double term = 1.0 / a, sum = term;
+            for (int n = 1; n < 10000; n++)
+            {
+                term *= x / (a + n);
+                sum += term;
+                if (Math.Abs(term) < Math.Abs(sum) * 1e-17) break;
+            }
+            return sum * Math.Exp(lnPrefix);
+        }
+        const double Tiny = 1e-300;
+        double b = x + 1.0 - a, c = 1.0 / Tiny, d = 1.0 / b, h = d;
+        for (int n = 1; n < 10000; n++)
+        {
+            double an = -n * (n - a);
+            b += 2.0;
+            d = an * d + b;
+            if (Math.Abs(d) < Tiny) d = Tiny;
+            c = b + an / c;
+            if (Math.Abs(c) < Tiny) c = Tiny;
+            d = 1.0 / d;
+            double delta = d * c;
+            h *= delta;
+            if (Math.Abs(delta - 1.0) < 1e-17) break;
+        }
+        return 1.0 - Math.Exp(lnPrefix) * h;
+    }
+
+    /// <summary>ln Γ(a), Lanczos 근사 (g = 7, 계수 9개, 상대 약 1e-15)</summary>
+    static double LogGamma(double a)
+    {
+        double[] coef = { 0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+                          12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7 };
+        double x = a - 1.0;
+        double sum = coef[0];
+        for (int i = 1; i < 9; i++) sum += coef[i] / (x + i);
+        double t = x + 7.5;
+        return 0.5 * Math.Log(2.0 * Math.PI) + (x + 0.5) * Math.Log(t) - t + Math.Log(sum);
+    }
 
     static double Rel(double measured, double reference)
     {
