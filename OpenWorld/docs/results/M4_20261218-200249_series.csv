@@ -1,0 +1,1293 @@
+﻿series,case,x,y
+"M4 phi86400","2체 + J2",0,-181.99672430739923
+"M4 phi86400","2체 + J2",1,-106.00790338462645
+"M4 phi86400","2체 + J2",2,-1.4689388785863635
+"M4 phi86400","2체 + J2",3,56144.061788993095
+"M4 phi86400","2체 + J2",4,-101414.14642308684
+"M4 phi86400","2체 + J2",5,-146726.21094479025
+"M4 phi86400","2체 + J2",6,61.37480838850157
+"M4 phi86400","2체 + J2",7,35.609006667565389
+"M4 phi86400","2체 + J2",8,1.1538713018345315
+"M4 phi86400","2체 + J2",9,-18267.440639626842
+"M4 phi86400","2체 + J2",10,33839.667634813493
+"M4 phi86400","2체 + J2",11,49063.502573679776
+"M4 phi86400","2체 + J2",12,166.94135608053276
+"M4 phi86400","2체 + J2",13,98.307213512484807
+"M4 phi86400","2체 + J2",14,1.26241249249586
+"M4 phi86400","2체 + J2",15,-51162.110452849083
+"M4 phi86400","2체 + J2",16,93356.394241648624
+"M4 phi86400","2체 + J2",17,134128.26714349308
+"M4 phi86400","2체 + J2",18,-0.18102852454119053
+"M4 phi86400","2체 + J2",19,-0.1053736179985086
+"M4 phi86400","2체 + J2",20,-0.00061301404740777524
+"M4 phi86400","2체 + J2",21,56.260366179737687
+"M4 phi86400","2체 + J2",22,-100.35600834525307
+"M4 phi86400","2체 + J2",23,-145.89878809126913
+"M4 phi86400","2체 + J2",24,-0.18960361654808969
+"M4 phi86400","2체 + J2",25,-0.11017848093736565
+"M4 phi86400","2체 + J2",26,-0.00147519693285677
+"M4 phi86400","2체 + J2",27,58.572064265209619
+"M4 phi86400","2체 + J2",28,-105.48642998910096
+"M4 phi86400","2체 + J2",29,-151.48216762620928
+"M4 phi86400","2체 + J2",30,-0.12043373737047885
+"M4 phi86400","2체 + J2",31,-0.070780049148487914
+"M4 phi86400","2체 + J2",32,-0.00075428887753202208
+"M4 phi86400","2체 + J2",33,36.5810700941552
+"M4 phi86400","2체 + J2",34,-66.435215056024219
+"M4 phi86400","2체 + J2",35,-96.743368022335019
+"M4 phi86400","2체만",0,-153.25944219595857
+"M4 phi86400","2체만",1,-89.20314747299949
+"M4 phi86400","2체만",2,-1.3756059740615731
+"M4 phi86400","2체만",3,47348.734692714221
+"M4 phi86400","2체만",4,-85653.704952110944
+"M4 phi86400","2체만",5,-123656.1231596354
+"M4 phi86400","2체만",6,81.416761373905629
+"M4 phi86400","2체만",7,47.2709164892081
+"M4 phi86400","2체만",8,1.3118050259216871
+"M4 phi86400","2체만",9,-24509.020700758945
+"M4 phi86400","2체만",10,45097.933324870624
+"M4 phi86400","2체만",11,65078.568829616568
+"M4 phi86400","2체만",12,185.05260020454151
+"M4 phi86400","2체만",13,108.94618004773498
+"M4 phi86400","2체만",14,1.3654956512570275
+"M4 phi86400","2체만",15,-56846.253904758705
+"M4 phi86400","2체만",16,103651.26482843692
+"M4 phi86400","2체만",17,148803.86869462821
+"M4 phi86400","2체만",18,-0.20222965368800175
+"M4 phi86400","2체만",19,-0.11782871744952095
+"M4 phi86400","2체만",20,-0.00091873195258761144
+"M4 phi86400","2체만",21,62.756968721200678
+"M4 phi86400","2체만",22,-112.39121721856586
+"M4 phi86400","2체만",23,-162.98454022721566
+"M4 phi86400","2체만",24,-0.18819439834667134
+"M4 phi86400","2체만",25,-0.10953546611006325
+"M4 phi86400","2체만",26,-0.0013993542723538905
+"M4 phi86400","2체만",27,58.228691834793487
+"M4 phi86400","2체만",28,-104.94721113436476
+"M4 phi86400","2체만",29,-150.38162443688429
+"M4 phi86400","2체만",30,-0.0778039427985155
+"M4 phi86400","2체만",31,-0.0457890514509757
+"M4 phi86400","2체만",32,-0.00055011622097806
+"M4 phi86400","2체만",33,23.443666177029517
+"M4 phi86400","2체만",34,-42.747249284851307
+"M4 phi86400","2체만",35,-62.43278780472351
+"M4 residual_norm range","k0",7260,-0.044380135614119354
+"M4 residual_norm azimuth","k0",7260,0.18423519547421061
+"M4 residual_norm elevation","k0",7260,0.90357494001078442
+"M4 residual_norm range","k0",7270,-0.37823232366918091
+"M4 residual_norm azimuth","k0",7270,1.4453585837790335
+"M4 residual_norm elevation","k0",7270,-1.1851430341541402
+"M4 residual_norm range","k0",7280,-0.14919436837317335
+"M4 residual_norm azimuth","k0",7280,0.17213482569070213
+"M4 residual_norm elevation","k0",7280,-1.3284768711466672
+"M4 residual_norm range","k0",7290,0.10399719424185605
+"M4 residual_norm azimuth","k0",7290,-1.8759407401628205
+"M4 residual_norm elevation","k0",7290,0.85231956360826588
+"M4 residual_norm range","k0",7300,-0.73113920393552689
+"M4 residual_norm azimuth","k0",7300,-0.89413914034459641
+"M4 residual_norm elevation","k0",7300,-1.6658840134298361
+"M4 residual_norm range","k0",7310,-0.031543568024972046
+"M4 residual_norm azimuth","k0",7310,2.1167475655522465
+"M4 residual_norm elevation","k0",7310,-0.54016635246600309
+"M4 residual_norm range","k0",7320,0.2175118334889703
+"M4 residual_norm azimuth","k0",7320,-0.50558364280341772
+"M4 residual_norm elevation","k0",7320,0.70762909890996617
+"M4 residual_norm range","k0",7330,-1.1350091919211991
+"M4 residual_norm azimuth","k0",7330,0.77089155786272079
+"M4 residual_norm elevation","k0",7330,0.38722472225516985
+"M4 residual_norm range","k0",7340,0.80535441470601654
+"M4 residual_norm azimuth","k0",7340,2.1435824913751302
+"M4 residual_norm elevation","k0",7340,-0.51141283928560066
+"M4 residual_norm range","k0",7350,-0.37191119154158514
+"M4 residual_norm azimuth","k0",7350,-0.24242430251732869
+"M4 residual_norm elevation","k0",7350,-0.71726256500445229
+"M4 residual_norm range","k0",7360,-1.6505042580320151
+"M4 residual_norm azimuth","k0",7360,-0.29193358240911965
+"M4 residual_norm elevation","k0",7360,-1.0906232168997623
+"M4 residual_norm range","k0",7370,0.80767272910406973
+"M4 residual_norm azimuth","k0",7370,-0.38986171475116715
+"M4 residual_norm elevation","k0",7370,1.3197602205142802
+"M4 residual_norm range","k0",7380,0.892978339459205
+"M4 residual_norm azimuth","k0",7380,0.77927377713931645
+"M4 residual_norm elevation","k0",7380,-0.865893668865679
+"M4 residual_norm range","k0",7390,1.3172682714525763
+"M4 residual_norm azimuth","k0",7390,-0.19736988347626525
+"M4 residual_norm elevation","k0",7390,-2.0759858048843478
+"M4 residual_norm range","k0",7400,0.32530618240116382
+"M4 residual_norm azimuth","k0",7400,0.93982418947944213
+"M4 residual_norm elevation","k0",7400,0.22010322040583577
+"M4 residual_norm range","k0",7410,-0.53890904845275145
+"M4 residual_norm azimuth","k0",7410,-0.37096397137380938
+"M4 residual_norm elevation","k0",7410,-0.448921369073034
+"M4 residual_norm range","k0",7420,1.3926716526952987
+"M4 residual_norm azimuth","k0",7420,0.32440842231708383
+"M4 residual_norm elevation","k0",7420,0.564809545591547
+"M4 residual_norm range","k0",7430,0.77424586904726311
+"M4 residual_norm azimuth","k0",7430,0.8806281410546597
+"M4 residual_norm elevation","k0",7430,-0.25347162422005792
+"M4 residual_norm range","k0",7440,0.83095002701156773
+"M4 residual_norm azimuth","k0",7440,0.3564424927571847
+"M4 residual_norm elevation","k0",7440,0.30915335626515389
+"M4 residual_norm range","k0",7450,-0.38487032434204593
+"M4 residual_norm azimuth","k0",7450,0.45835375874648215
+"M4 residual_norm elevation","k0",7450,0.11003057701701636
+"M4 residual_norm range","k0",7460,-1.0004051423720739
+"M4 residual_norm azimuth","k0",7460,-0.74182430710987246
+"M4 residual_norm elevation","k0",7460,0.30868025432575552
+"M4 residual_norm range","k0",7470,-1.0837072345566412
+"M4 residual_norm azimuth","k0",7470,0.78193792355888592
+"M4 residual_norm elevation","k0",7470,-0.025461108820784777
+"M4 residual_norm range","k0",7480,1.6856719790212082
+"M4 residual_norm azimuth","k0",7480,-1.9910838250197633
+"M4 residual_norm elevation","k0",7480,-1.4697395771539443
+"M4 residual_norm range","k0",7490,0.54580523269578407
+"M4 residual_norm azimuth","k0",7490,-0.95151323133674892
+"M4 residual_norm elevation","k0",7490,-0.75682955535316387
+"M4 residual_norm range","k0",7500,-2.0431413953474475
+"M4 residual_norm azimuth","k0",7500,-0.10708891730487521
+"M4 residual_norm elevation","k0",7500,1.5398110919594248
+"M4 residual_norm range","k0",7510,-0.48160379667478992
+"M4 residual_norm azimuth","k0",7510,-0.71840806047941375
+"M4 residual_norm elevation","k0",7510,-0.76693227316403434
+"M4 residual_norm range","k0",7520,0.027221543177802232
+"M4 residual_norm azimuth","k0",7520,-0.15086563782917503
+"M4 residual_norm elevation","k0",7520,0.090773241286048356
+"M4 residual_norm range","k0",7530,0.45132306036066439
+"M4 residual_norm azimuth","k0",7530,-0.73191514766991728
+"M4 residual_norm elevation","k0",7530,-1.0076395351121841
+"M4 residual_norm range","k0",7540,-1.0872223214619225
+"M4 residual_norm azimuth","k0",7540,0.076280308588196649
+"M4 residual_norm elevation","k0",7540,-1.8516846989205789
+"M4 residual_norm range","k0",7550,-0.44232433501747437
+"M4 residual_norm azimuth","k0",7550,-1.2120108098693048
+"M4 residual_norm elevation","k0",7550,-0.24829867689937207
+"M4 residual_norm range","k0",13010,0.3077635117506361
+"M4 residual_norm azimuth","k0",13010,1.0152226391363057
+"M4 residual_norm elevation","k0",13010,-0.22771531768674907
+"M4 residual_norm range","k0",13020,0.1268335894565098
+"M4 residual_norm azimuth","k0",13020,2.29229560785036
+"M4 residual_norm elevation","k0",13020,0.93276520743681057
+"M4 residual_norm range","k0",13030,-0.87776649725128664
+"M4 residual_norm azimuth","k0",13030,0.99759542483632768
+"M4 residual_norm elevation","k0",13030,1.6240618714874175
+"M4 residual_norm range","k0",13040,0.69219333227010793
+"M4 residual_norm azimuth","k0",13040,-0.31503411383946944
+"M4 residual_norm elevation","k0",13040,0.53733442678651833
+"M4 residual_norm range","k0",13050,0.22421439780373476
+"M4 residual_norm azimuth","k0",13050,-0.19750725431575555
+"M4 residual_norm elevation","k0",13050,-0.4010057788360426
+"M4 residual_norm range","k0",13060,0.47180200006096129
+"M4 residual_norm azimuth","k0",13060,1.1598472939837678
+"M4 residual_norm elevation","k0",13060,0.44664338418248811
+"M4 residual_norm range","k0",13070,-0.45170871037498728
+"M4 residual_norm azimuth","k0",13070,0.44450095571785897
+"M4 residual_norm elevation","k0",13070,0.12589978395324214
+"M4 residual_norm range","k0",13080,-1.3234761888838875
+"M4 residual_norm azimuth","k0",13080,1.3809291222143145
+"M4 residual_norm elevation","k0",13080,-0.24566150568037387
+"M4 residual_norm range","k0",13090,0.1099269335554709
+"M4 residual_norm azimuth","k0",13090,0.84313318428713457
+"M4 residual_norm elevation","k0",13090,0.657742371069386
+"M4 residual_norm range","k0",13100,-0.69792969203490429
+"M4 residual_norm azimuth","k0",13100,0.75004475857580255
+"M4 residual_norm elevation","k0",13100,-0.92083394251195372
+"M4 residual_norm range","k0",13110,-0.42638178960032747
+"M4 residual_norm azimuth","k0",13110,-2.0163176640584379
+"M4 residual_norm elevation","k0",13110,1.0850117012414331
+"M4 residual_norm range","k0",13120,1.617968801679126
+"M4 residual_norm azimuth","k0",13120,-1.2001872303963055
+"M4 residual_norm elevation","k0",13120,-0.31346940860810707
+"M4 residual_norm range","k0",13130,-0.89582594846433494
+"M4 residual_norm azimuth","k0",13130,1.1040151533319007
+"M4 residual_norm elevation","k0",13130,-0.11753531690613403
+"M4 residual_norm range","k0",13140,-0.097143188145309978
+"M4 residual_norm azimuth","k0",13140,0.268489840281009
+"M4 residual_norm elevation","k0",13140,-0.15983411471112716
+"M4 residual_norm range","k0",13150,-1.0960591888306226
+"M4 residual_norm azimuth","k0",13150,-2.3929646566399345
+"M4 residual_norm elevation","k0",13150,0.19705091476941017
+"M4 residual_norm range","k0",13160,-0.68006194065901582
+"M4 residual_norm azimuth","k0",13160,-1.0309208916311638
+"M4 residual_norm elevation","k0",13160,-0.126506670946476
+"M4 residual_norm range","k0",13170,1.2637016211328955
+"M4 residual_norm azimuth","k0",13170,-0.19626124488025523
+"M4 residual_norm elevation","k0",13170,0.20294424278542797
+"M4 residual_norm range","k0",13180,0.59068240366286773
+"M4 residual_norm azimuth","k0",13180,1.3355287115676822
+"M4 residual_norm elevation","k0",13180,1.1810777928981471
+"M4 residual_norm range","k0",13190,1.038638639306555
+"M4 residual_norm azimuth","k0",13190,-0.02351124449362885
+"M4 residual_norm elevation","k0",13190,-0.46092884034107184
+"M4 residual_norm range","k0",13200,0.59924809145286417
+"M4 residual_norm azimuth","k0",13200,0.03944390689385445
+"M4 residual_norm elevation","k0",13200,-1.6002880685513305
+"M4 residual_norm range","k0",13210,0.75074791698170884
+"M4 residual_norm azimuth","k0",13210,-0.099397487775185117
+"M4 residual_norm elevation","k0",13210,-0.21232012929970034
+"M4 residual_norm range","k0",13220,0.8870219500067833
+"M4 residual_norm azimuth","k0",13220,-0.012761590575622634
+"M4 residual_norm elevation","k0",13220,0.026728982301348559
+"M4 residual_norm range","k0",13230,0.780668607978896
+"M4 residual_norm azimuth","k0",13230,0.63721291528143109
+"M4 residual_norm elevation","k0",13230,1.1100474450413169
+"M4 residual_norm range","k0",13240,-0.29359917385818335
+"M4 residual_norm azimuth","k0",13240,0.54688613853933221
+"M4 residual_norm elevation","k0",13240,-0.329064748932634
+"M4 residual_norm range","k0",13250,-1.0917237193098117
+"M4 residual_norm azimuth","k0",13250,0.33645669725158978
+"M4 residual_norm elevation","k0",13250,-0.75548842137109207
+"M4 residual_norm range","k0",13260,-0.77612711858137118
+"M4 residual_norm azimuth","k0",13260,-0.37727087335886167
+"M4 residual_norm elevation","k0",13260,1.5877646890189072
+"M4 residual_norm range","k0",13270,0.16369209893127845
+"M4 residual_norm azimuth","k0",13270,1.2431274541148112
+"M4 residual_norm elevation","k0",13270,1.2147019689436576
+"M4 residual_norm range","k0",13280,-1.6639895882008204
+"M4 residual_norm azimuth","k0",13280,-0.87176068781427163
+"M4 residual_norm elevation","k0",13280,-0.32768658945927526
+"M4 residual_norm range","k0",13290,-0.52305171798252559
+"M4 residual_norm azimuth","k0",13290,0.70162871979370323
+"M4 residual_norm elevation","k0",13290,0.4935543276496262
+"M4 residual_norm range","k0",13300,-0.791512217097079
+"M4 residual_norm azimuth","k0",13300,0.22407913242716063
+"M4 residual_norm elevation","k0",13300,-1.0292719717849013
+"M4 residual_norm range","k0",13310,-1.8079319727803522
+"M4 residual_norm azimuth","k0",13310,0.66717869137981234
+"M4 residual_norm elevation","k0",13310,-0.41766839240065612
+"M4 residual_norm range","k0",13320,-0.47147245995802223
+"M4 residual_norm azimuth","k0",13320,-0.72437448354893774
+"M4 residual_norm elevation","k0",13320,-0.93899295217722345
+"M4 residual_norm range","k0",13330,-0.4933018818974233
+"M4 residual_norm azimuth","k0",13330,0.9736813199614256
+"M4 residual_norm elevation","k0",13330,-0.20782530840841315
+"M4 residual_norm range","k0",13340,3.0447642913941309
+"M4 residual_norm azimuth","k0",13340,0.617206408156417
+"M4 residual_norm elevation","k0",13340,0.039746990540447356
+"M4 residual_norm range","k0",13350,1.5207777462137528
+"M4 residual_norm azimuth","k0",13350,-2.14680903177043
+"M4 residual_norm elevation","k0",13350,1.734033210269561
+"M4 residual_norm range","k0",66980,0.92011036274470825
+"M4 residual_norm azimuth","k0",66980,-0.37935286096745974
+"M4 residual_norm elevation","k0",66980,1.787464454916448
+"M4 residual_norm range","k0",66990,-0.64815658224688377
+"M4 residual_norm azimuth","k0",66990,2.0293226591607896
+"M4 residual_norm elevation","k0",66990,0.56944390681349977
+"M4 residual_norm range","k0",67000,-0.73883390775790758
+"M4 residual_norm azimuth","k0",67000,1.4511581091003638
+"M4 residual_norm elevation","k0",67000,-0.93105249505168108
+"M4 residual_norm range","k0",67010,1.0915264089817356
+"M4 residual_norm azimuth","k0",67010,-0.18348466846987327
+"M4 residual_norm elevation","k0",67010,-0.34601024112396617
+"M4 residual_norm range","k0",67020,0.13004141928831814
+"M4 residual_norm azimuth","k0",67020,-0.372710813369819
+"M4 residual_norm elevation","k0",67020,-0.56018065491426361
+"M4 residual_norm range","k0",67030,-0.43375273787660262
+"M4 residual_norm azimuth","k0",67030,1.1047330568856149
+"M4 residual_norm elevation","k0",67030,0.55847855776364874
+"M4 residual_norm range","k0",67040,-0.57894940114238125
+"M4 residual_norm azimuth","k0",67040,1.6638214862537009
+"M4 residual_norm elevation","k0",67040,1.3851628347705771
+"M4 residual_norm range","k0",67050,-0.03589914092572144
+"M4 residual_norm azimuth","k0",67050,0.78245203839817834
+"M4 residual_norm elevation","k0",67050,0.44674969081984062
+"M4 residual_norm range","k0",67060,-0.035478881932249351
+"M4 residual_norm azimuth","k0",67060,0.59507034371370049
+"M4 residual_norm elevation","k0",67060,-0.14494009978884265
+"M4 residual_norm range","k0",67070,0.3662421259605253
+"M4 residual_norm azimuth","k0",67070,-0.92814129600964013
+"M4 residual_norm elevation","k0",67070,-1.8048526664248687
+"M4 residual_norm range","k0",67080,0.89516291886866384
+"M4 residual_norm azimuth","k0",67080,-0.539201463609597
+"M4 residual_norm elevation","k0",67080,0.632662108938123
+"M4 residual_norm range","k0",67090,-0.36285809815126413
+"M4 residual_norm azimuth","k0",67090,-1.4711235547733625
+"M4 residual_norm elevation","k0",67090,-2.6986775244343666
+"M4 residual_norm range","k0",67100,-1.6082031517044015
+"M4 residual_norm azimuth","k0",67100,0.75060572353896937
+"M4 residual_norm elevation","k0",67100,0.16459968132600142
+"M4 residual_norm range","k0",67110,1.1757614739281053
+"M4 residual_norm azimuth","k0",67110,1.6787498028113002
+"M4 residual_norm elevation","k0",67110,-0.212389152949331
+"M4 residual_norm range","k0",67120,1.119109127239426
+"M4 residual_norm azimuth","k0",67120,-1.0133304154730338
+"M4 residual_norm elevation","k0",67120,0.76127298528209675
+"M4 residual_norm range","k0",67130,0.14123227218760803
+"M4 residual_norm azimuth","k0",67130,0.18259856578295092
+"M4 residual_norm elevation","k0",67130,0.39979960927783775
+"M4 residual_norm range","k0",67140,-0.95790627658516314
+"M4 residual_norm azimuth","k0",67140,0.26917446302705839
+"M4 residual_norm elevation","k0",67140,0.95269120195720347
+"M4 residual_norm range","k0",67150,0.62101645364691649
+"M4 residual_norm azimuth","k0",67150,-0.56744614531353132
+"M4 residual_norm elevation","k0",67150,0.21629892300820686
+"M4 residual_norm range","k0",67160,0.157745927549513
+"M4 residual_norm azimuth","k0",67160,0.51356663834548966
+"M4 residual_norm elevation","k0",67160,-0.29544251499106211
+"M4 residual_norm range","k0",67170,0.65973256585039053
+"M4 residual_norm azimuth","k0",67170,-0.63909603265406678
+"M4 residual_norm elevation","k0",67170,1.5790883225849193
+"M4 residual_norm range","k0",67180,-1.1542561633405057
+"M4 residual_norm azimuth","k0",67180,-0.30559393271001117
+"M4 residual_norm elevation","k0",67180,-0.83491967928080524
+"M4 residual_norm range","k0",67190,-0.48545465306233382
+"M4 residual_norm azimuth","k0",67190,-0.22251179170104202
+"M4 residual_norm elevation","k0",67190,-1.2931030842034561
+"M4 residual_norm range","k0",67200,-0.480888286665504
+"M4 residual_norm azimuth","k0",67200,0.793509799764987
+"M4 residual_norm elevation","k0",67200,1.5763361471029504
+"M4 residual_norm range","k0",67210,0.59520618419810489
+"M4 residual_norm azimuth","k0",67210,-2.3514868439667791
+"M4 residual_norm elevation","k0",67210,-1.5594657430621011
+"M4 residual_norm range","k0",67220,0.914959950159755
+"M4 residual_norm azimuth","k0",67220,-0.31609112672878825
+"M4 residual_norm elevation","k0",67220,0.53159047011728577
+"M4 residual_norm range","k0",67230,-0.36991584113366116
+"M4 residual_norm azimuth","k0",67230,0.38431915829170871
+"M4 residual_norm elevation","k0",67230,0.43075045052398026
+"M4 residual_norm range","k0",67240,1.2228058352093285
+"M4 residual_norm azimuth","k0",67240,-0.40333171815844976
+"M4 residual_norm elevation","k0",67240,0.40699835308978033
+"M4 residual_norm range","k0",67250,-1.8467710157210604
+"M4 residual_norm azimuth","k0",67250,-0.38164975752742353
+"M4 residual_norm elevation","k0",67250,0.40364482877004743
+"M4 residual_norm range","k0",67260,1.5878151674087349
+"M4 residual_norm azimuth","k0",67260,-1.0464164869231891
+"M4 residual_norm elevation","k0",67260,-0.9082931071330026
+"M4 residual_norm range","k0",67270,-0.1102303519473935
+"M4 residual_norm azimuth","k0",67270,0.17398185873157687
+"M4 residual_norm elevation","k0",67270,0.32690749090805049
+"M4 residual_norm range","k0",67280,-0.32197918537804071
+"M4 residual_norm azimuth","k0",67280,0.16768591693541246
+"M4 residual_norm elevation","k0",67280,2.0346982770914592
+"M4 residual_norm range","k0",72720,-0.0092565884415307664
+"M4 residual_norm azimuth","k0",72720,-0.26421890013974264
+"M4 residual_norm elevation","k0",72720,-1.2671344643678668
+"M4 residual_norm range","k0",72730,0.26881312492150755
+"M4 residual_norm azimuth","k0",72730,1.4684333566902483
+"M4 residual_norm elevation","k0",72730,0.35709906751031528
+"M4 residual_norm range","k0",72740,1.332586764624466
+"M4 residual_norm azimuth","k0",72740,1.5078825412133414
+"M4 residual_norm elevation","k0",72740,-1.3235873752373613
+"M4 residual_norm range","k0",72750,-1.674839323300148
+"M4 residual_norm azimuth","k0",72750,0.11080768109599273
+"M4 residual_norm elevation","k0",72750,0.12046912960878867
+"M4 residual_norm range","k0",72760,0.29692734328818915
+"M4 residual_norm azimuth","k0",72760,0.85986618325173092
+"M4 residual_norm elevation","k0",72760,-0.23086423543436968
+"M4 residual_norm range","k0",72770,-1.1158962488025281
+"M4 residual_norm azimuth","k0",72770,-0.83197250739959838
+"M4 residual_norm elevation","k0",72770,0.54165507057598328
+"M4 residual_norm range","k0",72780,-1.1129294370221032
+"M4 residual_norm azimuth","k0",72780,0.14621445708965786
+"M4 residual_norm elevation","k0",72780,0.023409758814794526
+"M4 residual_norm range","k0",72790,1.0832685489276628
+"M4 residual_norm azimuth","k0",72790,-0.98021090805885069
+"M4 residual_norm elevation","k0",72790,-0.59824193162146722
+"M4 residual_norm range","k0",72800,0.62773715155799437
+"M4 residual_norm azimuth","k0",72800,0.945440605671223
+"M4 residual_norm elevation","k0",72800,-1.2321758495230253
+"M4 residual_norm range","k0",72810,2.1322568591699564
+"M4 residual_norm azimuth","k0",72810,0.16426579352705478
+"M4 residual_norm elevation","k0",72810,-0.914484607089191
+"M4 residual_norm range","k0",72820,-0.44409568918126752
+"M4 residual_norm azimuth","k0",72820,0.35084419857338461
+"M4 residual_norm elevation","k0",72820,1.1383775959340805
+"M4 residual_norm range","k0",72830,0.47262045671914166
+"M4 residual_norm azimuth","k0",72830,-1.3758287106838067
+"M4 residual_norm elevation","k0",72830,-0.036597073694090224
+"M4 residual_norm range","k0",72840,1.6578764160158244
+"M4 residual_norm azimuth","k0",72840,0.83714988084219977
+"M4 residual_norm elevation","k0",72840,-2.5597767266969358
+"M4 residual_norm range","k0",72850,-0.19694948980486515
+"M4 residual_norm azimuth","k0",72850,0.22889530176784056
+"M4 residual_norm elevation","k0",72850,0.66187292300628853
+"M4 residual_norm range","k0",72860,1.3459324026257491
+"M4 residual_norm azimuth","k0",72860,0.22219755395318533
+"M4 residual_norm elevation","k0",72860,0.49483304164689129
+"M4 residual_norm range","k0",72870,0.22096992558999773
+"M4 residual_norm azimuth","k0",72870,1.2133146616152197
+"M4 residual_norm elevation","k0",72870,-0.1647961364545206
+"M4 residual_norm range","k0",72880,-2.2839773830583
+"M4 residual_norm azimuth","k0",72880,0.98787210916174828
+"M4 residual_norm elevation","k0",72880,-0.611874070785909
+"M4 residual_norm range","k0",72890,-0.6667321163718043
+"M4 residual_norm azimuth","k0",72890,0.17755079240188792
+"M4 residual_norm elevation","k0",72890,-0.53301666765678146
+"M4 residual_norm range","k0",72900,-0.70933859434489932
+"M4 residual_norm azimuth","k0",72900,2.2360677344987834
+"M4 residual_norm elevation","k0",72900,0.95320644016141209
+"M4 residual_norm range","k0",72910,-0.38197296858015761
+"M4 residual_norm azimuth","k0",72910,-1.6733962044288964
+"M4 residual_norm elevation","k0",72910,-1.3597240797007255
+"M4 residual_norm range","k0",72920,0.51834782537980573
+"M4 residual_norm azimuth","k0",72920,0.55918387986744278
+"M4 residual_norm elevation","k0",72920,-0.51634535353248823
+"M4 residual_norm range","k0",72930,0.58170548617226814
+"M4 residual_norm azimuth","k0",72930,0.54262329720984015
+"M4 residual_norm elevation","k0",72930,0.68288489004590047
+"M4 residual_norm range","k0",72940,-0.72423582857936708
+"M4 residual_norm azimuth","k0",72940,1.1101067102275739
+"M4 residual_norm elevation","k0",72940,-0.90642278033780044
+"M4 residual_norm range","k0",72950,0.088166423472557653
+"M4 residual_norm azimuth","k0",72950,-0.40509997768145112
+"M4 residual_norm elevation","k0",72950,0.79650018627806884
+"M4 residual_norm range","k0",72960,-0.78899426735006273
+"M4 residual_norm azimuth","k0",72960,0.4074047585935951
+"M4 residual_norm elevation","k0",72960,-0.73969367044613044
+"M4 residual_norm range","k0",72970,-0.50368854474527325
+"M4 residual_norm azimuth","k0",72970,0.087150902016179352
+"M4 residual_norm elevation","k0",72970,-0.178422151940869
+"M4 residual_norm range","k0",72980,-1.2073400114900323
+"M4 residual_norm azimuth","k0",72980,-1.0304405594465371
+"M4 residual_norm elevation","k0",72980,0.92249059175460746
+"M4 residual_norm range","k0",72990,-0.066242323759979627
+"M4 residual_norm azimuth","k0",72990,3.260377329117758
+"M4 residual_norm elevation","k0",72990,-0.38187551113720886
+"M4 residual_norm range","k0",73000,1.603561376828111
+"M4 residual_norm azimuth","k0",73000,-1.5550522521794194
+"M4 residual_norm elevation","k0",73000,2.4497832086131486
+"M4 residual_norm range","k0",73010,-0.35336933831331407
+"M4 residual_norm azimuth","k0",73010,1.7871585598759534
+"M4 residual_norm elevation","k0",73010,-0.56639659900818973
+"M4 residual_norm range","k0",73020,-0.2072071145676091
+"M4 residual_norm azimuth","k0",73020,-1.3572313876882265
+"M4 residual_norm elevation","k0",73020,-0.54311201699742551
+"M4 residual_norm range","k0",73030,-1.2911993046827774
+"M4 residual_norm azimuth","k0",73030,0.35555258972788734
+"M4 residual_norm elevation","k0",73030,0.036278907873418642
+"M4 residual_norm range","k0",73040,1.5879448481882719
+"M4 residual_norm azimuth","k0",73040,0.65764374033626571
+"M4 residual_norm elevation","k0",73040,0.11596808051079646
+"M4 residual_norm range","k0",73050,0.5036173175994918
+"M4 residual_norm azimuth","k0",73050,-0.059441144252174331
+"M4 residual_norm elevation","k0",73050,0.525623109094871
+"M4 residual_norm range","k0",73060,0.60029849460079276
+"M4 residual_norm azimuth","k0",73060,1.4213677364181871
+"M4 residual_norm elevation","k0",73060,0.96280610123716226
+"M4 residual_norm range","k0",73070,0.95418823109412187
+"M4 residual_norm azimuth","k0",73070,0.90676940211143908
+"M4 residual_norm elevation","k0",73070,-0.35872806337433194
+"M4 mc nees","N100",0,1.2250105473613075
+"M4 mc cost","N100",0,375.6452431805547
+"M4 mc norm_err x","N100",0,0.018826316976276264
+"M4 mc norm_err y","N100",0,0.36717202891896727
+"M4 mc norm_err z","N100",0,0.47132276738192835
+"M4 mc norm_err vx","N100",0,-0.51066246741805665
+"M4 mc norm_err vy","N100",0,-0.36478949317693754
+"M4 mc norm_err vz","N100",0,-0.633408873856177
+"M4 mc nees","N100",1,5.892675183560641
+"M4 mc cost","N100",1,333.20287784733711
+"M4 mc norm_err x","N100",1,-0.690858531643739
+"M4 mc norm_err y","N100",1,0.70911679273982786
+"M4 mc norm_err z","N100",1,0.4238194001744896
+"M4 mc norm_err vx","N100",1,-0.43083482708129656
+"M4 mc norm_err vy","N100",1,-0.885671327206687
+"M4 mc norm_err vz","N100",1,0.60764348217625253
+"M4 mc nees","N100",2,9.5076751623710152
+"M4 mc cost","N100",2,387.92337818875171
+"M4 mc norm_err x","N100",2,1.0277658644403485
+"M4 mc norm_err y","N100",2,1.3081489364420735
+"M4 mc norm_err z","N100",2,0.55151582452728309
+"M4 mc norm_err vx","N100",2,-0.62389796932167685
+"M4 mc norm_err vy","N100",2,-1.5993017317377876
+"M4 mc norm_err vz","N100",2,-1.8828317817518025
+"M4 mc nees","N100",3,10.350162971888494
+"M4 mc cost","N100",3,410.64758512114929
+"M4 mc norm_err x","N100",3,-1.0966523303479028
+"M4 mc norm_err y","N100",3,0.72574083101059883
+"M4 mc norm_err z","N100",3,0.87642759121389657
+"M4 mc norm_err vx","N100",3,-1.085283278979853
+"M4 mc norm_err vy","N100",3,0.0938114691608692
+"M4 mc norm_err vz","N100",3,-0.93208695698009458
+"M4 mc nees","N100",4,6.2918326587096089
+"M4 mc cost","N100",4,379.16977153093382
+"M4 mc norm_err x","N100",4,1.8457448578310827
+"M4 mc norm_err y","N100",4,-0.37909894763589652
+"M4 mc norm_err z","N100",4,-0.27763446578521855
+"M4 mc norm_err vx","N100",4,0.38015352090734822
+"M4 mc norm_err vy","N100",4,-0.1656581508786015
+"M4 mc norm_err vz","N100",4,-1.2817091551612037
+"M4 mc nees","N100",5,9.5579645406833151
+"M4 mc cost","N100",5,429.18594694147822
+"M4 mc norm_err x","N100",5,-0.098128110882918215
+"M4 mc norm_err y","N100",5,-1.4799289334354448
+"M4 mc norm_err z","N100",5,-0.92173080030228371
+"M4 mc norm_err vx","N100",5,1.131640683472833
+"M4 mc norm_err vy","N100",5,1.6965310503855717
+"M4 mc norm_err vz","N100",5,1.2766026751205757
+"M4 mc nees","N100",6,11.654818612604686
+"M4 mc cost","N100",6,386.582205672032
+"M4 mc norm_err x","N100",6,1.0296035913407273
+"M4 mc norm_err y","N100",6,-1.090556769293556
+"M4 mc norm_err z","N100",6,-0.82218897428009508
+"M4 mc norm_err vx","N100",6,1.0660279278523159
+"M4 mc norm_err vy","N100",6,0.767524844756227
+"M4 mc norm_err vz","N100",6,0.35759847184484878
+"M4 mc nees","N100",7,5.5413844823633553
+"M4 mc cost","N100",7,389.08588476946744
+"M4 mc norm_err x","N100",7,-0.14036653578788016
+"M4 mc norm_err y","N100",7,-0.88474130604596923
+"M4 mc norm_err z","N100",7,-0.72169822775839376
+"M4 mc norm_err vx","N100",7,0.70529029845487112
+"M4 mc norm_err vy","N100",7,0.97234837869777613
+"M4 mc norm_err vz","N100",7,0.9584399926043029
+"M4 mc nees","N100",8,13.299370938431821
+"M4 mc cost","N100",8,350.16154557261507
+"M4 mc norm_err x","N100",8,2.425953218420335
+"M4 mc norm_err y","N100",8,-1.4489075106489255
+"M4 mc norm_err z","N100",8,-1.2345540866109375
+"M4 mc norm_err vx","N100",8,1.1762747428039617
+"M4 mc norm_err vy","N100",8,1.1255302670265952
+"M4 mc norm_err vz","N100",8,-1.3537065273211006
+"M4 mc nees","N100",9,7.2700824025087059
+"M4 mc cost","N100",9,385.06831266627637
+"M4 mc norm_err x","N100",9,0.10152526948849669
+"M4 mc norm_err y","N100",9,-2.0172767677054866
+"M4 mc norm_err z","N100",9,-1.5841972231780266
+"M4 mc norm_err vx","N100",9,1.7027537853351815
+"M4 mc norm_err vy","N100",9,1.7843261308878697
+"M4 mc norm_err vz","N100",9,2.3411568435228856
+"M4 mc nees","N100",10,7.6810238975886023
+"M4 mc cost","N100",10,397.5729810745903
+"M4 mc norm_err x","N100",10,1.1630546250393852
+"M4 mc norm_err y","N100",10,0.30202957791376356
+"M4 mc norm_err z","N100",10,0.35624360841439945
+"M4 mc norm_err vx","N100",10,-0.14384134583555286
+"M4 mc norm_err vy","N100",10,-1.0676976000319489
+"M4 mc norm_err vz","N100",10,-0.70128022936786982
+"M4 mc nees","N100",11,7.1164861888973974
+"M4 mc cost","N100",11,333.38316536639888
+"M4 mc norm_err x","N100",11,0.99885494312348977
+"M4 mc norm_err y","N100",11,-0.077769986061589136
+"M4 mc norm_err z","N100",11,-0.73636928916998567
+"M4 mc norm_err vx","N100",11,0.39413483239389024
+"M4 mc norm_err vy","N100",11,0.370730365818442
+"M4 mc norm_err vz","N100",11,-1.3465650021644684
+"M4 mc nees","N100",12,5.4246489185024984
+"M4 mc cost","N100",12,388.95497221900547
+"M4 mc norm_err x","N100",12,0.016246553501296217
+"M4 mc norm_err y","N100",12,-1.4501706117698843
+"M4 mc norm_err z","N100",12,-1.2987103944192318
+"M4 mc norm_err vx","N100",12,1.4477354423185378
+"M4 mc norm_err vy","N100",12,1.3496112652058263
+"M4 mc norm_err vz","N100",12,1.8974050835674061
+"M4 mc nees","N100",13,5.922202214205754
+"M4 mc cost","N100",13,362.35398189225441
+"M4 mc norm_err x","N100",13,-0.4986837631066437
+"M4 mc norm_err y","N100",13,-0.45383440187994162
+"M4 mc norm_err z","N100",13,-0.77306705492250849
+"M4 mc norm_err vx","N100",13,0.61328596211366559
+"M4 mc norm_err vy","N100",13,0.8626000042106472
+"M4 mc norm_err vz","N100",13,0.83538475713649329
+"M4 mc nees","N100",14,10.179754599041189
+"M4 mc cost","N100",14,370.07675086464741
+"M4 mc norm_err x","N100",14,-1.5925588149417917
+"M4 mc norm_err y","N100",14,-0.3307340478901819
+"M4 mc norm_err z","N100",14,0.054152945951883934
+"M4 mc norm_err vx","N100",14,-0.14423807273082329
+"M4 mc norm_err vy","N100",14,1.1998629321909053
+"M4 mc norm_err vz","N100",14,0.84769127264410615
+"M4 mc nees","N100",15,3.0646591694385279
+"M4 mc cost","N100",15,379.57794770683734
+"M4 mc norm_err x","N100",15,-0.13232142358763338
+"M4 mc norm_err y","N100",15,1.1172965845370779
+"M4 mc norm_err z","N100",15,1.2398244781796208
+"M4 mc norm_err vx","N100",15,-1.0848000959423527
+"M4 mc norm_err vy","N100",15,-1.3542356644409328
+"M4 mc norm_err vz","N100",15,-0.82205002851994347
+"M4 mc nees","N100",16,4.404792837878631
+"M4 mc cost","N100",16,379.68920285815278
+"M4 mc norm_err x","N100",16,0.53404829585835034
+"M4 mc norm_err y","N100",16,-1.5428570099466059
+"M4 mc norm_err z","N100",16,-1.0906087919489056
+"M4 mc norm_err vx","N100",16,1.2178512414833986
+"M4 mc norm_err vy","N100",16,1.4962151762400113
+"M4 mc norm_err vz","N100",16,0.89785884180062325
+"M4 mc nees","N100",17,7.00381085491972
+"M4 mc cost","N100",17,401.145366552124
+"M4 mc norm_err x","N100",17,-1.0437707904468836
+"M4 mc norm_err y","N100",17,-1.2023836568950921
+"M4 mc norm_err z","N100",17,-1.0494100707927272
+"M4 mc norm_err vx","N100",17,0.96812360959754262
+"M4 mc norm_err vy","N100",17,1.40430764355318
+"M4 mc norm_err vz","N100",17,2.3659169705786138
+"M4 mc nees","N100",18,2.9590360186884936
+"M4 mc cost","N100",18,347.2839601839766
+"M4 mc norm_err x","N100",18,-0.95956522499300789
+"M4 mc norm_err y","N100",18,0.27134053621102466
+"M4 mc norm_err z","N100",18,-0.047834271272929704
+"M4 mc norm_err vx","N100",18,-0.16953249128324374
+"M4 mc norm_err vy","N100",18,0.096988984058094224
+"M4 mc norm_err vz","N100",18,0.56287452139117411
+"M4 mc nees","N100",19,2.3940926540544751
+"M4 mc cost","N100",19,384.95437717737184
+"M4 mc norm_err x","N100",19,0.60494788560153789
+"M4 mc norm_err y","N100",19,-0.11341909287287648
+"M4 mc norm_err z","N100",19,0.23947878750787271
+"M4 mc norm_err vx","N100",19,-0.083012500049036125
+"M4 mc norm_err vy","N100",19,-0.3252638492644081
+"M4 mc norm_err vz","N100",19,-0.27085725836012031
+"M4 mc nees","N100",20,3.276246601281855
+"M4 mc cost","N100",20,372.52585467053729
+"M4 mc norm_err x","N100",20,1.2942957419629884
+"M4 mc norm_err y","N100",20,-0.69138576986585765
+"M4 mc norm_err z","N100",20,-0.56137541410995428
+"M4 mc norm_err vx","N100",20,0.71264745380899075
+"M4 mc norm_err vy","N100",20,0.27368526044525776
+"M4 mc norm_err vz","N100",20,-0.29516804015616166
+"M4 mc nees","N100",21,3.1169903792761033
+"M4 mc cost","N100",21,381.10601717630652
+"M4 mc norm_err x","N100",21,-0.79871941619041431
+"M4 mc norm_err y","N100",21,-0.42784255715999686
+"M4 mc norm_err z","N100",21,-0.38702384745337409
+"M4 mc norm_err vx","N100",21,0.24929315658481085
+"M4 mc norm_err vy","N100",21,0.814842428698605
+"M4 mc norm_err vz","N100",21,0.88408149056408425
+"M4 mc nees","N100",22,5.3842236286363914
+"M4 mc cost","N100",22,463.68420148612131
+"M4 mc norm_err x","N100",22,-0.84895269164388343
+"M4 mc norm_err y","N100",22,0.85099311319598236
+"M4 mc norm_err z","N100",22,0.47602010576018766
+"M4 mc norm_err vx","N100",22,-0.73536049452694452
+"M4 mc norm_err vy","N100",22,-0.16491636963794115
+"M4 mc norm_err vz","N100",22,-0.74041575519947644
+"M4 mc nees","N100",23,7.5396885848826969
+"M4 mc cost","N100",23,369.22552507812253
+"M4 mc norm_err x","N100",23,0.29491286245055737
+"M4 mc norm_err y","N100",23,0.15195013353529083
+"M4 mc norm_err z","N100",23,-0.16431352687851492
+"M4 mc norm_err vx","N100",23,0.097826672979235918
+"M4 mc norm_err vy","N100",23,-0.48626419425109041
+"M4 mc norm_err vz","N100",23,0.13920299564869082
+"M4 mc nees","N100",24,3.9301817314262735
+"M4 mc cost","N100",24,409.25731546445854
+"M4 mc norm_err x","N100",24,1.0626758678053507
+"M4 mc norm_err y","N100",24,0.028488756433978465
+"M4 mc norm_err z","N100",24,0.024809367303487082
+"M4 mc norm_err vx","N100",24,0.18563167423467636
+"M4 mc norm_err vy","N100",24,-0.35091011561017454
+"M4 mc norm_err vz","N100",24,-0.79826281905474272
+"M4 mc nees","N100",25,2.8535082127928035
+"M4 mc cost","N100",25,363.62820599906223
+"M4 mc norm_err x","N100",25,-0.018694582148275882
+"M4 mc norm_err y","N100",25,0.61581201685027942
+"M4 mc norm_err z","N100",25,0.45238764458349007
+"M4 mc norm_err vx","N100",25,-0.51007524973000884
+"M4 mc norm_err vy","N100",25,-0.35053338335137596
+"M4 mc norm_err vz","N100",25,-0.99789975208951409
+"M4 mc nees","N100",26,12.797889243578538
+"M4 mc cost","N100",26,412.32220029556066
+"M4 mc norm_err x","N100",26,0.67147113584200824
+"M4 mc norm_err y","N100",26,1.5262952168740005
+"M4 mc norm_err z","N100",26,1.5155871911086602
+"M4 mc norm_err vx","N100",26,-1.6603527357460779
+"M4 mc norm_err vy","N100",26,-1.8810490326011102
+"M4 mc norm_err vz","N100",26,-2.4344602961681918
+"M4 mc nees","N100",27,2.7091696994502854
+"M4 mc cost","N100",27,384.24932509935689
+"M4 mc norm_err x","N100",27,-0.5534494061683719
+"M4 mc norm_err y","N100",27,0.55020264738489855
+"M4 mc norm_err z","N100",27,0.32707131488850838
+"M4 mc norm_err vx","N100",27,-0.44332360808580185
+"M4 mc norm_err vy","N100",27,-0.13342690124246359
+"M4 mc norm_err vz","N100",27,-0.396073048072467
+"M4 mc nees","N100",28,10.718305411312031
+"M4 mc cost","N100",28,363.56077242747364
+"M4 mc norm_err x","N100",28,-0.87908900989575989
+"M4 mc norm_err y","N100",28,1.1787575699103394
+"M4 mc norm_err z","N100",28,0.85679626459376657
+"M4 mc norm_err vx","N100",28,-1.3025422868796988
+"M4 mc norm_err vy","N100",28,-0.46185943341249325
+"M4 mc norm_err vz","N100",28,-1.4001870804962562
+"M4 mc nees","N100",29,15.462484166717331
+"M4 mc cost","N100",29,371.23658054136627
+"M4 mc norm_err x","N100",29,-0.26567879747705653
+"M4 mc norm_err y","N100",29,-0.16072893165098964
+"M4 mc norm_err z","N100",29,0.53264426119951547
+"M4 mc norm_err vx","N100",29,-0.50589043600459993
+"M4 mc norm_err vy","N100",29,0.502645738070776
+"M4 mc norm_err vz","N100",29,-0.61511836255894081
+"M4 mc nees","N100",30,2.5026943934863084
+"M4 mc cost","N100",30,402.16189698823734
+"M4 mc norm_err x","N100",30,0.99213693222180011
+"M4 mc norm_err y","N100",30,-0.73518316176609444
+"M4 mc norm_err z","N100",30,-1.0572583552330348
+"M4 mc norm_err vx","N100",30,0.95434290540640188
+"M4 mc norm_err vy","N100",30,0.775037632712945
+"M4 mc norm_err vz","N100",30,-0.27456679339235618
+"M4 mc nees","N100",31,3.1313938145744942
+"M4 mc cost","N100",31,399.06420039413939
+"M4 mc norm_err x","N100",31,-0.64912254400606584
+"M4 mc norm_err y","N100",31,0.66167826854506384
+"M4 mc norm_err z","N100",31,0.967561262359802
+"M4 mc norm_err vx","N100",31,-0.87596086480061042
+"M4 mc norm_err vy","N100",31,-0.85082929827438791
+"M4 mc norm_err vz","N100",31,0.11510078817898901
+"M4 mc nees","N100",32,5.9100429955251457
+"M4 mc cost","N100",32,364.12234746080912
+"M4 mc norm_err x","N100",32,0.20795348157712953
+"M4 mc norm_err y","N100",32,0.43073930801372845
+"M4 mc norm_err z","N100",32,1.0319927631644452
+"M4 mc norm_err vx","N100",32,-0.79666428360342867
+"M4 mc norm_err vy","N100",32,-0.77481653382013127
+"M4 mc norm_err vz","N100",32,-0.70697328944014493
+"M4 mc nees","N100",33,3.643994557031192
+"M4 mc cost","N100",33,415.37902996399384
+"M4 mc norm_err x","N100",33,-0.051272451633864215
+"M4 mc norm_err y","N100",33,-0.25659860859751826
+"M4 mc norm_err z","N100",33,-0.048152815669255583
+"M4 mc norm_err vx","N100",33,-0.059028413857881969
+"M4 mc norm_err vy","N100",33,0.19641039628025989
+"M4 mc norm_err vz","N100",33,0.13794228011363235
+"M4 mc nees","N100",34,14.620698685106618
+"M4 mc cost","N100",34,427.71596044583157
+"M4 mc norm_err x","N100",34,-1.0783887814170157
+"M4 mc norm_err y","N100",34,0.955556499117397
+"M4 mc norm_err z","N100",34,0.4442764293087762
+"M4 mc norm_err vx","N100",34,-0.60192973525944282
+"M4 mc norm_err vy","N100",34,-0.42654109806851148
+"M4 mc norm_err vz","N100",34,-0.094661989224928245
+"M4 mc nees","N100",35,3.2837870050898346
+"M4 mc cost","N100",35,354.91967178329287
+"M4 mc norm_err x","N100",35,-0.84493266979302406
+"M4 mc norm_err y","N100",35,-0.32970599382020355
+"M4 mc norm_err z","N100",35,-0.24023245114734137
+"M4 mc norm_err vx","N100",35,0.096732670901665721
+"M4 mc norm_err vy","N100",35,0.88367940994559913
+"M4 mc norm_err vz","N100",35,0.52762781057029617
+"M4 mc nees","N100",36,6.6517476562003139
+"M4 mc cost","N100",36,373.53775300116268
+"M4 mc norm_err x","N100",36,-0.11152787948897611
+"M4 mc norm_err y","N100",36,-0.54638821253672321
+"M4 mc norm_err z","N100",36,-0.52822846347207708
+"M4 mc norm_err vx","N100",36,0.73303061571839367
+"M4 mc norm_err vy","N100",36,0.14342590983593653
+"M4 mc norm_err vz","N100",36,1.5888575854951339
+"M4 mc nees","N100",37,4.7686496179912865
+"M4 mc cost","N100",37,382.09885977984186
+"M4 mc norm_err x","N100",37,-0.091271781787647957
+"M4 mc norm_err y","N100",37,-0.43481923361263863
+"M4 mc norm_err z","N100",37,-0.8279193967342372
+"M4 mc norm_err vx","N100",37,0.48434048769869115
+"M4 mc norm_err vy","N100",37,0.87917770597595624
+"M4 mc norm_err vz","N100",37,0.080905695857158455
+"M4 mc nees","N100",38,4.0371373873858829
+"M4 mc cost","N100",38,395.28491915241835
+"M4 mc norm_err x","N100",38,0.11693179092394934
+"M4 mc norm_err y","N100",38,1.0319555094944921
+"M4 mc norm_err z","N100",38,0.91926036680366974
+"M4 mc norm_err vx","N100",38,-0.80068892722363616
+"M4 mc norm_err vy","N100",38,-1.1727192391277474
+"M4 mc norm_err vz","N100",38,-0.99145003514611985
+"M4 mc nees","N100",39,11.653305587649811
+"M4 mc cost","N100",39,387.24346477229852
+"M4 mc norm_err x","N100",39,-0.36438261516841031
+"M4 mc norm_err y","N100",39,-0.82604420211928975
+"M4 mc norm_err z","N100",39,-0.706579648287927
+"M4 mc norm_err vx","N100",39,0.68544935236639937
+"M4 mc norm_err vy","N100",39,0.529146082982264
+"M4 mc norm_err vz","N100",39,1.7911919504881648
+"M4 mc nees","N100",40,5.1018791786007114
+"M4 mc cost","N100",40,386.15749086634986
+"M4 mc norm_err x","N100",40,-0.97830075278252437
+"M4 mc norm_err y","N100",40,1.003017240722011
+"M4 mc norm_err z","N100",40,1.0334342703210353
+"M4 mc norm_err vx","N100",40,-0.86124158183111321
+"M4 mc norm_err vy","N100",40,-0.92763613978835724
+"M4 mc norm_err vz","N100",40,0.13874910893888329
+"M4 mc nees","N100",41,7.2032285102613969
+"M4 mc cost","N100",41,391.96078281225454
+"M4 mc norm_err x","N100",41,-0.92626273956795857
+"M4 mc norm_err y","N100",41,1.9080489386084258
+"M4 mc norm_err z","N100",41,1.5076605951650641
+"M4 mc norm_err vx","N100",41,-1.6222629756139051
+"M4 mc norm_err vy","N100",41,-1.5932878280042
+"M4 mc norm_err vz","N100",41,-1.22310349986315
+"M4 mc nees","N100",42,4.1676238745567389
+"M4 mc cost","N100",42,423.54553351975846
+"M4 mc norm_err x","N100",42,-1.2229424736256738
+"M4 mc norm_err y","N100",42,-0.51575461424262259
+"M4 mc norm_err z","N100",42,-0.60477204979738064
+"M4 mc norm_err vx","N100",42,0.43768682759294375
+"M4 mc norm_err vy","N100",42,1.1118592515392907
+"M4 mc norm_err vz","N100",42,1.376502514224949
+"M4 mc nees","N100",43,5.0823157423001248
+"M4 mc cost","N100",43,387.8558869932354
+"M4 mc norm_err x","N100",43,1.0105150334392341
+"M4 mc norm_err y","N100",43,-1.6189607164762432
+"M4 mc norm_err z","N100",43,-1.17536321000611
+"M4 mc norm_err vx","N100",43,1.3755983969718035
+"M4 mc norm_err vy","N100",43,1.1502240862479771
+"M4 mc norm_err vz","N100",43,1.0246557272194268
+"M4 mc nees","N100",44,3.9514308945072116
+"M4 mc cost","N100",44,370.78572681129714
+"M4 mc norm_err x","N100",44,-0.28343763350914081
+"M4 mc norm_err y","N100",44,1.1662569179698274
+"M4 mc norm_err z","N100",44,1.3817668179358238
+"M4 mc norm_err vx","N100",44,-1.2572872248290285
+"M4 mc norm_err vy","N100",44,-1.1172330509847939
+"M4 mc norm_err vz","N100",44,-1.2148685503816437
+"M4 mc nees","N100",45,4.3165198953138315
+"M4 mc cost","N100",45,429.5809309133445
+"M4 mc norm_err x","N100",45,0.17395319427472938
+"M4 mc norm_err y","N100",45,-1.2661572846630833
+"M4 mc norm_err z","N100",45,-1.012218151703463
+"M4 mc norm_err vx","N100",45,0.88971229002703811
+"M4 mc norm_err vy","N100",45,1.4574344475466625
+"M4 mc norm_err vz","N100",45,0.65460200146424086
+"M4 mc nees","N100",46,5.48948064808792
+"M4 mc cost","N100",46,453.06925054803014
+"M4 mc norm_err x","N100",46,-1.3610341809660833
+"M4 mc norm_err y","N100",46,0.35505438037865228
+"M4 mc norm_err z","N100",46,0.35206830393567712
+"M4 mc norm_err vx","N100",46,-0.50913396276720524
+"M4 mc norm_err vy","N100",46,-0.08897084896070373
+"M4 mc norm_err vz","N100",46,0.88489770436373338
+"M4 mc nees","N100",47,3.6996953097877849
+"M4 mc cost","N100",47,377.39859982244354
+"M4 mc norm_err x","N100",47,0.84878947666767057
+"M4 mc norm_err y","N100",47,-0.21833528590348736
+"M4 mc norm_err z","N100",47,-0.34814199788878364
+"M4 mc norm_err vx","N100",47,0.51465279566166766
+"M4 mc norm_err vy","N100",47,-0.32213864994930963
+"M4 mc norm_err vz","N100",47,0.18799128685381225
+"M4 mc nees","N100",48,3.3411170088584186
+"M4 mc cost","N100",48,404.32168305737883
+"M4 mc norm_err x","N100",48,-0.23627946923024434
+"M4 mc norm_err y","N100",48,0.66680755129580616
+"M4 mc norm_err z","N100",48,0.72613581124138049
+"M4 mc norm_err vx","N100",48,-0.77404452168997406
+"M4 mc norm_err vy","N100",48,-0.857710410251797
+"M4 mc norm_err vz","N100",48,-0.33880104649972032
+"M4 mc nees","N100",49,5.4714091825808282
+"M4 mc cost","N100",49,394.13908211390185
+"M4 mc norm_err x","N100",49,-0.22329682925052591
+"M4 mc norm_err y","N100",49,0.95768305210180693
+"M4 mc norm_err z","N100",49,1.1257723139301432
+"M4 mc norm_err vx","N100",49,-1.1596163008656182
+"M4 mc norm_err vy","N100",49,-1.1137593730891471
+"M4 mc norm_err vz","N100",49,-0.87203957852395253
+"M4 mc nees","N100",50,7.5272498855483718
+"M4 mc cost","N100",50,393.78691052947892
+"M4 mc norm_err x","N100",50,-0.85377952606073537
+"M4 mc norm_err y","N100",50,-1.5114348391817214
+"M4 mc norm_err z","N100",50,-0.88875176901643826
+"M4 mc norm_err vx","N100",50,0.98557935400994068
+"M4 mc norm_err vy","N100",50,1.7022382845369375
+"M4 mc norm_err vz","N100",50,2.1955717486165018
+"M4 mc nees","N100",51,11.144900808823877
+"M4 mc cost","N100",51,383.2057434783859
+"M4 mc norm_err x","N100",51,2.0494262707316211
+"M4 mc norm_err y","N100",51,-2.8662592897814836
+"M4 mc norm_err z","N100",51,-2.7832062876836914
+"M4 mc norm_err vx","N100",51,2.9995045647513847
+"M4 mc norm_err vy","N100",51,2.4371379531150787
+"M4 mc norm_err vz","N100",51,1.4766551783767841
+"M4 mc nees","N100",52,7.4664799626771128
+"M4 mc cost","N100",52,398.0498387747607
+"M4 mc norm_err x","N100",52,0.81239081838016225
+"M4 mc norm_err y","N100",52,0.68587287009030362
+"M4 mc norm_err z","N100",52,0.12110087029772929
+"M4 mc norm_err vx","N100",52,-0.27319203217198457
+"M4 mc norm_err vy","N100",52,-0.73094239650700565
+"M4 mc norm_err vz","N100",52,-1.4441174830151065
+"M4 mc nees","N100",53,9.36108257437661
+"M4 mc cost","N100",53,367.42635152227081
+"M4 mc norm_err x","N100",53,0.542892610745479
+"M4 mc norm_err y","N100",53,-0.38838200348412127
+"M4 mc norm_err z","N100",53,0.064271354580419285
+"M4 mc norm_err vx","N100",53,0.0613280536418381
+"M4 mc norm_err vy","N100",53,-0.12561378231699835
+"M4 mc norm_err vz","N100",53,0.11135596804800495
+"M4 mc nees","N100",54,1.812673370455741
+"M4 mc cost","N100",54,348.49882844004577
+"M4 mc norm_err x","N100",54,-0.81203834903179117
+"M4 mc norm_err y","N100",54,-0.46144697494689679
+"M4 mc norm_err z","N100",54,-0.37054960230499751
+"M4 mc norm_err vx","N100",54,0.31429661596655367
+"M4 mc norm_err vy","N100",54,0.68038485172477148
+"M4 mc norm_err vz","N100",54,1.2087173528841444
+"M4 mc nees","N100",55,4.5653617954085348
+"M4 mc cost","N100",55,406.147982797633
+"M4 mc norm_err x","N100",55,-0.96092470266750918
+"M4 mc norm_err y","N100",55,0.7849599043567157
+"M4 mc norm_err z","N100",55,1.0773058495698318
+"M4 mc norm_err vx","N100",55,-0.91175866059491262
+"M4 mc norm_err vy","N100",55,-1.0468211982300608
+"M4 mc norm_err vz","N100",55,0.57758864377814534
+"M4 mc nees","N100",56,7.2877674086921616
+"M4 mc cost","N100",56,411.445874751631
+"M4 mc norm_err x","N100",56,-0.92549317570422218
+"M4 mc norm_err y","N100",56,1.3391894958809365
+"M4 mc norm_err z","N100",56,0.83052446811722624
+"M4 mc norm_err vx","N100",56,-1.1865836394450355
+"M4 mc norm_err vy","N100",56,-0.74017723507563915
+"M4 mc norm_err vz","N100",56,-1.0667290245953027
+"M4 mc nees","N100",57,4.2348948742583161
+"M4 mc cost","N100",57,423.96090093826587
+"M4 mc norm_err x","N100",57,1.4404921253347394
+"M4 mc norm_err y","N100",57,-0.1440305491274663
+"M4 mc norm_err z","N100",57,-0.31308718162016391
+"M4 mc norm_err vx","N100",57,0.31710834041385977
+"M4 mc norm_err vy","N100",57,-0.1983426201697778
+"M4 mc norm_err vz","N100",57,-1.1138393320840829
+"M4 mc nees","N100",58,4.3327833883231506
+"M4 mc cost","N100",58,389.65365561784921
+"M4 mc norm_err x","N100",58,0.26462671631085782
+"M4 mc norm_err y","N100",58,0.96859529069870909
+"M4 mc norm_err z","N100",58,0.94094928975604941
+"M4 mc norm_err vx","N100",58,-0.96614192187458625
+"M4 mc norm_err vy","N100",58,-0.96983950787788309
+"M4 mc norm_err vz","N100",58,-1.5421138839713864
+"M4 mc nees","N100",59,6.379111910956226
+"M4 mc cost","N100",59,444.56489179251429
+"M4 mc norm_err x","N100",59,-1.7422090551408911
+"M4 mc norm_err y","N100",59,1.6876809890469893
+"M4 mc norm_err z","N100",59,1.8750248151980009
+"M4 mc norm_err vx","N100",59,-1.9602504016824052
+"M4 mc norm_err vy","N100",59,-1.5592843658701541
+"M4 mc norm_err vz","N100",59,-0.16979007435492274
+"M4 mc nees","N100",60,4.833907146792626
+"M4 mc cost","N100",60,377.714572691746
+"M4 mc norm_err x","N100",60,0.64330831311175662
+"M4 mc norm_err y","N100",60,1.3637575796489447
+"M4 mc norm_err z","N100",60,1.2077876851040641
+"M4 mc norm_err vx","N100",60,-1.0820834422383825
+"M4 mc norm_err vy","N100",60,-1.7724462733936315
+"M4 mc norm_err vz","N100",60,-1.682141023940853
+"M4 mc nees","N100",61,6.9769308685572469
+"M4 mc cost","N100",61,374.43677074786734
+"M4 mc norm_err x","N100",61,0.18007957233850613
+"M4 mc norm_err y","N100",61,-1.3713425646619002
+"M4 mc norm_err z","N100",61,-1.8161016578394895
+"M4 mc norm_err vx","N100",61,1.4649163432176273
+"M4 mc norm_err vy","N100",61,1.7274329596930311
+"M4 mc norm_err vz","N100",61,1.0369864496537702
+"M4 mc nees","N100",62,5.0698079433350358
+"M4 mc cost","N100",62,371.86115280053059
+"M4 mc norm_err x","N100",62,0.16799889188925551
+"M4 mc norm_err y","N100",62,-1.3690431835896029
+"M4 mc norm_err z","N100",62,-1.0769115123693191
+"M4 mc norm_err vx","N100",62,1.2106658574872418
+"M4 mc norm_err vy","N100",62,1.1418760871525744
+"M4 mc norm_err vz","N100",62,1.6146658695508325
+"M4 mc nees","N100",63,11.245749966095218
+"M4 mc cost","N100",63,381.02868159833588
+"M4 mc norm_err x","N100",63,0.58397516800596294
+"M4 mc norm_err y","N100",63,-1.1782973484564554
+"M4 mc norm_err z","N100",63,-1.1133203728341996
+"M4 mc norm_err vx","N100",63,1.053238926218881
+"M4 mc norm_err vy","N100",63,1.466218728354804
+"M4 mc norm_err vz","N100",63,0.12697352557044947
+"M4 mc nees","N100",64,11.620285119182881
+"M4 mc cost","N100",64,425.80126340006427
+"M4 mc norm_err x","N100",64,-0.022338822243140787
+"M4 mc norm_err y","N100",64,-0.81251584741668781
+"M4 mc norm_err z","N100",64,-0.28079824459421177
+"M4 mc norm_err vx","N100",64,0.39856692780505604
+"M4 mc norm_err vy","N100",64,1.0221930687456742
+"M4 mc norm_err vz","N100",64,0.30866749582121339
+"M4 mc nees","N100",65,11.070565336427535
+"M4 mc cost","N100",65,345.25940128590554
+"M4 mc norm_err x","N100",65,-1.5055451874372965
+"M4 mc norm_err y","N100",65,0.81361368214381546
+"M4 mc norm_err z","N100",65,0.74308225311007425
+"M4 mc norm_err vx","N100",65,-0.6838540717885947
+"M4 mc norm_err vy","N100",65,-1.0290182023599197
+"M4 mc norm_err vz","N100",65,1.4896084055993923
+"M4 mc nees","N100",66,3.1757324133941438
+"M4 mc cost","N100",66,382.14280530868433
+"M4 mc norm_err x","N100",66,0.73731890433836356
+"M4 mc norm_err y","N100",66,-0.889237921593747
+"M4 mc norm_err z","N100",66,-0.77068065537608155
+"M4 mc norm_err vx","N100",66,0.99343805778218508
+"M4 mc norm_err vy","N100",66,0.49600129674919813
+"M4 mc norm_err vz","N100",66,0.75216878541633825
+"M4 mc nees","N100",67,9.8346473615674768
+"M4 mc cost","N100",67,387.27512099902748
+"M4 mc norm_err x","N100",67,-2.2363094704908733
+"M4 mc norm_err y","N100",67,0.4718613539765501
+"M4 mc norm_err z","N100",67,0.84487104574728555
+"M4 mc norm_err vx","N100",67,-0.75124653505061323
+"M4 mc norm_err vy","N100",67,-0.32945078191967042
+"M4 mc norm_err vz","N100",67,1.9740795707980929
+"M4 mc nees","N100",68,3.37067861072137
+"M4 mc cost","N100",68,404.24561402077308
+"M4 mc norm_err x","N100",68,-0.619802953858493
+"M4 mc norm_err y","N100",68,-0.44739409084502191
+"M4 mc norm_err z","N100",68,-0.17050383712567388
+"M4 mc norm_err vx","N100",68,0.18454510172506661
+"M4 mc norm_err vy","N100",68,0.66670536009979686
+"M4 mc norm_err vz","N100",68,0.81370379579705043
+"M4 mc nees","N100",69,3.6569876361136266
+"M4 mc cost","N100",69,335.97923633019406
+"M4 mc norm_err x","N100",69,0.630471510039869
+"M4 mc norm_err y","N100",69,-1.0608347453316891
+"M4 mc norm_err z","N100",69,-0.8892840745529057
+"M4 mc norm_err vx","N100",69,1.115424590601034
+"M4 mc norm_err vy","N100",69,0.90483104806076176
+"M4 mc norm_err vz","N100",69,0.72393769788580886
+"M4 mc nees","N100",70,7.0123788282799069
+"M4 mc cost","N100",70,414.12019155295474
+"M4 mc norm_err x","N100",70,0.0021513597321375392
+"M4 mc norm_err y","N100",70,-0.31934847527029692
+"M4 mc norm_err z","N100",70,-0.12210214880333219
+"M4 mc norm_err vx","N100",70,0.43958304423757649
+"M4 mc norm_err vy","N100",70,-0.14626089339394394
+"M4 mc norm_err vz","N100",70,1.1779213391913466
+"M4 mc nees","N100",71,5.570225478411885
+"M4 mc cost","N100",71,422.63117890897769
+"M4 mc norm_err x","N100",71,-0.59698287423945406
+"M4 mc norm_err y","N100",71,1.3600595427288278
+"M4 mc norm_err z","N100",71,1.0932811425144193
+"M4 mc norm_err vx","N100",71,-1.3476523035103298
+"M4 mc norm_err vy","N100",71,-0.839783453909953
+"M4 mc norm_err vz","N100",71,-1.5823479307611172
+"M4 mc nees","N100",72,11.453363897584495
+"M4 mc cost","N100",72,444.68479040775253
+"M4 mc norm_err x","N100",72,1.7327317394558113
+"M4 mc norm_err y","N100",72,-1.0568806598866856
+"M4 mc norm_err z","N100",72,-0.695312603498666
+"M4 mc norm_err vx","N100",72,0.67364269371881635
+"M4 mc norm_err vy","N100",72,0.97539528041120849
+"M4 mc norm_err vz","N100",72,-1.3456945467793082
+"M4 mc nees","N100",73,7.1660821470559313
+"M4 mc cost","N100",73,386.29304330121352
+"M4 mc norm_err x","N100",73,0.51196333595800225
+"M4 mc norm_err y","N100",73,0.26549408337642533
+"M4 mc norm_err z","N100",73,0.082009587897876171
+"M4 mc norm_err vx","N100",73,0.048770181448869666
+"M4 mc norm_err vy","N100",73,-0.52763026246052136
+"M4 mc norm_err vz","N100",73,-0.3137100477816821
+"M4 mc nees","N100",74,7.1462067401735112
+"M4 mc cost","N100",74,458.6177956207685
+"M4 mc norm_err x","N100",74,0.12106310408149808
+"M4 mc norm_err y","N100",74,-1.9935139449327164
+"M4 mc norm_err z","N100",74,-1.5464014456804462
+"M4 mc norm_err vx","N100",74,1.7695622542184424
+"M4 mc norm_err vy","N100",74,1.7749106981284029
+"M4 mc norm_err vz","N100",74,2.3616639079402288
+"M4 mc nees","N100",75,2.4153485744465684
+"M4 mc cost","N100",75,363.33796666650278
+"M4 mc norm_err x","N100",75,-0.4643463809415147
+"M4 mc norm_err y","N100",75,0.3641605870699392
+"M4 mc norm_err z","N100",75,0.21349594017734136
+"M4 mc norm_err vx","N100",75,-0.41328504324974752
+"M4 mc norm_err vy","N100",75,-0.23174561479908343
+"M4 mc norm_err vz","N100",75,-0.055697585517220288
+"M4 mc nees","N100",76,5.2990838759324106
+"M4 mc cost","N100",76,402.69091891978303
+"M4 mc norm_err x","N100",76,0.85510643350180993
+"M4 mc norm_err y","N100",76,-1.0116150090020095
+"M4 mc norm_err z","N100",76,-0.85148267074080841
+"M4 mc norm_err vx","N100",76,0.88111541974217933
+"M4 mc norm_err vy","N100",76,0.52877239619100369
+"M4 mc norm_err vz","N100",76,0.62643025994938439
+"M4 mc nees","N100",77,10.708184189632448
+"M4 mc cost","N100",77,422.54086821058331
+"M4 mc norm_err x","N100",77,-0.89561344591548553
+"M4 mc norm_err y","N100",77,-0.7457829010826974
+"M4 mc norm_err z","N100",77,-0.58754613540548883
+"M4 mc norm_err vx","N100",77,0.23982591829630345
+"M4 mc norm_err vy","N100",77,1.3955237414342923
+"M4 mc norm_err vz","N100",77,0.69237180888983652
+"M4 mc nees","N100",78,10.526909962496319
+"M4 mc cost","N100",78,399.43078937340943
+"M4 mc norm_err x","N100",78,-1.2912805433510757
+"M4 mc norm_err y","N100",78,1.7153862908908157
+"M4 mc norm_err z","N100",78,1.0062552404450933
+"M4 mc norm_err vx","N100",78,-1.1951401313492329
+"M4 mc norm_err vy","N100",78,-1.6168577026310789
+"M4 mc norm_err vz","N100",78,0.058556186018898906
+"M4 mc nees","N100",79,8.6744267559624859
+"M4 mc cost","N100",79,327.76293085527692
+"M4 mc norm_err x","N100",79,0.31701308361513569
+"M4 mc norm_err y","N100",79,0.14574836106224245
+"M4 mc norm_err z","N100",79,0.27480773267443431
+"M4 mc norm_err vx","N100",79,-0.39127957708980116
+"M4 mc norm_err vy","N100",79,-0.16563700223604216
+"M4 mc norm_err vz","N100",79,-0.850657067931749
+"M4 mc nees","N100",80,8.9806658360757865
+"M4 mc cost","N100",80,403.61301316733159
+"M4 mc norm_err x","N100",80,0.29663590824634412
+"M4 mc norm_err y","N100",80,0.3117020202834771
+"M4 mc norm_err z","N100",80,0.432735794565428
+"M4 mc norm_err vx","N100",80,-0.50567095175998789
+"M4 mc norm_err vy","N100",80,-0.52189565488575418
+"M4 mc norm_err vz","N100",80,-0.68503308294193066
+"M4 mc nees","N100",81,11.369047203752983
+"M4 mc cost","N100",81,340.48265212932824
+"M4 mc norm_err x","N100",81,1.1563025802821227
+"M4 mc norm_err y","N100",81,-1.4832029184989568
+"M4 mc norm_err z","N100",81,-1.3401942723971696
+"M4 mc norm_err vx","N100",81,1.5035783217395084
+"M4 mc norm_err vy","N100",81,1.6730017225656406
+"M4 mc norm_err vz","N100",81,0.0041550976410289825
+"M4 mc nees","N100",82,6.7187657550821314
+"M4 mc cost","N100",82,388.34833342327767
+"M4 mc norm_err x","N100",82,0.79101011882547845
+"M4 mc norm_err y","N100",82,0.71187599045336236
+"M4 mc norm_err z","N100",82,0.78294123776133429
+"M4 mc norm_err vx","N100",82,-0.78672892706307729
+"M4 mc norm_err vy","N100",82,-1.1834231717349475
+"M4 mc norm_err vz","N100",82,-1.3616352348018754
+"M4 mc nees","N100",83,4.4679728830051317
+"M4 mc cost","N100",83,392.8331269102203
+"M4 mc norm_err x","N100",83,-1.4685193960302418
+"M4 mc norm_err y","N100",83,0.41010072468845737
+"M4 mc norm_err z","N100",83,0.37933369053755556
+"M4 mc norm_err vx","N100",83,-0.61024702473021564
+"M4 mc norm_err vy","N100",83,-0.028314073672543967
+"M4 mc norm_err vz","N100",83,0.74796426730714383
+"M4 mc nees","N100",84,2.024008026217416
+"M4 mc cost","N100",84,393.94057840207711
+"M4 mc norm_err x","N100",84,-0.890152262251062
+"M4 mc norm_err y","N100",84,0.42156822955362921
+"M4 mc norm_err z","N100",84,0.69469590124435054
+"M4 mc norm_err vx","N100",84,-0.64326197931349038
+"M4 mc norm_err vy","N100",84,-0.4462883852996371
+"M4 mc norm_err vz","N100",84,0.49320983816251979
+"M4 mc nees","N100",85,9.1438430393304486
+"M4 mc cost","N100",85,380.85670798397911
+"M4 mc norm_err x","N100",85,-1.397025941853508
+"M4 mc norm_err y","N100",85,0.6437236027932991
+"M4 mc norm_err z","N100",85,0.72956151978265027
+"M4 mc norm_err vx","N100",85,-1.0096904548936267
+"M4 mc norm_err vy","N100",85,-0.084848440228472613
+"M4 mc norm_err vz","N100",85,-0.055658062913747572
+"M4 mc nees","N100",86,2.1717540148820262
+"M4 mc cost","N100",86,337.22488862236594
+"M4 mc norm_err x","N100",86,-0.22132378191629473
+"M4 mc norm_err y","N100",86,-0.31472288985069652
+"M4 mc norm_err z","N100",86,-0.21866394704497877
+"M4 mc norm_err vx","N100",86,0.36993853946865562
+"M4 mc norm_err vy","N100",86,0.17856087415140259
+"M4 mc norm_err vz","N100",86,0.93728142339277243
+"M4 mc nees","N100",87,9.6285953206534032
+"M4 mc cost","N100",87,412.40761811410857
+"M4 mc norm_err x","N100",87,1.6094010477953875
+"M4 mc norm_err y","N100",87,0.47026070566599176
+"M4 mc norm_err z","N100",87,0.44238718313619224
+"M4 mc norm_err vx","N100",87,-0.25147258208978196
+"M4 mc norm_err vy","N100",87,-1.440844252800479
+"M4 mc norm_err vz","N100",87,-1.1682153363590453
+"M4 mc nees","N100",88,4.9370723045140039
+"M4 mc cost","N100",88,379.89492304963164
+"M4 mc norm_err x","N100",88,-0.49902040947780718
+"M4 mc norm_err y","N100",88,-1.3679485467441554
+"M4 mc norm_err z","N100",88,-0.99132595787782618
+"M4 mc norm_err vx","N100",88,0.99467187665473833
+"M4 mc norm_err vy","N100",88,1.5906926641249397
+"M4 mc norm_err vz","N100",88,1.6588639744778266
+"M4 mc nees","N100",89,5.9009153771912679
+"M4 mc cost","N100",89,385.35441879368835
+"M4 mc norm_err x","N100",89,-0.27677969421613158
+"M4 mc norm_err y","N100",89,0.9708690918110493
+"M4 mc norm_err z","N100",89,0.70915827833589862
+"M4 mc norm_err vx","N100",89,-0.79432627278520085
+"M4 mc norm_err vy","N100",89,-0.617909140461705
+"M4 mc norm_err vz","N100",89,-1.1363789872175365
+"M4 mc nees","N100",90,10.809695501411625
+"M4 mc cost","N100",90,381.25901906187266
+"M4 mc norm_err x","N100",90,1.0365507969447598
+"M4 mc norm_err y","N100",90,0.21618497592364791
+"M4 mc norm_err z","N100",90,-0.24954277650897591
+"M4 mc norm_err vx","N100",90,0.356281878473298
+"M4 mc norm_err vy","N100",90,-0.61403492107682278
+"M4 mc norm_err vz","N100",90,-0.5231984952004084
+"M4 mc nees","N100",91,4.4550677130464464
+"M4 mc cost","N100",91,386.8968246853405
+"M4 mc norm_err x","N100",91,0.29003689336285082
+"M4 mc norm_err y","N100",91,1.499030022137976
+"M4 mc norm_err z","N100",91,1.334657747175632
+"M4 mc norm_err vx","N100",91,-1.363471507672507
+"M4 mc norm_err vy","N100",91,-1.5241558673188813
+"M4 mc norm_err vz","N100",91,-2.0601222975011328
+"M4 mc nees","N100",92,4.607255551367416
+"M4 mc cost","N100",92,379.71376199052037
+"M4 mc norm_err x","N100",92,0.668521878439433
+"M4 mc norm_err y","N100",92,0.33062527467684039
+"M4 mc norm_err z","N100",92,0.61182155658622794
+"M4 mc norm_err vx","N100",92,-0.39315936409527469
+"M4 mc norm_err vy","N100",92,-0.49189622691417162
+"M4 mc norm_err vz","N100",92,-1.1560233414132115
+"M4 mc nees","N100",93,12.722090916431625
+"M4 mc cost","N100",93,363.32409196348232
+"M4 mc norm_err x","N100",93,0.18651543351981612
+"M4 mc norm_err y","N100",93,-0.4735339850919803
+"M4 mc norm_err z","N100",93,-0.89839529085670911
+"M4 mc norm_err vx","N100",93,0.82041869742891238
+"M4 mc norm_err vy","N100",93,0.19680839854343909
+"M4 mc norm_err vz","N100",93,1.0743499077957503
+"M4 mc nees","N100",94,1.6305781248520361
+"M4 mc cost","N100",94,356.14491539439592
+"M4 mc norm_err x","N100",94,0.33855645850968541
+"M4 mc norm_err y","N100",94,-0.015146020344806676
+"M4 mc norm_err z","N100",94,-0.22353984203728139
+"M4 mc norm_err vx","N100",94,0.12305587503502938
+"M4 mc norm_err vy","N100",94,0.14297414189141047
+"M4 mc norm_err vz","N100",94,-0.50576337968127894
+"M4 mc nees","N100",95,13.840164696412103
+"M4 mc cost","N100",95,394.76052018902561
+"M4 mc norm_err x","N100",95,0.025836861015888675
+"M4 mc norm_err y","N100",95,0.50427959604232386
+"M4 mc norm_err z","N100",95,0.70443813294091284
+"M4 mc norm_err vx","N100",95,-0.91337674294432758
+"M4 mc norm_err vy","N100",95,-0.67624159914892867
+"M4 mc norm_err vz","N100",95,-0.83657809555781
+"M4 mc nees","N100",96,4.6463301060757658
+"M4 mc cost","N100",96,376.0833349916569
+"M4 mc norm_err x","N100",96,-0.75535338188622536
+"M4 mc norm_err y","N100",96,-0.39479307315019646
+"M4 mc norm_err z","N100",96,0.0992264388944264
+"M4 mc norm_err vx","N100",96,-0.11817527753585851
+"M4 mc norm_err vy","N100",96,0.76538760825421548
+"M4 mc norm_err vz","N100",96,0.45305781807399814
+"M4 mc nees","N100",97,7.2385584008575705
+"M4 mc cost","N100",97,389.292150242601
+"M4 mc norm_err x","N100",97,0.79542520411032658
+"M4 mc norm_err y","N100",97,-0.67888264917047925
+"M4 mc norm_err z","N100",97,-0.0034528230558284446
+"M4 mc norm_err vx","N100",97,0.18314497843480335
+"M4 mc norm_err vy","N100",97,0.10109843532863048
+"M4 mc norm_err vz","N100",97,0.046470249625772418
+"M4 mc nees","N100",98,8.383735761832213
+"M4 mc cost","N100",98,406.66186368706167
+"M4 mc norm_err x","N100",98,-1.7718108922714391
+"M4 mc norm_err y","N100",98,-0.13085284456047674
+"M4 mc norm_err z","N100",98,0.32524780908647577
+"M4 mc norm_err vx","N100",98,-0.36457495354333191
+"M4 mc norm_err vy","N100",98,0.6885366569032042
+"M4 mc norm_err vz","N100",98,1.2581189404970587
+"M4 mc nees","N100",99,2.3577273830318681
+"M4 mc cost","N100",99,394.205632063111
+"M4 mc norm_err x","N100",99,-0.85244054103763667
+"M4 mc norm_err y","N100",99,0.82214049180148674
+"M4 mc norm_err z","N100",99,1.1618698528986298
+"M4 mc norm_err vx","N100",99,-1.0434784243820272
+"M4 mc norm_err vy","N100",99,-0.86697683242441193
+"M4 mc norm_err vz","N100",99,-0.022274774228718295
+"M4 iter cost","잡음 0",1,1211647525.2201192
+"M4 iter step_ratio","잡음 0",1,1446.1586060810102
+"M4 iter cost","잡음 0",2,9982266.933785852
+"M4 iter step_ratio","잡음 0",2,1343.657571412426
+"M4 iter cost","잡음 0",3,6771495.600758425
+"M4 iter step_ratio","잡음 0",3,5.7867230693966638
+"M4 iter cost","잡음 0",4,62.591476515331806
+"M4 iter step_ratio","잡음 0",4,7.7004111585237469
+"M4 iter cost","잡음 0",5,0.0073567358828941125
+"M4 iter step_ratio","잡음 0",5,0.00018414369510784832
+"M4 iter cost","잡음 0",6,3.8919483993707846E-12
+"M4 iter step_ratio","잡음 0",6,4.5242402077676863E-08
+"M4 iter cost","잡음 실행 k = 0",1,1211678325.0243883
+"M4 iter step_ratio","잡음 실행 k = 0",1,1446.5210388697631
+"M4 iter cost","잡음 실행 k = 0",2,9993297.60358156
+"M4 iter step_ratio","잡음 실행 k = 0",2,1343.6343950279802
+"M4 iter cost","잡음 실행 k = 0",3,6771469.990155031
+"M4 iter step_ratio","잡음 실행 k = 0",3,5.7996226475396417
+"M4 iter cost","잡음 실행 k = 0",4,438.18510423905246
+"M4 iter step_ratio","잡음 실행 k = 0",4,7.6969658856562653
+"M4 iter cost","잡음 실행 k = 0",5,375.65258481589365
+"M4 iter step_ratio","잡음 실행 k = 0",5,0.00019933914525858225
+"M4 iter cost","잡음 실행 k = 0",6,375.6452431805547
+"M4 iter step_ratio","잡음 실행 k = 0",6,2.9320951148746883E-08
