@@ -2,11 +2,11 @@
 
 | 항목 | 내용 |
 |---|---|
-| 작성일 | 2026-12-17 |
-| 상태 | 1판(12-17). 계획서 Q-70~74 결정 반영 |
-| 대상 | M0 기반 재검증 ~ M6 항력 모델 오차와 필터의 대응 (7개 모듈) |
-| 대상 커밋 | c4098cd (github.com/nmp9981/OpenWorld, master) |
-| 근거 결과 | 최종 회귀 실행 7벌(12-17 02:34~02:36). 커밋 c4098cd 의 깨끗한 체크아웃에서 M0~M6을 한 번에 실행, 시험 75개 Passed, 판정 줄 311개 PASS |
+| 작성일 | 2026-12-17 (1판), 2026-12-18 (2판) |
+| 상태 | 2판(12-18). M7(TLE/SGP4 저궤도) 추가, 계획서 Q-80~84 결정 반영. 1판은 계획서 Q-70~74 결정 반영 |
+| 대상 | M0 기반 재검증 ~ M7 TLE/SGP4 저궤도 전파 (8개 모듈) |
+| 대상 커밋 | d21618a (github.com/nmp9981/OpenWorld, master) |
+| 근거 결과 | 최종 회귀 실행 8벌(12-18 18:21~18:22). 커밋 d21618a 의 깨끗한 체크아웃에서 M0~M7을 한 번에 실행, 시험 85개 Passed, 판정 줄 384개 PASS |
 | 역할 | 수식 유도·기준값 확인: 사용자 / 코드 작성: Claude |
 | 상위 문서 | [verification-plan.md](verification-plan.md) (계획), [traceability.md](traceability.md) (요구사항 추적표) |
 
@@ -14,7 +14,7 @@
 
 ## 1. 결론
 
-시뮬레이터는 계획서의 요구사항 15개를 모두 충족한다. 커밋 c4098cd 의 깨끗한 체크아웃에서 자동 시험 75개를 한 번에 실행했고, 판정 줄 311개가 모두 PASS다. 결과 표와 시계열은 각 모듈의 직전 결과와 바이트 단위로 같다.
+시뮬레이터는 계획서의 요구사항 16개를 모두 충족한다. 커밋 d21618a 의 깨끗한 체크아웃에서 자동 시험 85개를 한 번에 실행했고, 판정 줄 384개가 모두 PASS다. 결과 표와 시계열은 각 모듈의 직전 결과(M0~M6은 1판의 회귀 실행, M7은 채점 실행)와 바이트 단위로 같다.
 
 모듈별로 확인한 내용은 다음과 같다.
 
@@ -27,16 +27,20 @@
 | M4 최소제곱 궤도결정 | 32/32 | 잡음 0에서 참값 복원 4×10⁻¹⁰ km. 몬테카를로 100회 평균 NEES 6.60 (기대 6) | M4-08 평균 NEES, 구간 위쪽 끝까지 0.497 |
 | M5 확장 칼만 필터 | 31/31 | EKF가 같은 자료의 배치 해와 0.027σ 안에서 같음. 평균 NEES 6.25, 평균 NIS 3.008 | M5-06 vy 오차 −1.829σ (1.6배) |
 | M6 항력 모델 오차 | 48/48 | Q = 0 필터는 항력 오차를 NIS로 검출(평균 NIS 334). 공정 잡음 필터는 NIS만 일관. 탄도계수 추정 필터는 NEES·NIS 모두 일관 | M6-08 ③ B 오차 −1.884σ (1.6배) |
+| M7 TLE/SGP4 저궤도 | 73/73 | 공식 C++ 검증 출력과 저궤도 9개 사례 158행에서 위치 7.3×10⁻⁹ km, 속도 7.8×10⁻¹⁰ km/s 이내(인쇄 반올림 수준). 추락 4사례의 오류 시각 일치, 심우주 TLE 거절 | M7-01 ② TLE 필드 상대 3.66×10⁻¹⁶ (허용 1×10⁻¹⁵, 2.7배) |
 
 검증으로 얻은 실무 결론은 세 가지다.
 
 - **전파기**: 2체·J2 전파는 1일 기준 cm 아래 오차로 믿을 수 있다. 1일보다 긴 전파는 검증하지 않았다.
 - **추정기**: 배치 최소제곱과 EKF는 모델이 맞으면 통계적으로 일관되다. 두 방법은 같은 답을 낸다.
 - **모델 오차**: 항력을 모델에 넣지 않으면 필터는 실제 오차를 약 5500배 작게 본다(√NEES 기준). 이 과신은 NIS로 드러난다. 공정 잡음으로 덮으면 NIS는 맞지만 공분산은 과대해진다. 탄도계수를 상태에 넣는 방법이 가장 정확하지만(위치 RMS 22.9 m), 사전 불확도가 10% 이상이면 NIS는 정상인 채로 과신한다.
+- **실제 위성(TLE)**: ISS TLE에서 SGP4와 이 프로젝트의 수치 전파기(2체 + J2)는 24시간 뒤 4.0 km 다르다. 대부분 진행 방향이고, 상수 세트 차이(EGM 대 WGS-72) −1.18 km와 SGP4 항력 −2.27 km로 나뉜다. 지상국 통과 시각 차이는 0.37초 이하다. TLE를 수치 전파기에 넣을 때는 평균 요소를 그대로 쓰지 말고 SGP4로 만든 순간 상태를 넘겨야 한다(장반경 5.98 km 차이).
 
 ---
 
-## 2. 정리 단계의 결정 (12-17)
+## 2. 결정 사항
+
+### 2.1 정리 단계의 결정 (12-17)
 
 계획서 7장 「정리 (12-17)」의 질문 5개를 사용자가 제안대로 결정했다. 계산 결과는 바뀌지 않았고, 요구사항 문구와 근거 파일만 정리됐다.
 
@@ -47,6 +51,20 @@
 | Q-72 | REQ-50(EKF = 배치), REQ-60(모델 오차 검출), REQ-61(모델 오차를 다룬 필터의 일관성) 추가 | 확정. 기존 시험 결과로 충족 |
 | Q-73 | 테스트 실행 방식(Unity EditMode, 결과 자동 출력) 확정 | 확정 |
 | Q-74 | 결과 기록기가 `docs/results` 변경을 미커밋 판정에서 빼도록 고치고, 깨끗한 체크아웃에서 M0~M6 재실행 | 커밋 칸 `c4098cd`(미커밋 변경 없음)로 결과 7벌 생성. 직전 결과와 바이트 단위로 같음 |
+
+### 2.2 M7 추가 결정 (12-18)
+
+사용자가 「실제 위성 데이터(TLE)와 비교」를 저궤도로 한정해 M7로 추가했다.
+
+| 질문 | 결정 | 결과 |
+|---|---|---|
+| Q-80 | 저궤도(주기 225분 미만) SGP4만 다룬다. 심우주 TLE는 「지원하지 않음」으로 거절 | 확정 |
+| Q-81 | 기준 자료는 CelesTrak의 Vallado 외(2006) AIAA 2006-6753 공식 C++ 검증 출력 | 확정. 같은 자료의 MATLAB·Fortran 출력과 158행이 인쇄 자릿수까지 같음 |
+| Q-82 | 2026-12-17에 받은 ISS TLE 1개를 고정하고, SGP4와 수치 전파기 비교는 판정 없이 관찰 O-1~O-3으로 기록 | 확정 |
+| Q-83 | 허용오차: 기점 JD 1×10⁻⁸ 일, 초기화 값 상대 1×10⁻¹³, SGP4 출력 위치 1 mm·속도 1×10⁻⁸ km/s(인쇄 반올림의 약 100배·10배) | 확정. REQ-70 |
+| Q-84 | M7-07 ③ 속도 변환 판정의 입력을 TEME 위치 중심차분으로 바꿈 | 확정. 6.2절 |
+
+같은 날 정답지 4장 손계산 H-01~H-05(체크섬, B*, 평균운동·장반경, 근지점 고도·분기, GMST)를 사용자가 직접 풀어 정답지와 일치를 확인했다.
 
 ---
 
@@ -63,8 +81,9 @@
 | M4 | `BatchOrbitDetermination`, `VariationalPropagator`, `NormalEquations` | 2체 + J2, 관측 396개(ρ·Az·El, 10 s, 1일, 통과 4회), σ 10 m·0.01° |
 | M5 | `OrbitKalmanFilter`(EKF·LKF, 조셉 갱신), 사전정보 포함 배치 | M4와 같은 관측, P₀ = (30 m, 3 cm/s)² |
 | M6 | `ExponentialDrag`, `DragVariationalPropagator`(7상태), 공정 잡음 Q_d | 참값에만 지수 대기 항력(B = 0.011 m²/kg, 1일 14 km 차이) |
+| M7 | `TwoLineElement`, `Sgp4Propagator`(저궤도), `TemeConversion`(GMST82, TEME → PEF) | 공식 검증 TLE 저궤도 9개 사례(추락 4사례 포함)와 ISS TLE 1개. 상수 WGS-72 |
 
-범위 밖: 제3천체(태양·달), 태양 복사압, J3 이상 중력장, TLE/SGP4, 실제 관측 데이터. 항력은 M6에서만 「필터가 모델 오차에 어떻게 반응하는가」를 보려고 넣었다. 대기 모델이 실제 밀도를 맞히는지는 검증하지 않았다.
+범위 밖: 제3천체(태양·달), 태양 복사압, 수치 전파기의 J3 이상 중력장, 심우주 SGP4(SDP4), 실제 관측 데이터. TLE/SGP4는 M7에서 저궤도만 다룬다. 항력은 M6에서만 「필터가 모델 오차에 어떻게 반응하는가」를 보려고 넣었다. 대기 모델이 실제 밀도를 맞히는지는 검증하지 않았다.
 
 ---
 
@@ -92,7 +111,8 @@
 
 - 기준값은 Python `decimal` 45자리로 계산했다(`docs/reference/m*_reference.py`). 같은 식을 numpy로 따로 계산해 대조했다.
 - C# 시험의 기준값 파일은 생성기의 `--cs` 출력이다. 손으로 옮겨 적지 않았다.
-- 좌표 변환은 IAU 공식 구현 ERFA의 검사값(`t_erfa_c.c`)과 비교했다.
+- 좌표 변환은 IAU 공식 구현 ERFA의 검사값(`t_erfa_c.c`)과 비교했다. M7의 GMST도 ERFA `t_gmst82` 검사값과 비교했다.
+- M7의 SGP4 출력은 Vallado 외(2006)의 공식 C++ 검증 출력과 비교했다. 이 프로젝트 밖에서 만든 기준값이다.
 - 통계 시험은 카이제곱 분포의 99.73% 정확 분위수를 구간으로 썼다. 몬테카를로는 시드를 고정한 100회다.
 
 ### 4.4 실행 환경
@@ -101,7 +121,7 @@
 |---|---|
 | 실행 도구 | Unity 6000.3.14f1, Unity Test Framework EditMode, 배치 모드 |
 | 결과 기록 | `VerificationReport`가 `docs/results`에 Markdown·CSV·시계열 CSV를 쓴다 |
-| 상수 | μ = 398600.4418 km³/s², Rₑ = 6378.1363 km, J2 = 1.08262668×10⁻³ (EGM2008 계열), ωₑ = 7.292115146706979×10⁻⁵ rad/s, 지상국 WGS84 |
+| 상수 | μ = 398600.4418 km³/s², Rₑ = 6378.1363 km, J2 = 1.08262668×10⁻³ (EGM2008 계열), ωₑ = 7.292115146706979×10⁻⁵ rad/s, 지상국 WGS84. SGP4만 WGS-72(μ = 398600.8 km³/s², Rₑ = 6378.135 km, J2·J3·J4) |
 | 시간계 | 적분 변수 TT J2000 경과 초, 지구 회전 UT1, IERS finals2000A EOP |
 | 수 표현 | double. 테스트 코드에서만 `System.Math`를 참조 오라클로 쓴다 |
 
@@ -128,6 +148,7 @@
 | REQ-50 | EKF = 배치 | 확정 (Q-72) | M5-02·04, M6-07 | 충족 |
 | REQ-60 | 모델 오차 검출 | 확정 (Q-72) | M6-03 | 충족 |
 | REQ-61 | 모델 오차를 다룬 필터의 일관성 | 확정 (Q-72) | M6-05·08 | 충족 |
+| REQ-70 | 저궤도 SGP4가 공식 검증 출력과 위치 1 mm·속도 1×10⁻⁸ km/s 이내, 추락 사례 오류 시각 일치 | 확정 (Q-83) | M7-04·05 | 충족 (7.31×10⁻⁹ km, 7.78×10⁻¹⁰ km/s) |
 
 ---
 
@@ -146,6 +167,8 @@ M0 1차 채점(12-16)에서 FAIL 10줄이 나왔고, 원인은 결함 4종이었
 
 계획 단계(12-08)에 찾아 고친 결함도 있다. RK45 음수 스텝에서 바닥 검사가 항상 예외를 던졌고, `Abs(h)`로 고쳤다.
 
+M7 받아쓰기 중(12-18, 시험 실행 전)에는 GMST 계산 순서를 고쳤다. 율리우스일 두 부분 가운데 작은 쪽에서 2451545를 먼저 빼서 소수 자릿수를 잃었고, ISS 기점에서 기준과 1.1×10⁻¹² rad 차이가 났다. 큰 쪽에서 먼저 빼도록 바꿔 1.1×10⁻¹³ rad로 줄였다.
+
 ### 6.2 정답지 결함 (받아쓰기 전에 발견)
 
 | 정답지 | 결함 | 처리 |
@@ -153,6 +176,7 @@ M0 1차 채점(12-16)에서 FAIL 10줄이 나왔고, 원인은 결함 4종이었
 | M0-02 | 왕복 asin(sin θ)은 90° 근처에서 입력 반올림만으로 3×10⁻¹⁰ 어긋나 판정식이 성립하지 않음 | `System.Math.Asin`·`Acos`와 직접 비교로 변경 (Q-06, 12-15) |
 | M4-07·08 | 「3σ 범위」는 카이제곱 분포가 비대칭이라 부정확 | 카이제곱 정확 분위수로 변경, 정규 난수 시험 M4-12 추가 (12-13) |
 | M6-01 ② | 차분 간격 1 m·1 mm/s에서 반올림 오차가 지배해 차수가 −0.8로 나옴 | 1 km·0.5 km, 1 m/s·0.5 m/s로 변경 (12-16) |
+| M7-07 ③ | SGP4 속도는 자기 위치의 시간 미분과 상대 1.66×10⁻⁶ 달라(원본의 성질), 변환이 맞아도 허용오차 1×10⁻⁶을 넘음 | 변환 입력을 TEME 위치 중심차분으로 바꿔 변환만 판정. 허용오차는 그대로. SGP4 속도의 차이는 관찰 O-5로 기록 (Q-84, 12-18) |
 
 ### 6.3 검증 경로 밖에 남은 결함
 
@@ -174,6 +198,9 @@ M0 1차 채점(12-16)에서 FAIL 10줄이 나왔고, 원인은 결함 4종이었
 | 한계 | 영향 | 해당 모듈 |
 |---|---|---|
 | 외부 독립 사례(교재 예제·실측 자료)와 대조하지 않음 | 기준값은 같은 식을 decimal·numpy로 독립 계산했지만, 식 자체가 틀렸다면 같이 틀린다. 식은 사용자가 유도·확인했다. 좌표 변환만 ERFA와 대조했다 | M1~M6 |
+| SGP4와 실제 위성 위치를 대조하지 않음 | M7은 구현이 공식 SGP4와 같은지를 본다. TLE가 실제 위치를 얼마나 맞히는지(GPS 궤도력 등과 비교)는 시험하지 않았다. ISS 비교(O-1~O-3)는 두 모델의 차이만 보여 준다 | M7 |
+| SGP4 대 수치 전파기 차이의 나머지 0.8 km | 상수와 항력의 몫을 뺀 뒤 남는 궤도 주기 진동을 J3·J4와 SGP4 단주기 근사로 나누지 못했다. 수치 전파기에 J3·J4 힘 모델이 없다 | M7 |
+| SGP4 지구 고정 좌표는 PEF | 극운동과 UT1 − UTC를 넣지 않았다. 통과 시각에 주는 영향은 각각 0.003초, 0.08초 이하다 | M7 |
 | 전파 기간 1일 (J2 영년율은 10~20일) | 보존량 오차가 시간에 비례해 늘어나므로 긴 전파에는 설정을 다시 정해야 한다 | M1, M2 |
 | 관측 시험의 단순 지구 회전 | CASE-1과 M4~M6 관측은 세차·장동·극운동 없이 R3(ωₑt)로 계산했다. 실제 변환은 M0-09(ERFA 비교)와 M3-10(왕복)으로만 확인했다 | M3~M6 |
 | 지상국 1개, 하루 통과 4회 | 상관계수 0.98까지 높은 방향이 있다. 지상국을 늘린 경우는 시험하지 않았다 | M4~M6 |
@@ -188,6 +215,7 @@ M0 1차 채점(12-16)에서 FAIL 10줄이 나왔고, 원인은 결함 4종이었
 
 | 시험 | 여유 | 원인 |
 |---|---|---|
+| M7-01 ② TLE 필드 | 2.7배 | 22312 n̈/6의 상대 3.66×10⁻¹⁶. double 마지막 자리 1~2개 차이이고, 허용오차 1×10⁻¹⁵가 double 한계에 가깝다 |
 | M3-03 ‖r‖ = a | 1.1배 | `MathUtility.Sqrt`가 Newton 5회 뒤 반올림 보정이 없어 약 25% 입력에서 1 ulp 어긋난다. 허용오차 1×10⁻¹² km가 1.1 ulp다 |
 | M2-08 태양동기 Ω̇ | 1.14배 | 경사각을 접촉요소로 설계했기 때문. 평균 요소로 설계하면 여유가 생긴다 |
 | M3-01 ② 손계산 비교 | 1.16배 | 손계산 반올림. 예상된 값이다 |
@@ -202,6 +230,7 @@ M0 1차 채점(12-16)에서 FAIL 10줄이 나왔고, 원인은 결함 4종이었
 | M3 채점 보고서 6장 | GCRS↔ITRS 변환 행렬 값 자체는 왕복만 확인 | M0-09에서 ERFA 검사값과 비교 |
 | M4 채점 보고서 6장 | 모델 오차가 있을 때 추정기 반응 미확인 | M6에서 참값에만 항력을 넣어 확인 |
 | M5 채점 보고서 6장 | 공정 잡음 Q 설정과 그 결과 미확인 | M6 F1(SNC 공정 잡음)에서 확인 |
+| 1판 3장 범위 밖 | TLE/SGP4, 실제 위성 자료 미사용 | M7(12-18)에서 저궤도 SGP4를 공식 출력과 대조하고, 실제 ISS TLE로 수치 전파기와 비교 |
 
 ---
 
@@ -212,14 +241,14 @@ M0 1차 채점(12-16)에서 FAIL 10줄이 나왔고, 원인은 결함 4종이었
 Unity 편집기가 같은 프로젝트를 열고 있으면 배치 실행이 바로 끝난다. 편집기를 닫고 실행한다.
 
 ```powershell
-& "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe" -batchmode -projectPath D:\MakeGame\OpenWorld\OpenWorld -runTests -testPlatform EditMode -testFilter "M0FoundationTests;M1TwoBodyTests;M2J2Tests;M3ObservationTests;M4OrbitDeterminationTests;M5KalmanFilterTests;M6DragModelErrorTests" -testResults $env:TEMP\orbit_all.xml -logFile $env:TEMP\orbit_all.log
+& "C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe" -batchmode -projectPath D:\MakeGame\OpenWorld\OpenWorld -runTests -testPlatform EditMode -testFilter "M0FoundationTests;M1TwoBodyTests;M2J2Tests;M3ObservationTests;M4OrbitDeterminationTests;M5KalmanFilterTests;M6DragModelErrorTests;M7Sgp4Tests" -testResults $env:TEMP\orbit_all.xml -logFile $env:TEMP\orbit_all.log
 ```
 
-결과는 `docs/results/M<번호>_<실행 시각>.md`, `.csv`, `_series.csv`로 쌓인다. `-testResults`·`-logFile` 은 저장소 밖 경로로 준다. 저장소 안에 두면 결과 기록기가 그 파일을 미커밋 변경으로 센다. 커밋 칸을 깨끗하게 남기려면 작업 폴더에 미커밋 변경이 없어야 한다(최종 회귀 실행은 `git worktree add`로 만든 별도 체크아웃에서 했다). 같은 시드라서 같은 코드에서는 결과 표와 시계열이 바이트 단위로 같다(M4·M5 회귀에서 확인).
+결과는 `docs/results/M<번호>_<실행 시각>.md`, `.csv`, `_series.csv`로 쌓인다. `-testResults`·`-logFile` 은 저장소 밖 경로로 준다. 저장소 안에 두면 결과 기록기가 그 파일을 미커밋 변경으로 센다. 커밋 칸을 깨끗하게 남기려면 작업 폴더에 미커밋 변경이 없어야 한다(최종 회귀 실행은 `git worktree add`로 만든 별도 체크아웃에서 했다). 같은 시드라서 같은 코드에서는 결과 표와 시계열이 바이트 단위로 같다(M0~M7 회귀에서 확인).
 
 ### 8.2 기준값과 그림
 
-기준값 생성기(`docs/reference/m<번호>_reference.py`)는 표준 라이브러리 `decimal`만 쓴다. `--cs <경로>`를 주면 C# 기준값 파일을 다시 만든다. 그림 스크립트(`plot_m1.py`~`plot_m6.py`)는 numpy·matplotlib를 쓰고 최신 결과 파일을 읽는다.
+기준값 생성기(`docs/reference/m<번호>_reference.py`)는 표준 라이브러리 `decimal`만 쓴다. `--cs <경로>`를 주면 C# 기준값 파일을 다시 만든다. 그림 스크립트(`plot_m1.py`~`plot_m7.py`)는 numpy·matplotlib를 쓰고 최신 결과 파일을 읽는다.
 
 ```powershell
 python -X utf8 D:\MakeGame\OpenWorld\OpenWorld\docs\reference\m6_reference.py
@@ -235,13 +264,14 @@ python -X utf8 D:\MakeGame\OpenWorld\OpenWorld\docs\reference\plot_m6.py
 
 | 모듈 | 정답지 | 채점 보고서 | 최신 결과 |
 |---|---|---|---|
-| M0 | [m0-answer-key.md](m0-answer-key.md) | [m0-grading-report.md](m0-grading-report.md) | [M0_20261217-023433](results/M0_20261217-023433.md) |
-| M1 | [m1-answer-key.md](m1-answer-key.md) | [m1-grading-report.md](m1-grading-report.md) | [M1_20261217-023433](results/M1_20261217-023433.md) |
-| M2 | [m2-answer-key.md](m2-answer-key.md) | [m2-grading-report.md](m2-grading-report.md) | [M2_20261217-023439](results/M2_20261217-023439.md) |
-| M3 | [m3-answer-key.md](m3-answer-key.md) | [m3-grading-report.md](m3-grading-report.md) | [M3_20261217-023439](results/M3_20261217-023439.md) |
-| M4 | [m4-answer-key.md](m4-answer-key.md) | [m4-grading-report.md](m4-grading-report.md) | [M4_20261217-023452](results/M4_20261217-023452.md) |
-| M5 | [m5-answer-key.md](m5-answer-key.md) | [m5-grading-report.md](m5-grading-report.md) | [M5_20261217-023506](results/M5_20261217-023506.md) |
-| M6 | [m6-answer-key.md](m6-answer-key.md) | [m6-grading-report.md](m6-grading-report.md) | [M6_20261217-023604](results/M6_20261217-023604.md) |
+| M0 | [m0-answer-key.md](m0-answer-key.md) | [m0-grading-report.md](m0-grading-report.md) | [M0_20261218-182109](results/M0_20261218-182109.md) |
+| M1 | [m1-answer-key.md](m1-answer-key.md) | [m1-grading-report.md](m1-grading-report.md) | [M1_20261218-182110](results/M1_20261218-182110.md) |
+| M2 | [m2-answer-key.md](m2-answer-key.md) | [m2-grading-report.md](m2-grading-report.md) | [M2_20261218-182116](results/M2_20261218-182116.md) |
+| M3 | [m3-answer-key.md](m3-answer-key.md) | [m3-grading-report.md](m3-grading-report.md) | [M3_20261218-182116](results/M3_20261218-182116.md) |
+| M4 | [m4-answer-key.md](m4-answer-key.md) | [m4-grading-report.md](m4-grading-report.md) | [M4_20261218-182130](results/M4_20261218-182130.md) |
+| M5 | [m5-answer-key.md](m5-answer-key.md) | [m5-grading-report.md](m5-grading-report.md) | [M5_20261218-182144](results/M5_20261218-182144.md) |
+| M6 | [m6-answer-key.md](m6-answer-key.md) | [m6-grading-report.md](m6-grading-report.md) | [M6_20261218-182242](results/M6_20261218-182242.md) |
+| M7 | [m7-answer-key.md](m7-answer-key.md) | [m7-grading-report.md](m7-grading-report.md) | [M7_20261218-182242](results/M7_20261218-182242.md) |
 
 ## 부록 B. 용어
 
@@ -254,3 +284,10 @@ python -X utf8 D:\MakeGame\OpenWorld\OpenWorld\docs\reference\plot_m6.py
 | SNC | 상태 잡음 보상. 모델에 없는 가속도를 백색 잡음으로 보고 공분산을 키우는 방법 |
 | 탄도계수 B | C_D·A/m. 항력 가속도 크기를 정하는 위성 고유값 |
 | 쌍둥이 실험 | 참값 궤도로 관측을 만들고 잡음을 더한 뒤, 틀린 초기값에서 참값을 복원하는 시험 |
+| TLE | 두 줄 궤도요소(Two-Line Element). 미국 우주군이 공개하는 위성 평균 궤도요소. SGP4로만 풀어야 뜻이 맞다 |
+| SGP4 | TLE용 해석 전파 모델. 저궤도에서 J2~J4와 대기 항력을 근사한다 |
+| B* | TLE의 항력 항. 단위 1/지구 반지름 |
+| TEME | SGP4 출력 좌표계(참 적도, 평균 춘분점) |
+| GMST | 그리니치 평균 항성시. TEME를 지구 고정 좌표(PEF)로 돌리는 각 |
+| RSW | 위성 기준 좌표. R 반지름, S 진행, W 궤도면 수직 방향 |
+| AOS / TCA / LOS | 위성이 보이기 시작하는 시각 / 최근접(최대 고각) 시각 / 사라지는 시각 |
